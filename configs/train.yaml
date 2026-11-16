@@ -1,0 +1,10 @@
+defaults:
+  - data: promoter
+  - model: promoter_cnn
+  - method: mdlm
+  - _self_
+  - experiment: null
+
+hydra:
+  run:
+    dir: outputs/${hydra:runtime.choices.experiment}/${hydra.job.name}/${now:%Y-%m-%d}/${now:%H-%M-%S}

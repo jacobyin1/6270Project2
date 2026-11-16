@@ -1,0 +1,3 @@
+_target_: project2.model.promoter_cnn.PromoterModel
+inp_dims: 6
+emb_dims: 256
