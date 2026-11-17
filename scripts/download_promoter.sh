@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Download the DFM/DDSM data (promoter_design + satnet_sudoku) into <project>/data,
-# then build the one-hot genome memmap. Safe to run from any directory.
+# Download the DFM/DDSM data (promoter_design + satnet_sudoku) into <project>/data
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

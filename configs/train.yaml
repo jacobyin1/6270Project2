@@ -1,7 +1,11 @@
 defaults:
   - data: promoter
   - model: promoter_cnn
-  - method: mdlm
+  - method: discrete_m
+  - sampler: ancestral
+  - l_module: promoter
+  - trainer: basic
+  - callbacks: default
   - _self_
   - experiment: null
 

@@ -1,0 +1,9 @@
+# @package _global_
+defaults:
+  - data: promoter
+  - model: promoter_cnn
+  - method: discrete_m
+  - sampler: ancestral
+  - datamodule: promoter
+  - trainer: basic
+  - callbacks: default

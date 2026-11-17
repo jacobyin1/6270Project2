@@ -47,10 +47,10 @@ class MemmapGenome:
         Path to an indexed FASTA file, that is, a `*.fasta` file with
         a corresponding `*.fai` file in the same directory. This file
         should contain the target organism's genome sequence.
-    init_unpickleable : bool, optional
+    init_unpicklable : bool, optional
         Default is False. If False, delay part of initialization code
         to executed only when a relevant method is called. This enables
-        the object to be pickled after instantiation. `init_unpickleable` should
+        the object to be pickled after instantiation. `init_unpicklable` should
         be `False` when used when multi-processing is needed e.g. DataLoader.
     memmapfile : str or None, optional
         Specify the numpy.memmap file for storing the encoding
@@ -181,18 +181,22 @@ class MemmapGenome:
 
             encoding = np.hstack(
                 [
-                    np.ones((4, pad_left)) * 0.25,
+                    np.full((4, pad_left), 0.25, dtype=np.float32),
                     self.sequence_data[:, self.inds[chrom] + qstart : self.inds[chrom] + qend],
-                    np.ones((4, pad_right)) * 0.25,
+                    np.full((4, pad_right), 0.25, dtype=np.float32),
                 ]
             )
         else:
             assert end <= self.len_chrs[chrom] and start >= 0
             encoding = self.sequence_data[:, self.inds[chrom] + start : self.inds[chrom] + end]
 
-        if strand == "-":
-            encoding = encoding[::-1, ::-1]
         assert encoding.shape[1] == end - start
+        if strand == "-":
+            # Reverse complement: reversing the base axis maps A,C,G,T -> T,G,C,A
+            # (the complement) and reversing the position axis reverses the sequence.
+            # That leaves a negative-stride view, which torch.from_numpy rejects, so
+            # return a contiguous copy.
+            return np.ascontiguousarray(encoding[::-1, ::-1].T)
         return encoding.T
 
     @init
@@ -223,9 +227,9 @@ class MemmapGenome:
         tuple(numpy.ndarray, bool)
             * `tuple[0]` is the :math:`L \\times 4` encoding of the sequence, where
             :math:`L = end - start`.
-            `L` = 0 for the NumPy array returned.
-            * `tuple[1]` is the boolean value that indicates whether the
-            sequence contains any unknown base(s) specified in self.UNK_BASE
+            * `tuple[1]` is True if any position in the returned encoding is an
+            unknown base -- an N or other non-ACGT code, encoded as 0.25 across
+            all four channels. Positions added by `pad` count as unknown.
 
 
         Raises
@@ -234,5 +238,7 @@ class MemmapGenome:
             If it cannot retrieve encoding that matches the length `L = end - start`
             such as when end > chromosome length and pad=False
         """
-        encoding = self.get_encoding_from_coords(chrom, start, end, strand=strand, pad=strand)
-        return encoding, np.any(encoding[0, :] == 0.25)
+        encoding = self.get_encoding_from_coords(chrom, start, end, strand=strand, pad=pad)
+        # A known base is one-hot, so 0.25 appears only in unknown (or padded)
+        # positions. Scan the whole (L, 4) array, not just position 0.
+        return encoding, bool(np.any(encoding == 0.25))

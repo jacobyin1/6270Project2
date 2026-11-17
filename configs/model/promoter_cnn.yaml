@@ -1,3 +1,5 @@
 _target_: project2.model.promoter_cnn.PromoterModel
-inp_dims: 6
-emb_dims: 256
+inp_size: 6
+embed_dim: 256
+time_dependent_weights: null
+time_step: 0.01

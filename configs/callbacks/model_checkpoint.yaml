@@ -1,0 +1,9 @@
+model_checkpoint:
+  _target_: lightning.pytorch.callbacks.ModelCheckpoint
+  dirpath: ${hydra:runtime.output_dir}/checkpoints
+  monitor: val/sp-mse
+  mode: min
+  save_top_k: 3
+  save_last: true
+  filename: "epoch{epoch:03d}-spmse{val/sp-mse:.4f}"
+  auto_insert_metric_name: false

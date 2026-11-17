@@ -1,5 +1,4 @@
-from project2.data.dna.promoter_dataset import PromoterDataset
 
-
-ds = PromoterDataset()
-print(ds[1])
+import torch
+print(torch.serialization.get_unsafe_globals_in_checkpoint(
+    'data/promoter_design/best.sei.model.pth.tar'))

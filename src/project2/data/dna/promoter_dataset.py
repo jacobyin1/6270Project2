@@ -85,7 +85,7 @@ FANTOM_BLACKLIST_FILES = ["fantom.blacklist8.plus.bed.gz", "fantom.blacklist8.mi
 
 class PromoterDataset(torch.utils.data.Dataset):
     def __init__(self, data_dir="data/promoter_design", seqlength=1024, split="train",
-                 n_tsses=100000, rand_offset=0, mmap=True, sep_x_y=False):
+                 n_tsses=100000, rand_offset=0, mmap=True):
         """
         :param data_dir: Directory containing the promoter_design files.
         :param sep_x_y: If True, `__getitem__` returns `(seq, signal)` with shapes
@@ -124,7 +124,6 @@ class PromoterDataset(torch.utils.data.Dataset):
             raise ValueError
         self.rand_offset = rand_offset
         self.seqlength = seqlength
-        self.sep_x_y = sep_x_y  # whether to return x and y separately
 
     def __len__(self):
         return self.tsses.shape[0]
@@ -142,8 +141,7 @@ class PromoterDataset(torch.utils.data.Dataset):
                                                 pos + int(self.seqlength / 2) + offset)
         if strand == '-':
             signal = signal[::-1, ::-1]
-        if self.sep_x_y:
-            return seq.astype(np.float32), signal.T.astype(np.float32)
+
         return np.concatenate([seq, signal.T], axis=-1).astype(np.float32)
 
     def reset(self):

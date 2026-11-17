@@ -24,7 +24,6 @@ class PromoterDesignDataModule(LightningDataModule):
         batch_size: int = 64,
         num_workers: int = 0,
         pin_memory: bool = False,
-        sep_x_y: bool = False,
         mmap: bool = True,
     ):
         """Initialize a `PromoterDesignDataModule`.
@@ -48,8 +47,6 @@ class PromoterDesignDataModule(LightningDataModule):
 
         self.batch_size_per_device = batch_size
 
-        self.sep_x_y = sep_x_y # whether to separate x and y in the dataset
-
     def prepare_data(self):
         """Nothing to download."""
 
@@ -58,7 +55,7 @@ class PromoterDesignDataModule(LightningDataModule):
         Load data. Set variables: `self.data_train`, `self.data_val`, `self.data_test`.
         """
         common = dict(data_dir=self.hparams.data_dir, mmap=self.hparams.mmap,
-                      n_tsses=100000, sep_x_y=self.sep_x_y)
+                      n_tsses=100000)
         self.data_train = PromoterDataset(rand_offset=10, split="train", **common)
         self.data_val = PromoterDataset(rand_offset=0, split="valid", **common)
         self.data_test = PromoterDataset(rand_offset=0, split="test", **common)
