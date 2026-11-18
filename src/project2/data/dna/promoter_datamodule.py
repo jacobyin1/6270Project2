@@ -20,11 +20,11 @@ class PromoterDesignDataModule(LightningDataModule):
     def __init__(
         self,
         data_dir: str = "data/promoter_design",
-        train_val_test_split: tuple[int, int, int] = (55_000, 5_000, 10_000),
         batch_size: int = 64,
         num_workers: int = 0,
         pin_memory: bool = False,
         mmap: bool = True,
+        drop_last: bool = True,
     ):
         """Initialize a `PromoterDesignDataModule`.
 
@@ -79,6 +79,7 @@ class PromoterDesignDataModule(LightningDataModule):
             shuffle=True,
             num_workers=self.hparams.num_workers,
             pin_memory=self.hparams.pin_memory,
+            drop_last=self.hparams.drop_last,
         )
 
     def val_dataloader(self) -> DataLoader[Any]:

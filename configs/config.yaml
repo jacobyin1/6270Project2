@@ -2,12 +2,19 @@ defaults:
   - data: promoter
   - model: promoter_cnn
   - method: discrete_m
-  - sampler: ancestral
   - l_module: promoter
+  - sampler@val_sampler: ancestral
+  - sampler@test_sampler: ancestral
   - trainer: basic
   - callbacks: default
   - _self_
   - experiment: null
+
+seed: 0
+
+eval:
+  run_dir: null
+  ckpt: null
 
 hydra:
   run:

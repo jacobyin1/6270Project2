@@ -1,0 +1,5 @@
+model_checkpoint:
+  _target_: lightning.pytorch.callbacks.ModelCheckpoint
+  dirpath: ${hydra:runtime.output_dir}/checkpoints
+  every_n_train_steps: 500
+  save_top_k: -1

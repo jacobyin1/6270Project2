@@ -5,20 +5,21 @@ import numpy as np
 import pandas as pd
 import torch
 import torch.nn.functional as F
-from torchmetrics import MeanMetric, MaxMetric
+from torchmetrics import MeanMetric, MaxMetric, CatMetric
 from lightning.pytorch.utilities import grad_norm
 
 from project2.model.sei import NonStrandSpecific, Sei
 
 
 class PromoterModule(pl.LightningModule):
-    def __init__(self, model, method, sampler, lr, weight_decay, log_interval, compile):
+    def __init__(self, model, method, lr, weight_decay, log_interval, compile, val_sampler=None, test_sampler=None,):
         super().__init__()
 
         self.model = model
         self.method = method
-        self.sampler = sampler
-        self.save_hyperparameters(ignore=['model', 'method', 'sampler'])
+        self.val_sampler = val_sampler
+        self.test_sampler = test_sampler
+        self.save_hyperparameters(ignore=['model', 'method', 'val_sampler', 'test_sampler'])
 
         self.mean_loss = MeanMetric()
         self.mean_gn = MeanMetric()
@@ -26,8 +27,15 @@ class PromoterModule(pl.LightningModule):
 
         # validation
         self.seifeatures = pd.read_csv('data/promoter_design/target.sei.names', sep='|', header=None)
+        self.register_buffer(
+            "h3k4me3_mask",
+            torch.as_tensor(self.seifeatures[1].str.strip().values == 'H3K4me3'),
+            persistent=False,
+        )
         self.sei_cache = {}
         self._oracle = {}
+
+        self.test_se = CatMetric()
 
     @property
     def sei(self):
@@ -35,7 +43,7 @@ class PromoterModule(pl.LightningModule):
 
     def setup(self, stage: str) -> None:
         if self.hparams.compile and stage == "fit":
-            self.model.compile()
+            self.model.compile(mode="reduce-overhead")
 
     def on_train_start(self):
         self.last_log_time = time.perf_counter()
@@ -75,14 +83,15 @@ class PromoterModule(pl.LightningModule):
             self.mean_gn.reset()
             self.max_gn.reset()
             self.last_log_time = now
-    
+
+    # validation
     def validation_step(self, batch, batch_idx):
         seq_one_hot = batch[:, :, :4]
         signal = batch[:, :, 4:5]
         seq = torch.argmax(seq_one_hot, dim=-1)
 
-        x0 = F.one_hot(torch.full_like(seq, 4)).float()
-        seq_pred = self.sampler(self.model, x0, signal)
+        x0 = F.one_hot(torch.full_like(seq, 4), 5).float()
+        seq_pred = self.val_sampler(self.model, x0, signal)
         seq_pred_one_hot = torch.nn.functional.one_hot(seq_pred, num_classes=self.model.alphabet_size).float()
 
         if batch_idx not in self.sei_cache:
@@ -92,25 +101,24 @@ class PromoterModule(pl.LightningModule):
             sei_profile = self.sei_cache[batch_idx]
 
         sei_profile_pred = self.get_sei_profile(seq_pred_one_hot)
-        self.log('val/sp-mse', ((sei_profile - sei_profile_pred) ** 2).mean(), batch_size=seq.size(0))
-        self.log('val/recovery', seq_pred.eq(seq).float().mean(), batch_size=seq.size(0))
+        self.log('val/sp-mse', ((sei_profile - sei_profile_pred) ** 2).mean(), batch_size=seq.size(0), on_step=True, on_epoch=True)
+        self.log('val/recovery', seq_pred.eq(seq).float().mean(), batch_size=seq.size(0), on_step=True, on_epoch=True)
 
     def get_sei_profile(self, seq_one_hot):
-        B, L, K = seq_one_hot.shape
-        sei_inp = torch.cat([torch.ones((B, 4, 1536), device=self.device) * 0.25,
-                             seq_one_hot.transpose(1, 2),
-                             torch.ones((B, 4, 1536), device=self.device) * 0.25], 2) # batchsize x 4 x 4,096
-        sei_out = self.sei(sei_inp).cpu().detach().numpy() # batchsize x 21,907
-        sei_out = sei_out[:, self.seifeatures[1].str.strip().values == 'H3K4me3'] # batchsize x 2,350
-        predh3k4me3 = sei_out.mean(axis=1) # batchsize
-        return predh3k4me3
+        B = seq_one_hot.shape[0]
+        pad = torch.full((B, 4, 1536), 0.25, device=self.device)
+        sei_inp = torch.cat([pad, seq_one_hot.transpose(1, 2), pad], dim=2)
 
-    @torch.no_grad()
-    def on_validation_epoch_start(self) -> None:
+        with torch.autocast(device_type=self.device.type, enabled=False):
+            sei_out = self.sei(sei_inp.float())
+
+        sei_out = sei_out[:, self.h3k4me3_mask] # batchsize x 2,350
+        return sei_out.mean(dim=1)
+
+    def _setup_sei(self):
         if 'sei' not in self._oracle:
             sei = NonStrandSpecific(Sei(4096, 21907))
-            with torch.serialization.safe_globals([np.core.multiarray.scalar]):
-                state_dict = torch.load('data/promoter_design/sei_weights.pt', map_location='cpu')
+            state_dict = torch.load('data/promoter_design/sei_weights.pt', map_location='cpu')
 
             sei.load_state_dict(state_dict)
             sei.eval()
@@ -119,15 +127,46 @@ class PromoterModule(pl.LightningModule):
             self._oracle['sei'] = sei
 
         self.sei.to(self.device)
+
+    def _teardown_sei(self):
+        self.sei.cpu()
+        torch.cuda.empty_cache()
+
+    def on_validation_epoch_start(self) -> None:
+        self._setup_sei()
         self.val_start_time = time.perf_counter()
 
     def on_validation_epoch_end(self) -> None:
         self.log('val/time', time.perf_counter() - self.val_start_time)
-        self.sei.cpu()
-        torch.cuda.empty_cache()
+        self._teardown_sei()
 
+    # test
     def test_step(self, batch, batch_idx):
-        ...
+        seq_one_hot = batch[:, :, :4]
+        signal = batch[:, :, 4:5]
+        seq = torch.argmax(seq_one_hot, dim=-1)
+
+        x0 = F.one_hot(torch.full_like(seq, 4), 5).float()
+        seq_pred = self.test_sampler(self.model, x0, signal)
+        seq_pred_one_hot = torch.nn.functional.one_hot(seq_pred, num_classes=self.model.alphabet_size).float()
+        
+        sei_profile = self.get_sei_profile(seq_one_hot)
+        sei_profile_pred = self.get_sei_profile(seq_pred_one_hot)
+
+        self.log('test/sp-mse', ((sei_profile - sei_profile_pred) ** 2).mean(), batch_size=seq.size(0))
+        self.test_se.update((sei_profile - sei_profile_pred) ** 2)
+        self.log('test/recovery', seq_pred.eq(seq).float().mean(), batch_size=seq.size(0))
+
+    def on_test_epoch_start(self):
+        self._setup_sei()
+
+    def on_test_epoch_end(self):
+        self._teardown_sei()
+        v = self.test_se.compute()
+        self.log("test/sp-mse_std", v.std())
+        self.log("test/sp-mse_n",   float(v.numel()))
+        self.test_se.reset()
+
 
     def configure_optimizers(self):
         return torch.optim.AdamW(self.model.parameters(), 

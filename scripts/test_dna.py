@@ -1,4 +1,10 @@
 
 import torch
-print(torch.serialization.get_unsafe_globals_in_checkpoint(
-    'data/promoter_design/best.sei.model.pth.tar'))
+
+from project2.data.dna.promoter_datamodule import PromoterDesignDataModule
+from project2.data.dna.promoter_dataset import PromoterDataset
+
+
+common = dict(data_dir='data/promoter_design', mmap=True, n_tsses=100000)
+valid_train = PromoterDataset(rand_offset=10, split="valid", **common)
+print(len(valid_train))

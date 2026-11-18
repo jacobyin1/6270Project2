@@ -2,4 +2,4 @@ _target_: project2.lightning_modules.promoter_module.PromoterModule
 lr: 5e-4
 weight_decay: 0.0
 log_interval: 20
-compile: False
+compile: True
