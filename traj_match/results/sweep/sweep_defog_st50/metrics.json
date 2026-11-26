@@ -1,0 +1,11 @@
+{
+ "n_generated": 2000,
+ "validity": 83.3,
+ "uniqueness": 100.0,
+ "novelty": 100.0,
+ "fcd": 5.664956241495744,
+ "scaf": 0.8642404500460268,
+ "metric_seconds": 19.906768798828125,
+ "gen_file": "/shared_data0/edonson/traj_match/runs/sweep_defog_st50/generated_samples_rank0.pkl",
+ "n_test_ref": 24887
+}

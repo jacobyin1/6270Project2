@@ -1,0 +1,14 @@
+{
+ "n_generated": 10000,
+ "validity": 91.77,
+ "uniqueness": 100.0,
+ "novelty": 99.95641277105808,
+ "fcd": 4.0153590834567865,
+ "nspdk_n_gen": 2000,
+ "nspdk_n_ref": 2000,
+ "nspdk": 0.002395846570717508,
+ "scaf": 0.9501242313693677,
+ "metric_seconds": 42.24812912940979,
+ "gen_file": "/shared_data0/edonson/traj_match/runs/digress_s2/gen.pkl",
+ "n_test_ref": 24887
+}

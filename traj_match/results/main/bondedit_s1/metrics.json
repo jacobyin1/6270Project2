@@ -1,0 +1,14 @@
+{
+ "n_generated": 10000,
+ "validity": 81.08,
+ "uniqueness": 99.81499753330044,
+ "novelty": 99.98764364265415,
+ "fcd": 3.986598621058704,
+ "nspdk_n_gen": 2000,
+ "nspdk_n_ref": 2000,
+ "nspdk": 0.004121283691822075,
+ "scaf": 0.9562475826866399,
+ "metric_seconds": 46.57279181480408,
+ "gen_file": "/shared_data0/edonson/traj_match/runs/bondedit_s1/gen.pkl",
+ "n_test_ref": 24887
+}

@@ -1,0 +1,156 @@
+diff --git a/configs/dataset/zinc.yaml b/configs/dataset/zinc.yaml
+index e580dbf..14209ea 100644
+--- a/configs/dataset/zinc.yaml
++++ b/configs/dataset/zinc.yaml
+@@ -4,4 +4,6 @@ remove_h: True
+ random_subset: null
+ pin_memory: False
+ compute_fcd: True                 # Compute FCD scores
+-aromatic: False
+\ No newline at end of file
++aromatic: False
++train_subset: null      # traj_match: number of train molecules to use (incl. 5% iteration set)
++subset_seed: 0
+diff --git a/configs/general/general_default.yaml b/configs/general/general_default.yaml
+index d3d78b8..8f842fa 100644
+--- a/configs/general/general_default.yaml
++++ b/configs/general/general_default.yaml
+@@ -29,3 +29,4 @@ save_samples: True  # Save samples at the final test step or not, normally only
+ conditional: False
+ target: 'k2' 
+ guidance_weight: 2.0
++sample_batch_size: 512     # traj_match: inference-only batch for test sampling
+diff --git a/src/datasets/zinc_dataset.py b/src/datasets/zinc_dataset.py
+index 8c4310e..e7f0fa3 100644
+--- a/src/datasets/zinc_dataset.py
++++ b/src/datasets/zinc_dataset.py
+@@ -99,15 +99,18 @@ class ZINCDataset(InMemoryDataset):
+             self.file_idx = 1
+         else:
+             self.file_idx = 2
+-        self.data, self.slices = torch.load(self.processed_paths[self.file_idx])
++        self.data, self.slices = torch.load(self.processed_paths[self.file_idx], weights_only=False)
+ 
+     @property
+     def raw_file_names(self):
+-        return [
+-            'train.pickle', 'val.pickle', 'test.pickle', 'train.index',
+-            'val.index', 'test.index'
++        return [  # traj_match: only these two files are used by process()
++            'zinc250k.csv', 'valid_idx_zinc250k.json'
+         ]
+ 
++    @property
++    def raw_dir(self):  # traj_match: raw files live directly in root
++        return self.root
++
+     @property
+     def processed_dir(self):
+         name = 'subset' if self.subset else 'full'
+@@ -165,10 +168,8 @@ class ZINCDataset(InMemoryDataset):
+             if split == 'val' or split == 'test':
+                 indices = val_indices
+             else:
+-                indices = []
+-                for i in range(len(smiles)):
+-                    if i not in val_indices:
+-                        indices.append(i)
++                val_set = set(val_indices)  # traj_match: O(1) membership (was list scan)
++                indices = [i for i in range(len(smiles)) if i not in val_set]
+         
+             print(f'Processing {split} dataset with {len(indices)} molecules')
+ 
+@@ -212,7 +213,7 @@ class ZINCDataset(InMemoryDataset):
+                 x = F.one_hot(torch.tensor(type_idx), num_classes=len(types)).float()
+                 y = torch.zeros(size=(1, 0), dtype=torch.float)
+ 
+-                data = Data(x=x, edge_index=edge_index, edge_attr=edge_attr, y=y, idx=i)
++                data = Data(x=x, edge_index=edge_index, edge_attr=edge_attr, y=y, idx=idx)  # traj_match: was stale loop var i
+ 
+                 if self.pre_filter is not None and not self.pre_filter(data):
+                     continue
+@@ -269,12 +270,24 @@ class ZINCDataModule(MolecularDataModule):
+                 transform=transform,
+             ),
+         }
++        # traj_match: shared training subset (same rows for every method), written by tm/data.py make_subset
++        n_sub = getattr(cfg.dataset, "train_subset", None)
++        if n_sub:
++            import json
++            seed = int(getattr(cfg.dataset, "subset_seed", 0))
++            sub = json.load(open(osp.join(root_path, f"subset_N{n_sub}_seed{seed}.json")))
++            vidx = set(pd.read_json(osp.join(root_path, "valid_idx_zinc250k.json"))[0].tolist())
++            n_csv = len(pd.read_csv(osp.join(root_path, "zinc250k.csv"), usecols=["smiles"]))
++            pos = {r: k for k, r in enumerate(r for r in range(n_csv) if r not in vidx)}
++            keep = torch.tensor([pos[r] for r in sub["train_rows"]], dtype=torch.long)
++            datasets["train"] = datasets["train"].index_select(keep)
++            print(f"traj_match subset: train {len(keep)} (iteration set {len(sub['iter_rows'])} held out), file seed {seed}")
+         self.test_labels = transform(datasets["test"].data, return_y=True)
+         
+ 
+-        train_len = len(datasets["train"].data.idx)
+-        val_len = len(datasets["val"].data.idx)
+-        test_len = len(datasets["test"].data.idx)
++        train_len = len(datasets["train"])
++        val_len = len(datasets["val"])
++        test_len = len(datasets["test"])
+         print(f"Dataset sizes: train {train_len}, val {val_len}, test {test_len}")
+         super().__init__(cfg, datasets)
+ 
+diff --git a/src/graph_discrete_flow_model.py b/src/graph_discrete_flow_model.py
+index 082103a..220e2a8 100644
+--- a/src/graph_discrete_flow_model.py
++++ b/src/graph_discrete_flow_model.py
+@@ -300,7 +300,9 @@ class GraphDiscreteFlowModel(pl.LightningModule):
+                 end="",
+                 flush=True,
+             )
+-            bs = 2 * self.cfg.train.batch_size
++            # traj_match: sampling is inference-only and can use a far larger batch than training.
++            # The upstream default (2x train batch) made 10k ZINC samples take ~6.5 h on an A5000.
++            bs = int(getattr(self.cfg.general, "sample_batch_size", 0) or 2 * self.cfg.train.batch_size)
+             to_generate = min(samples_left_to_generate, bs)
+             to_save = min(samples_left_to_save, bs)
+             chains_save = min(chains_left_to_save, bs)
+diff --git a/src/main.py b/src/main.py
+index 82a5a49..cc789a7 100644
+--- a/src/main.py
++++ b/src/main.py
+@@ -2,9 +2,24 @@ import os
+ import pathlib
+ import warnings
+ 
+-import graph_tool
++try:
++    import graph_tool  # only needed for non-molecular (spectre) datasets
++except ImportError:
++    graph_tool = None
+ import torch
+ 
++# traj_match: torch>=2.6 defaults torch.load to weights_only=True, which cannot load Lightning checkpoints
++# (they embed the omegaconf config). These checkpoints are produced by this project, so load them fully.
++_tm_orig_torch_load = torch.load
++
++
++def _tm_torch_load(*args, **kwargs):
++    kwargs["weights_only"] = False  # force: Lightning passes weights_only=True explicitly, so setdefault is a no-op
++    return _tm_orig_torch_load(*args, **kwargs)
++
++
++torch.load = _tm_torch_load
++
+ torch.cuda.empty_cache()
+ import hydra
+ from omegaconf import DictConfig
+@@ -214,8 +229,9 @@ def main(cfg: DictConfig):
+     if cfg.train.save_model:
+         checkpoint_callback = ModelCheckpoint(
+             dirpath=f"checkpoints/{cfg.general.name}",
+-            filename="{epoch}",
+-            save_top_k=-1,
++            filename="last",
++            save_top_k=1,   # traj_match: was -1 (every epoch, ~14 GB/run). /shared_data0 is a shared pool that
++            save_last=True,  # hit 100% on 2026-11-05, so keep exactly one overwritten checkpoint per run.
+             every_n_epochs=cfg.general.sample_every_val
+             * cfg.general.check_val_every_n_epochs,
+         )

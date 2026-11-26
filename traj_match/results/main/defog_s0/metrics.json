@@ -1,0 +1,14 @@
+{
+ "n_generated": 10000,
+ "validity": 92.73,
+ "uniqueness": 99.95686401380351,
+ "novelty": 99.97842269932032,
+ "fcd": 2.7273086268120466,
+ "nspdk_n_gen": 2000,
+ "nspdk_n_ref": 2000,
+ "nspdk": 0.00228223444002823,
+ "scaf": 0.9512782786798358,
+ "metric_seconds": 42.37015080451965,
+ "gen_file": "/shared_data0/edonson/traj_match/runs/defog_s0/gen.pkl",
+ "n_test_ref": 24887
+}

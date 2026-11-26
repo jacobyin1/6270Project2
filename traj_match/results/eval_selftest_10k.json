@@ -1,0 +1,13 @@
+{
+ "n_generated": 10000,
+ "validity": 100.0,
+ "uniqueness": 100.0,
+ "novelty": 100.0,
+ "nspdk_n_gen": 2000,
+ "nspdk_n_ref": 2000,
+ "nspdk": 0.000819336935798054,
+ "scaf": 0.9624465022663786,
+ "metric_seconds": 32.762622117996216,
+ "note": "selftest: 10000 random TRAIN molecules vs test (novelty vs empty set)",
+ "n_test_ref": 24887
+}

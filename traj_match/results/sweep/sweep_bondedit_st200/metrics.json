@@ -1,0 +1,11 @@
+{
+ "n_generated": 2000,
+ "validity": 79.85,
+ "uniqueness": 100.0,
+ "novelty": 99.93738259236068,
+ "fcd": 4.421552327194206,
+ "scaf": 0.9218654362693363,
+ "metric_seconds": 30.884047985076904,
+ "gen_file": "/shared_data0/edonson/traj_match/runs/sweep_bondedit_st200/gen.pkl",
+ "n_test_ref": 24887
+}

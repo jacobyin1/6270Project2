@@ -1,0 +1,18 @@
+# Local environments and caches (this directory runs outside the repo's uv project)
+.venv/
+__pycache__/
+*.py[oc]
+
+# Data, checkpoints and generated samples live on /shared_data0, never in git
+data/
+runs/
+outputs/
+logs/
+*.npz
+*.pkl
+*.ckpt
+*.pt
+
+# Upstream forks are reproduced from patches/, not vendored
+DeFoG/
+DiGress/

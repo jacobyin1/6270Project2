@@ -1,0 +1,11 @@
+{
+ "n_generated": 2000,
+ "validity": 93.95,
+ "uniqueness": 100.0,
+ "novelty": 100.0,
+ "fcd": 4.079923556669044,
+ "scaf": 0.2405270446029843,
+ "metric_seconds": 15.250547170639038,
+ "gen_file": "/shared_data0/edonson/traj_match/runs/sweep_atomgrow_st400/gen.pkl",
+ "n_test_ref": 24887
+}

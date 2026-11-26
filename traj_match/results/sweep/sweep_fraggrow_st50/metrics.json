@@ -1,0 +1,11 @@
+{
+ "n_generated": 2000,
+ "validity": 94.95,
+ "uniqueness": 100.0,
+ "novelty": 100.0,
+ "fcd": 2.8642770261186996,
+ "scaf": 0.7470417584076612,
+ "metric_seconds": 15.147994756698608,
+ "gen_file": "/shared_data0/edonson/traj_match/runs/sweep_fraggrow_st50/gen.pkl",
+ "n_test_ref": 24887
+}
