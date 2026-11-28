@@ -1,0 +1,15 @@
+{
+ "n_generated": 10000,
+ "validity": 93.56,
+ "uniqueness": 100.0,
+ "novelty": 100.0,
+ "fcd": 2.2488531844129653,
+ "nspdk_n_gen": 2000,
+ "nspdk_n_ref": 2000,
+ "nspdk": 0.002238926706291555,
+ "scaf": 0.7055992150740846,
+ "metric_seconds": 40.609224796295166,
+ "gen_file": "/shared_data0/edonson/traj_match/runs/e10_fix_freqdep_s2/gen.pkl",
+ "n_test_ref": 24887,
+ "ref": "test"
+}

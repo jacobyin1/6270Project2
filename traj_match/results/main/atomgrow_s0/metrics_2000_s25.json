@@ -1,0 +1,15 @@
+{
+ "n_generated": 2000,
+ "validity": 96.05,
+ "uniqueness": 100.0,
+ "novelty": 100.0,
+ "fcd": 4.600083949476939,
+ "nspdk_n_gen": 1921,
+ "nspdk_n_ref": 2000,
+ "nspdk": 0.005064288732714639,
+ "scaf": 0.9369795961962125,
+ "metric_seconds": 35.877379417419434,
+ "gen_file": "/shared_data0/edonson/traj_match/runs/atomgrow_s0/samples_2000_s25.pkl",
+ "n_test_ref": 24887,
+ "ref": "test"
+}

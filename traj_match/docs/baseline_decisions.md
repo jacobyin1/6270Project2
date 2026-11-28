@@ -317,13 +317,13 @@ budget-limited (80.6 vs 98.8 published, limitation L2), so a win over it would p
 | E1 | Idea 2 online composite discovery; random / frequency-only / frequency+dependence x 3 seeds | §4.4, ablation 2 | ~90 GPU-h | **done 2026-11-27: 9/9; random > freq > freqdep, but the ordering is schedule damage, see §6m** |
 | E2 | Idea 1 rungs 2-3: initial LLM proposals, then feedback refinement without policy updates | §4.3, ablation 3 | ~54 GPU-h | **done 2026-11-27: rounds 0-2, 33 libraries scored; feedback raises the floor, not the ceiling, see §6l** |
 | E3 | Idea 1 rung 4: GRPO-optimized proposals | §4.3, ablation 3 | ~65 GPU-h | **NOT RUN -- E0 gate failed (D23); a second, cheaper gate was pre-registered and also failed (§6p). Reported as a two-gate negative** |
-| E4 | Quality-compute curves on learned libraries (NFE 25-800) + discovery-cost accounting and break-even volume | §6.3, ablation 5 | ~5 GPU-h | **15/36 points: learned curves saturate by NFE 50 and degrade at 800; two-stage costs 6.86 GPU-h vs FragGrow's ~3.3 (§6q)** |
+| E4 | Quality-compute curves on learned libraries (NFE 25-800) + discovery-cost accounting and break-even volume | §6.3, ablation 5 | ~5 GPU-h | **done 2026-11-28: 36/36. All methods DEGRADE past their optimum; FCD favours FragGrow on wall-clock, NSPDK favours CompoGrow; two-stage costs 6.86 GPU-h vs ~3.3 (§6r)** |
 | E5 | Actions vs trajectories: hold library fixed, sweep the Eq. 16 omega temperature T = 1/2/3/5 plus uniform-frontier | ablation 4 | ~23 GPU-h | **done 2026-11-27: 5/5. Interior optimum at T=3; T>=3 beats every baseline on FCD and NSPDK. Main Idea-2 result, see §6j/§6n** |
 | E7 | max_size = 6 online discovery, three rules, seed 0 | §6h follow-up | ~14 GPU-h | **NOT RUN -- gate declined twice (D26); see §6i/§6k. Budget uncommitted** |
 | E6 | Learned-action inspection: primitive lengths, usage frequency, coverage, overlap with FragGrow's library | §6.4 | ~0 | **largely answered by `docs/e1_ablation.json` (§6m): sizes 2-4, FragGrow overlap 0-1 of 80** |
-| E8 | Ablation 2 re-run at the measured omega temperature T=3; 3 rules x 3 seeds | §6n follow-up (D28) | ~90 GPU-h | **8/9 done: T=3 makes online growth 1.98x WORSE (freq, n=3), the opposite of D28's expectation (§6o/§6q)** |
+| E8 | Ablation 2 re-run at the measured omega temperature T=3; 3 rules x 3 seeds | §6n follow-up (D28) | ~90 GPU-h | **done 2026-11-28: 9/9. T=3 makes online growth 1.98x WORSE on freq/freqdep and has no effect on random, the opposite of D28's expectation (§6o/§6r)** |
 | E9 | Two-stage protocol completed: freqdep and random libraries held fixed at T=3 | §6j follow-up (D28) | ~14 GPU-h | **done 2026-11-27: 2/2. Rule ordering REVERSES when the library is fixed -- freq > freqdep > random (§6o). Main positive result** |
-| E10 | Fixed-library rule comparison replicated at seeds 1-2, each arm on its own seed's library | §6o follow-up (D30) | ~25-40 GPU-h | **seed 1 done, seed 2 running: freq best at both seeds on both metrics, but the rule effect is only 1.20x against the schedule's 15.8x (§6q)** |
+| E10 | Fixed-library rule comparison replicated at seeds 1-2, each arm on its own seed's library | §6o follow-up (D30) | ~25-40 GPU-h | **done 2026-11-28: 6/6. freq best at all 3 seeds on both metrics; rule effect 1.20x against the schedule's 16x (§6r)** |
 | E11 | Exposure vs nonstationarity: 10 growth rounds compressed into the first 10% of training, bit-identical library sequence | §6j/§6o follow-up (D30) | ~4-7 GPU-h | **done 2026-11-28: 1/1. NSPDK 0.03248, inside E8's range despite 3.6x the exposure -- the damage is NONSTATIONARITY and is permanent (§6q)** |
 
 ### Pre-registered outcomes for E1 (per §6.6)
@@ -1587,3 +1587,94 @@ The two-stage protocol costs about **2.1x FragGrow's training** for a roughly 10
 sampling 1.7-1.9x longer trajectories. On the compute axis FragGrow dominates; CompoGrow's case rests on
 distribution quality alone, and the write-up must say so. (Preemption overhead is real and separate: the
 freq two-stage consumed 10.38 h of wall-clock GPU time for those 6.86 effective hours.)
+
+## 6r. Final numbers: E8, E10, E11 and E4 all complete
+
+Driver finished 2026-11-28 09:45Z. E8 9/9, E10 6/6, E11 1/1, E4 36/36 curve points. All figures below are
+at n=10000 samples, 200 sampling steps, 3 seeds, mean +- between-seed sd, except the E4 curves (n=2000).
+
+| group | n | FCD | NSPDK | act/mol | per-seed NSPDK |
+|---|---|---|---|---|---|
+| **fixed T=3 freq** | 3 | **2.269 +- 0.097** | **0.00204 +- 0.00012** | 17.26 | 0.00201 0.00217 0.00193 |
+| fixed T=3 freqdep | 3 | 2.339 +- 0.078 | 0.00225 +- 0.00006 | 17.28 | 0.00231 0.00219 0.00224 |
+| fixed T=3 random | 3 | 2.531 +- 0.215 | 0.00246 +- 0.00032 | 19.32 | 0.00281 0.00220 0.00236 |
+| FragGrow | 3 | 2.509 +- 0.079 | 0.00245 +- 0.00023 | 9.9 | 0.00220 0.00250 0.00265 |
+| DeFoG | 3 | 2.788 +- 0.095 | 0.00284 +- 0.00050 | - | 0.00228 0.00300 0.00323 |
+| AtomGrow | 3 | 3.506 +- 0.355 | 0.00367 +- 0.00024 | 24.4 | |
+| BondEdit | 3 | 3.952 +- 0.084 | 0.00416 +- 0.00057 | 55.9 | |
+| online T=1 freq | 3 | 3.615 +- 0.062 | 0.01668 +- 0.00031 | 19.85 | |
+| online T=1 freqdep | 3 | 3.660 +- 0.096 | 0.01823 +- 0.00136 | 19.84 | |
+| online T=1 random | 3 | 3.121 +- 0.294 | 0.00799 +- 0.00336 | 20.93 | 0.00916 0.01061 0.00421 |
+| online T=3 freq | 3 | 7.354 +- 0.276 | 0.03305 +- 0.00115 | 17.26 | 0.03438 0.03238 0.03239 |
+| online T=3 freqdep | 3 | 7.248 +- 0.094 | 0.03390 +- 0.00143 | 17.22 | |
+| online T=3 random | 3 | 3.909 +- 1.199 | 0.00851 +- 0.00612 | 20.24 | 0.01531 0.00680 0.00343 |
+| E11 early-growth | 1 | 7.818 | 0.03248 | 17.23 | |
+
+### What the third seed changed
+
+**The rule ordering is monotone and consistent, though small.** NSPDK freq 0.00204 < freqdep 0.00225 <
+random 0.00246, and freq is best at **all three seeds** on both metrics. §6q read seed 1's near-tie as
+evidence the ordering was mostly a seed-0 artifact; with seed 2 in (freq 0.00193, its best run) the
+direction is consistent 3/3 and freq-vs-freqdep is about 2 sd. So the correction in §6q over-corrected: the
+ordering is real, it is simply *small* -- 1.20x random-over-freq against the schedule's 16x. The substantive
+point stands unchanged, that the protocol matters far more than the rule.
+
+**E11 is confirmed against the full n=3 comparison.** Its 0.03248 sits inside online T=3 freq's
+0.03238-0.03438 and within half a sd of the 0.03305 mean, with 3.6x the exposure and a bit-identical
+library. Nonstationarity, permanently.
+
+**Online random is the noisiest cell measured anywhere in this project**: T=3 random spans 0.00343-0.01531
+across seeds, sd/mean = 72%, so its mean of 0.00851 is nearly meaningless. It is also now indistinguishable
+from online T=1 random (0.00799 +- 0.00336). So the omega temperature has a strong effect on freq and
+freqdep online (1.98x and 1.86x) and no detectable effect on random -- consistent with §6o's mechanism,
+since random's composites fire least and T is a gain knob on composite usage.
+
+**Headline against the baselines, final.** freq-fixed beats FragGrow on FCD 2.269 vs 2.509 (about 2.7
+pooled sd) and NSPDK 0.00204 vs 0.00245 (about 2.2 sd), and beats DeFoG on both. random-fixed (2.531,
+0.00246) is statistically indistinguishable from FragGrow. The win therefore requires the frequency rule,
+and it is a win on distribution quality at 17.3 actions per molecule against FragGrow's 9.9.
+
+### E4 complete: the two metrics disagree about the compute frontier
+
+| arm | NFE 25 | 50 | 100 | 200 | 400 | 800 |
+|---|---|---|---|---|---|---|
+| freq fixed T=3, FCD | 3.147 | 2.817 | 2.786 | 2.809 | **2.760** | 3.050 |
+| FragGrow, FCD | **2.791** | 2.864 | 2.995 | 2.996 | 3.039 | 3.090 |
+| AtomGrow, FCD | 4.600 | 3.833 | 3.858 | 4.058 | 4.080 | 4.219 |
+| BondEdit, FCD | 19.800 | 9.109 | 5.245 | 4.422 | 4.227 | 3.938 |
+| freq fixed T=3, NSPDK | 0.00187 | 0.00181 | **0.00168** | 0.00186 | 0.00191 | 0.00226 |
+| FragGrow, NSPDK | **0.00180** | 0.00206 | 0.00194 | 0.00233 | 0.00218 | 0.00287 |
+| freq online T=3, FCD | 8.233 | 8.538 | 8.240 | 8.673 | 9.141 | 9.273 |
+| ms per molecule, CompoGrow | 27.9 | 55.8 | 111.5 | 223.0 | 445.6 | 891.4 |
+| ms per molecule, FragGrow | 52.5 | 105.2 | 210.0 | 418.5 | 841.7 | 1680.7 |
+
+Three readings, and they do not all favour us.
+
+1. **Every method degrades past its optimum**, CompoGrow past NFE 400 and FragGrow past 25. More sampling
+   compute makes quality *worse*, which is a result in its own right and the opposite of the monotone
+   quality-compute curve the proposal assumed in §6.3. BondEdit is the exception and needs NFE 800 to become
+   usable at all, consistent with its 55.9 actions per molecule.
+2. **At matched NFE, FragGrow wins at 25 and CompoGrow wins at 50 and above**, on both metrics. CompoGrow's
+   floor is lower (FCD 2.760 vs 2.791; NSPDK 0.00168 vs 0.00180) but it needs 4-16x the NFE to reach it.
+3. **On wall-clock the two metrics disagree.** FragGrow reaches FCD 2.791 at 52.5 ms/molecule; CompoGrow
+   needs 111.5 ms/molecule to match it (2.786). So **FCD favours FragGrow on the wall-clock frontier.** But
+   NSPDK at NFE 25 is 0.00187 for CompoGrow at 27.9 ms against FragGrow's 0.00180 at 52.5 ms -- near-equal
+   quality at half the wall-clock, so **NSPDK favours CompoGrow.** The write-up must report both and cannot
+   claim a compute win.
+
+**A measured effect I cannot yet attribute, and it is load-bearing.** CompoGrow's sampling is ~1.9x cheaper
+per molecule than all three baselines at every one of the six NFE values. Two candidate causes examined:
+*molecule size is ruled out* -- `train_tm.py:150` pads every arm to NMAX = 38, so per-step cost does not
+depend on how large the generated molecule is; and *the batch cap is only a partial explanation* --
+`train_tm.py:146` sets bs = min(1024, 1.5e8/(NMAX x DX_OUT)), which gives CompoGrow 1024 (DX_OUT = DXA +
+capacity, about 292) against FragGrow's ~393 (DX_OUT about 10036), but AtomGrow's DX_OUT is 9 so it also runs
+at 1024 and is slow (49.6 ms) anyway. So the cause most likely sits in the per-step mask/apply path and needs
+a profile. **Until profiled, the 1.9x should not be used as a claim**, because reading 3 above depends on it.
+
+### Carry-over, unchanged
+
+Still open from earlier sections: the `Scaf/TestSF` scaffold variant relabel; verification of the published
+FragGrow 1.22 / AtomGrow 1.24 pair against the primary PDF (no arXiv ID located; needs a local copy); MOSES
+deferred. New: the 1.9x sampling profile above, and a shape measurement (`eval/gen_shape.py`) on `e5/t3`,
+since the only fixed-arm shape measured is t1 at 28.24 atoms against the test set's 23.03 -- a 23% oversizing
+that, if it also holds at T = 3, is a distribution defect the FCD and NSPDK figures are not surfacing.

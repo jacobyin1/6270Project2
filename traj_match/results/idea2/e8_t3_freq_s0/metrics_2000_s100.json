@@ -6,9 +6,9 @@
  "fcd": 8.239946182744063,
  "nspdk_n_gen": 1582,
  "nspdk_n_ref": 2000,
- "nspdk": 0.005782284907162039,
+ "nspdk": 0.005790766594243046,
  "scaf": 0.011867139609694917,
- "metric_seconds": 38.74484372138977,
+ "metric_seconds": 38.65598917007446,
  "gen_file": "/shared_data0/edonson/traj_match/runs/e8_t3_freq_s0/samples_2000_s100.pkl",
  "n_test_ref": 24887,
  "ref": "test"

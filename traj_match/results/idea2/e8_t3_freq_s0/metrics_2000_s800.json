@@ -1,0 +1,15 @@
+{
+ "n_generated": 2000,
+ "validity": 77.2,
+ "uniqueness": 100.0,
+ "novelty": 100.0,
+ "fcd": 9.2729679181748,
+ "nspdk_n_gen": 1544,
+ "nspdk_n_ref": 2000,
+ "nspdk": 0.00712399676909059,
+ "scaf": 0.00994390575604214,
+ "metric_seconds": 38.378150939941406,
+ "gen_file": "/shared_data0/edonson/traj_match/runs/e8_t3_freq_s0/samples_2000_s800.pkl",
+ "n_test_ref": 24887,
+ "ref": "test"
+}
