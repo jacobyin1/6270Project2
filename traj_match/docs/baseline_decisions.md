@@ -316,8 +316,9 @@ budget-limited (80.6 vs 98.8 published, limitation L2), so a win over it would p
 | E0 | Proxy-reward fidelity gate: Spearman rho(proxy 100k, reference 1M) over ~10 vocabulary variants | §4.3, §5.5 | ~40 GPU-h | **done 2026-11-26: rho = 0.491, see §6f** |
 | E1 | Idea 2 online composite discovery; random / frequency-only / frequency+dependence x 3 seeds | §4.4, ablation 2 | ~90 GPU-h | **done 2026-11-27: 9/9; random > freq > freqdep, but the ordering is schedule damage, see §6m** |
 | E2 | Idea 1 rungs 2-3: initial LLM proposals, then feedback refinement without policy updates | §4.3, ablation 3 | ~54 GPU-h | **done 2026-11-27: rounds 0-2, 33 libraries scored; feedback raises the floor, not the ceiling, see §6l** |
-| E3 | Idea 1 rung 4: GRPO-optimized proposals | §4.3, ablation 3 | ~65 GPU-h | **NOT RUN -- three independent pre-registered gates failed: E0 proxy fidelity (D23), static library statistics (§6p, §6s), and the proxy's own seed-noise floor (§6t). Reported as a three-gate negative, D31** |
+| E3 | Idea 1 rung 4: GRPO-optimized proposals | §4.3, ablation 3 | ~65 GPU-h | **NOT RUN -- three independent pre-registered gates failed: E0 proxy fidelity (D23), static library statistics (§6p, §6s), and the proxy's own noise floor and its null discrimination (§6t, §6u). Reported as a three-gate negative, D31** |
 | E12 | the proxy seed-noise gate: one library re-scored at 4 seeds | gate for E2/E3 | ~1 GPU-h | **done 2026-11-28: FAIL. Seed sd 2.92 exceeds the across-library sd 1.58; the 781-step reward cannot resolve libraries. See §6t** |
+| E13 | the proxy discrimination gate: 2 libraries (13 vs 1 template) x 3 seeds at 3000 steps, `--ema 0.999` | gate for E2/E3, X6 of §6t | ~3 GPU-h | **done 2026-11-28: FAIL (5/6 run, verdict provably final). Noise fell 9.6x and FCD improved 2.4x, but d/s = 0.019 -- at a precise budget the libraries are indistinguishable. See §6u, D32** |
 | E4 | Quality-compute curves on learned libraries (NFE 25-800) + discovery-cost accounting and break-even volume | §6.3, ablation 5 | ~5 GPU-h | **done 2026-11-28: 36/36. All methods DEGRADE past their optimum; FCD favours FragGrow on wall-clock, NSPDK favours CompoGrow; two-stage costs 6.86 GPU-h vs ~3.3 (§6r)** |
 | E5 | Actions vs trajectories: hold library fixed, sweep the Eq. 16 omega temperature T = 1/2/3/5 plus uniform-frontier | ablation 4 | ~23 GPU-h | **done 2026-11-27: 5/5. Interior optimum at T=3; T>=3 beats every baseline on FCD and NSPDK. Main Idea-2 result, see §6j/§6n** |
 | E7 | max_size = 6 online discovery, three rules, seed 0 | §6h follow-up | ~14 GPU-h | **NOT RUN -- gate declined twice (D26); see §6i/§6k. Budget uncommitted** |
@@ -1931,3 +1932,127 @@ differences at the budget the proposal allocates to them.**
   reproducible, and that budget is unknown. Repeating this measurement at 3000 steps (3 runs, ~3 GPU-h)
   would find out, and would convert "the proxy is blind" into "the proxy is blind below N steps", which is
   a far more useful sentence for §5.5. **Not launched.**
+
+## 6u. Gate X6 result: the proxy is not blind at 3000 steps -- it is *correct*, and the libraries are identical. D32
+
+X6 (E13, `scripts/e13_noise3k.sh`, `eval/e13_gate.py`) was the prerequisite §6t left open: find a budget at
+which the proxy reward is reproducible, so that "the proxy is blind" could be sharpened into "the proxy is
+blind below N steps". It answered the question, and the answer is not the one the section predicted.
+
+### Design, and the two corrections made before launching
+
+E12 scored **one** library at several seeds, so it measured the instrument's noise but never its
+*discrimination*. Low noise is necessary and not sufficient: an instrument can be perfectly reproducible and
+still assign every library the same score. X6 therefore scores **two** libraries x 3 seeds and forms the
+signal-to-noise ratio directly, instead of dividing E12's seed noise by E2's across-library spread (a
+denominator E12 had just shown to be noise-contaminated).
+
+- **Library A** = `e2/round1/lib0.json`, 13 templates -- the largest admitted library in E2.
+- **Library B** = `e2/round2/lib1.json`, 1 template -- the smallest. A 13x contrast in vocabulary size, the
+  widest available inside E2, and therefore the right positive control: if the instrument cannot separate
+  *these*, it separates nothing E2 proposed.
+
+Second correction, caught in design review. `train_tm.py:408` samples `ema.module` once `step >= 1000` and
+the raw network below it, and the default `--ema 0.9999` retains `0.9999^3000 = 74.1%` of initialisation at
+3000 steps. A naive 3000-step run would have sampled a three-quarters-initialised model and reported "3000
+steps is worse than 781" as an artifact of crossing that threshold. The 27343-step runs retain 6.5%, so X6
+uses `--ema 0.999` (5.0% retained) -- the correctly scaled analogue rather than a differently broken one.
+
+Pre-registered in the script's docstring before any output existed: `s` = pooled within-library sd,
+`d` = |mean_A - mean_B|; **PASS d >= 2s, FAIL d <= 1s, AMBIGUOUS otherwise.**
+
+### Result
+
+| lib | which | seed | FCD | validity % |
+|---|---|---|---|---|
+| A | round1/lib0, 13 templates | 1 | 5.0226 | 87.20 |
+| A | round1/lib0, 13 templates | 2 | 5.1607 | 87.25 |
+| A | round1/lib0, 13 templates | 3 | 4.5596 | 87.05 |
+| B | round2/lib1, 1 template | 1 | 4.7212 | 88.90 |
+| B | round2/lib1, 1 template | 2 | 5.1187 | 88.50 |
+
+- library A: n = 3, mean **4.9143**, sd 0.3148
+- library B: n = 2, mean **4.9200**, sd 0.2811
+- pooled within-library sd **s = 0.3040**
+- between-library separation **d = 0.0057**
+- **d / s = 0.019. VERDICT: FAIL**, by a factor of 50 below the FAIL threshold, not marginally.
+
+Sampling settings are byte-identical to E12 (`--sample_n 2000 --sample_steps 200`, `--ref iter`, same
+subset), so the two gates are directly comparable.
+
+### The sixth run cannot change the verdict, and this is provable rather than asserted
+
+`B_s3` was still queued when the driver ran out of passes (5/6). Treating its FCD as a free parameter x and
+maximising `d/s` over all of it: the ratio is 0 near x = 4.91, rises monotonically away from it, and has
+supremum `sqrt(6)/3 = 0.8165` as `|x| -> infinity` -- because any x extreme enough to move `mean_B`
+also inflates `s` faster. Numerically scanned over x in [-50, 60]: max `d/s` = 0.8168 at x = 29.4. **No
+possible value of the sixth run reaches the FAIL boundary of 1.0, let alone PASS at 2.0.** The verdict is
+final at n = 3/2. The sixth run is left to finish for completeness and will be folded into the table, but
+nothing downstream waits on it.
+
+### What changed in the interpretation -- this is the substantive part
+
+§6t expected X6 to find a noise floor that shrinks with budget, converting a blanket negative into a
+budget-dependent one. Half of that happened and it made things *worse* for Idea 1:
+
+| | 781 steps (E12) | 3000 steps (E13) |
+|---|---|---|
+| within-library seed sd | 2.9204 | 0.3040 |
+| mean FCD | 11.6486 | 4.9143 |
+| between-library separation | (not measured) | 0.0057 |
+
+The instrument became **9.6x quieter** and the model became **2.4x better** in absolute FCD. And the
+libraries still cannot be told apart -- because there is now almost nothing to tell apart. The separation is
+0.006 FCD between a 13-template and a 1-template vocabulary.
+
+So gate 3's sentence is not "the proxy is blind below N steps". It is:
+
+> **At a budget where the proxy reward is precise, the libraries E2 proposed are genuinely
+> indistinguishable. The earlier failure was not an instrument fault alone; the effect being searched for is
+> approximately zero over the space the LLM actually explored.**
+
+This also closes §6s's loop cleanly. §6s found that an LLM library is 88% mean / 100% median a *subset* of
+the mined library, 15.1% coverage, near-identical size profiles, zero ring templates on either side --
+i.e. the LLM never left the human-designed space. X6 is the behavioural confirmation of that structural
+finding: libraries that are near-subsets of one another produce near-identical models. The two measurements
+were made independently and agree.
+
+### Honest limits on the scope of this claim
+
+1. **It is a claim about E2's space, not about action vocabularies in general.** E5's omega-temperature
+   sweep moved FCD 16x and E4 separated FragGrow from CompoGrow; vocabulary *construction* demonstrably
+   matters. What X6 shows is that the particular axis E2 varied -- which 1 to 13 `max_size <= 4` acyclic
+   templates sit on top of AtomGrow -- does not move the model at 3000 steps.
+2. **The 9.6x noise reduction is confounded with the EMA change.** E12 sampled raw weights (781 < the
+   step-1000 guard at `train_tm.py:408`); E13 sampled an EMA, and weight averaging reduces sample variance
+   on its own. The length-vs-smoothing split is not separated here. The FAIL verdict does not depend on it,
+   being a within-E13 comparison where both libraries were sampled identically, but the "9.6x quieter"
+   figure should be quoted as length-and-EMA together, never as length alone.
+3. **n = 3 and n = 2 give a wide interval on s.** At d/s = 0.019 this changes nothing; it would matter for
+   an AMBIGUOUS verdict and does not arise here.
+4. **One contrast, not a sweep.** A single pair of libraries at the extremes of E2's size range. It is the
+   widest contrast available, which is the strongest single pair, but a null on one pair is weaker evidence
+   than a null across a sweep.
+
+### D32: the Idea 1 negative is budget-independent, and X5 is withdrawn rather than deferred
+
+**Decision D32 (2026-11-28).** The three-gate negative of D31 stands and is strengthened, not qualified:
+
+- Gate 3 is now reported as a **two-budget** measurement: the reward is unusable at 781 steps because it is
+  noisy (sd 2.92 > the 1.58 spread it ranked), and unusable at 3000 steps because the thing it measures does
+  not depend on the library (d/s = 0.019). No affordable proxy budget resolves E2's libraries.
+- **X5 is withdrawn, not deferred.** §6t had it waiting on X6 so its scoring would not inherit a blind
+  instrument. X6 removes the premise rather than clearing the blockage: relaxing `max_size` to 6-8 would
+  have to be scored on *something*, and the only cheap scorer available has now been shown blind at one
+  budget and null at the other. Testing the user's human-designed-primitives hypothesis properly needs
+  full-length (27343-step) runs, which is X3's budget, not X5's.
+- **X3 remains the only standing candidate** and is still not launched. Its cost stands at ~12 GPU-h for
+  two libraries at one seed, and on §6r's evidence 27343-step runs reproduce to ~0.1 FCD -- the one regime
+  where a library difference of the size X6 measured (0.006) would still be invisible, which is itself an
+  argument for not spending the 12 GPU-h. Recorded for the write-up as a costed, declined option.
+
+For §5.5 of the write-up the useful framing is that Idea 1 failed for a reason worth reporting: not "the LLM
+proposed bad vocabularies" but **"the LLM proposed vocabularies inside the space the miner already covers,
+and vocabularies that near-coincide produce models that near-coincide."** The `max_size = 4` admissibility
+cap (37-52% of all rejections, 98 templates, §6s) is the single mechanism holding the two spaces together,
+and it is *our harness*'s constraint, not an LLM limitation. That is a concrete, actionable negative.
