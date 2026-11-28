@@ -1,0 +1,15 @@
+{
+ "n_generated": 10000,
+ "validity": 92.97,
+ "uniqueness": 100.0,
+ "novelty": 100.0,
+ "fcd": 2.692430566815659,
+ "nspdk_n_gen": 2000,
+ "nspdk_n_ref": 2000,
+ "nspdk": 0.002821457181677589,
+ "scaf": 0.6408544237932337,
+ "metric_seconds": 37.34842133522034,
+ "gen_file": "/shared_data0/edonson/traj_match/runs/e5/t1/gen.pkl",
+ "n_test_ref": 24887,
+ "ref": "test"
+}

@@ -72,6 +72,14 @@ def load_split_smiles(data_dir):
     return train, test
 
 
+def load_iter_smiles(data_dir, subset_n, seed=0):
+    """The 5% iteration split carved out of the training subset (proposal sec 4.3: action-space search is
+    rewarded on the iteration set, never on validation or test). subset rows are zinc250k.csv row indices."""
+    sub = json.load(open(os.path.join(data_dir, f"subset_N{subset_n}_seed{seed}.json")))
+    smi = pd.read_csv(os.path.join(data_dir, "zinc250k.csv"))["smiles"].tolist()
+    return [smi[i] for i in sub["iter_rows"]]
+
+
 def mol_to_nx(mol):
     import networkx as nx
     g = nx.Graph()
@@ -161,10 +169,17 @@ def main():
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--selftest", type=int, default=0, help="N train molecules evaluated vs test (sanity floor)")
     ap.add_argument("--skip", default="", help="comma list of fcd,nspdk,scaf")
+    ap.add_argument("--ref", default="test", choices=["test", "iter"],
+                    help="reference set for FCD/NSPDK/scaffold: the benchmark test split (reporting) or the "
+                         "5%% iteration split (action-space search rewards, proposal sec 4.3)")
+    ap.add_argument("--subset", type=int, default=50000, help="subset size, only used by --ref iter")
     a = ap.parse_args()
     train, test = load_split_smiles(a.data)
     train_c = [c for c in map(canon, train) if c]
-    test_c = [c for c in map(canon, test) if c]
+    if a.ref == "iter":
+        test_c = [c for c in map(canon, load_iter_smiles(a.data, a.subset)) if c]
+    else:
+        test_c = [c for c in map(canon, test) if c]
     if a.selftest:
         rng = np.random.default_rng(0)
         gen = [train_c[i] for i in rng.choice(len(train_c), a.selftest, replace=False)]
@@ -176,6 +191,7 @@ def main():
         res = evaluate(gen, train_c, test_c, a.device, set(filter(None, a.skip.split(","))))
         res["gen_file"] = a.gen
     res["n_test_ref"] = len(test_c)
+    res["ref"] = a.ref
     json.dump(res, open(a.out, "w"), indent=1)
     print(json.dumps(res, indent=1))
 

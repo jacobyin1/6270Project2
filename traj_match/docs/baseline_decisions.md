@@ -175,7 +175,16 @@ ZINC subset (47.5k train), 3.5M training molecules (~27% of the TM paper's ZINC 
 
 Findings:
 - **FragGrow beats the primitive-only control on every quality metric at a matched molecule budget**, with mean
-  trajectory length 10.2 vs 25.0 actions. This is the paper's central claim, reproduced at our reduced scale.
+  trajectory length 10.2 vs 25.0 actions. This is **our** finding at a reduced budget, **not** a reproduction of
+  the paper's: the TM paper's own ZINC table (transcribed in `results.md` §2) has the two essentially tied --
+  FragGrow FCD 1.22 / validity 98.9 against AtomGrow 1.24 / 98.2. A ~1.0-FCD gap where the paper reports ~0.02
+  is budget-dependent, so this row is **not** the paper's evidence for structured actions and must not be
+  presented as reproducing it. The step sweep and the NFE-to-saturation endpoint are what carry the argument.
+  - Do **not** extend this into "the advantage disappears at convergence". A web search for the paper
+    (2026-11-26) returned a summary stating it reports MOSES validity rising from 92.8% to 99.2% with
+    domain-aligned actions -- a large gap, not a tie -- which suggests the paper's advantage appears on a
+    different dataset and metric than the ZINC FCD column we compared against. That figure comes from a
+    search summary, not from reading the paper, so it is recorded as a lead, not a fact.
 - Sampling cost is effectively tied (4.0-4.2 ks for 10k molecules at 200 steps) because cost is
   samples x steps x one network evaluation, not trajectory length. Whether FragGrow's shorter trajectories convert
   into a *compute* advantage is what the step sweep (`scripts/sweep_steps.sh`) is for: FragGrow should hold quality at
@@ -304,13 +313,18 @@ budget-limited (80.6 vs 98.8 published, limitation L2), so a win over it would p
 
 | id | experiment | proposal ref | cost | status |
 |---|---|---|---|---|
-| E0 | Proxy-reward fidelity gate: Spearman rho(proxy 100k, reference 1M) over ~10 vocabulary variants | §4.3, §5.5 | ~40 GPU-h | planned |
-| E1 | Idea 2 online composite discovery; random / frequency-only / frequency+dependence x 3 seeds | §4.4, ablation 2 | ~90 GPU-h | planned |
-| E2 | Idea 1 rungs 2-3: initial LLM proposals, then feedback refinement without policy updates | §4.3, ablation 3 | ~54 GPU-h | planned |
-| E3 | Idea 1 rung 4: GRPO-optimized proposals | §4.3, ablation 3 | ~65 GPU-h | **gated on E0 (D15)** |
-| E4 | Quality-compute curves on learned libraries (NFE 25-800) + discovery-cost accounting and break-even volume | §6.3, ablation 5 | ~5 GPU-h | planned |
-| E5 | Actions vs trajectories: hold library fixed, swap trajectory selection (uniform-frontier vs Eq. 16 omega-weighted) | ablation 4 | ~20 GPU-h | planned |
-| E6 | Learned-action inspection: primitive lengths, usage frequency, coverage, overlap with FragGrow's library | §6.4 | ~0 | planned |
+| E0 | Proxy-reward fidelity gate: Spearman rho(proxy 100k, reference 1M) over ~10 vocabulary variants | §4.3, §5.5 | ~40 GPU-h | **done 2026-11-26: rho = 0.491, see §6f** |
+| E1 | Idea 2 online composite discovery; random / frequency-only / frequency+dependence x 3 seeds | §4.4, ablation 2 | ~90 GPU-h | **done 2026-11-27: 9/9; random > freq > freqdep, but the ordering is schedule damage, see §6m** |
+| E2 | Idea 1 rungs 2-3: initial LLM proposals, then feedback refinement without policy updates | §4.3, ablation 3 | ~54 GPU-h | **done 2026-11-27: rounds 0-2, 33 libraries scored; feedback raises the floor, not the ceiling, see §6l** |
+| E3 | Idea 1 rung 4: GRPO-optimized proposals | §4.3, ablation 3 | ~65 GPU-h | **NOT RUN -- E0 gate failed (D23); a second, cheaper gate was pre-registered and also failed (§6p). Reported as a two-gate negative** |
+| E4 | Quality-compute curves on learned libraries (NFE 25-800) + discovery-cost accounting and break-even volume | §6.3, ablation 5 | ~5 GPU-h | **15/36 points: learned curves saturate by NFE 50 and degrade at 800; two-stage costs 6.86 GPU-h vs FragGrow's ~3.3 (§6q)** |
+| E5 | Actions vs trajectories: hold library fixed, sweep the Eq. 16 omega temperature T = 1/2/3/5 plus uniform-frontier | ablation 4 | ~23 GPU-h | **done 2026-11-27: 5/5. Interior optimum at T=3; T>=3 beats every baseline on FCD and NSPDK. Main Idea-2 result, see §6j/§6n** |
+| E7 | max_size = 6 online discovery, three rules, seed 0 | §6h follow-up | ~14 GPU-h | **NOT RUN -- gate declined twice (D26); see §6i/§6k. Budget uncommitted** |
+| E6 | Learned-action inspection: primitive lengths, usage frequency, coverage, overlap with FragGrow's library | §6.4 | ~0 | **largely answered by `docs/e1_ablation.json` (§6m): sizes 2-4, FragGrow overlap 0-1 of 80** |
+| E8 | Ablation 2 re-run at the measured omega temperature T=3; 3 rules x 3 seeds | §6n follow-up (D28) | ~90 GPU-h | **8/9 done: T=3 makes online growth 1.98x WORSE (freq, n=3), the opposite of D28's expectation (§6o/§6q)** |
+| E9 | Two-stage protocol completed: freqdep and random libraries held fixed at T=3 | §6j follow-up (D28) | ~14 GPU-h | **done 2026-11-27: 2/2. Rule ordering REVERSES when the library is fixed -- freq > freqdep > random (§6o). Main positive result** |
+| E10 | Fixed-library rule comparison replicated at seeds 1-2, each arm on its own seed's library | §6o follow-up (D30) | ~25-40 GPU-h | **seed 1 done, seed 2 running: freq best at both seeds on both metrics, but the rule effect is only 1.20x against the schedule's 15.8x (§6q)** |
+| E11 | Exposure vs nonstationarity: 10 growth rounds compressed into the first 10% of training, bit-identical library sequence | §6j/§6o follow-up (D30) | ~4-7 GPU-h | **done 2026-11-28: 1/1. NSPDK 0.03248, inside E8's range despite 3.6x the exposure -- the damage is NONSTATIONARITY and is permanent (§6q)** |
 
 ### Pre-registered outcomes for E1 (per §6.6)
 
@@ -335,7 +349,1241 @@ included as anchors, since their 3.5M results are already known from §4g.
   similarity-to-test metric. The published column is almost certainly a scaffold-split variant (MOSES
   `Scaf/TestSF`). Either relabel ours or add the split variant; AtomGrow's 0.50 "agreeing" with the published 0.52
   is a coincidence, not validation.
-- **`baseline_decisions.md` §4e overstates one claim.** The line "This is the paper's central claim, reproduced at
-  our reduced scale" is wrong: the paper's own ZINC table has FragGrow and AtomGrow tied (1.22 vs 1.24), so our
-  1.0-FCD gap is a budget-dependent finding of ours, not a reproduction. Restate as such.
+- ~~**`baseline_decisions.md` §4e overstates one claim.**~~ **DONE 2026-11-26.** The line "This is the paper's
+  central claim, reproduced at our reduced scale" has been replaced in §4e with an explicit statement that the
+  gap is our own budget-dependent finding, since the paper's ZINC table has the two tied (1.22 vs 1.24).
+  Source for the published pair is our own transcription of the paper's Table 2 in `results.md` §2.
+  **Still unverified against the primary source.** A search on 2026-11-26 confirmed the paper exists
+  ("Trajectory Matching: Discrete Flow Matching with Structured Actions", Kemper, Lienen, Ludke, Gunnemann)
+  but surfaced no arXiv ID or arXiv page -- only a deeplearn.org mirror -- so the 1.22 / 1.24 pair could not
+  be re-read. Before the write-up quotes any published number, get the PDF and check Table 2 directly; the
+  same search reported a MOSES validity claim of 92.8% -> 99.2%, which is not obviously consistent with a
+  ZINC FCD tie and makes direct verification more important, not less.
 - **MOSES** deferred until E1 lands, then run only the winning configuration under the same 3-seed protocol.
+
+## 6b. Phase-2 implementation notes (2026-11-26)
+
+- **D17. CompoGrow's node head is sized for `lib_capacity` from the start**, with unused template slots masked
+  inapplicable. Growing the library would otherwise change the output shape mid-training and invalidate both
+  the optimizer state and the checkpoint. Capacity is therefore a declared hyperparameter, not an emergent one,
+  and it is held equal across the three discovery rules so that ablation 2 cannot be confounded by head size.
+- **D18. Library growth happens between training segments, not continuously.** DataLoader workers hold a
+  pickled copy of the action space, so a grown library only reaches them when the loader is rebuilt. Training
+  runs in segments between growth rounds, and the final `freeze_frac` of steps is one segment with the library
+  fixed (proposal §4.4, "a final training stage with the selected library fixed").
+- **D19. E2/E3 scope deviation, must be disclosed.** §4.3 has the policy emit a full executable specification
+  `y = (A_y, T_y, dec_y)`. We have it emit **only the vocabulary** -- a list of composite templates in
+  CompoGrow's declarative language -- executed by the fixed, verified CompoGrow machinery. Reasons: (i) it
+  isolates the quantity §2 calls the contribution, since the executor is identical across proposals, so a
+  reward difference cannot come from one proposal happening to contain a better decomposition routine;
+  (ii) it never executes model-generated code in a shared cluster pod. The cost is a real ceiling: proposals
+  can invent new multi-atom attachment patterns but not new *kinds* of transformation. Any E2/E3 claim must
+  state this.
+- **D20. Admissibility includes a support test.** Beyond parsing, connectivity, size and legality, a proposed
+  template is admitted only if it actually occurs in at least `min_support` of sampled training molecules. An
+  unmatchable template is worse than useless: it occupies a head channel and is never applicable. Proposals
+  with no supported template receive the fixed low reward of §4.3.
+- **D21. Reward (Eq. 10) made concrete.** `Q = -(FCD + 10 * invalid_fraction)` read on the **iteration
+  split**, `C = mean actions per molecule / 25` (normalized by AtomGrow, so `C = 1` means no cheaper than the
+  primitive vocabulary), `R = Q - lambda*C` with `lambda = 0.5`. Quality and cost are also reported
+  separately, since §4.3 is explicit that the reward is a search objective rather than a claim that quality
+  can be normalized by compute.
+- **Correctness gate for E1.** `tm/test_compogrow.py` repeats the checks the hand-designed spaces passed:
+  exact target reconstruction under composite actions, applicability at execution time, non-empty frontier,
+  frontier heads inside the applicable mask, and `masks_torch == applicable_masks`. E1's nine runs are not
+  launched until it passes, because a canonicalization bug would silently corrupt every trajectory.
+
+## 6c. Phase-2 launch incidents and fixes (2026-11-26)
+
+- **Incident 6: `AttributeError: 'Net' object has no attribute 'nmax'`.** `compogrow.dependence` sampled
+  intermediate states with `net.nmax`, which does not exist -- `Net` holds no node budget, the budget is the
+  module-level `NMAX = 38` in `train_tm.py`. The crash hit `e1-freqdep-s0` at its first growth round
+  (step 2000), after ~11 min of otherwise healthy training, and would have killed all three `freqdep` seeds;
+  `freq` and `random` were unaffected because they never call `dependence`. **Fix:** `nmax` is now an explicit
+  argument threaded `train_tm (NMAX) -> grow_library -> dependence`. The function had also computed an unused
+  local `nmax = graphs[0][1].shape[0]`, which would have been wrong anyway -- training graphs are stored
+  unpadded, so that is the first molecule's own size, not the state budget. The run was resumed from its
+  step-2000 checkpoint rather than restarted.
+- **Incident 7 (more serious, caught while fixing 6): the dependence score was degenerate.** The original
+  implementation computed **one** state-level KL per sampled state -- from a random anchor and a random
+  primitive, neither tied to the candidate being scored -- and then added that same number to every
+  candidate's total (`for key in keys: out[key] += kl`). Every candidate therefore received an identical
+  `Dep`, so `Score = Freq * Dep` (Eq. 17) ranked candidates **exactly** as frequency alone did, and
+  `--discovery freqdep` would have reduced to `--discovery freq`. Ablation 2 of §5.3 would have reported "the
+  dependence term does not help" as a finding when in fact it had never been computed. This is the kind of
+  bug that produces a publishable-looking null result, so it is recorded prominently.
+  **Fix:** `mine_candidates` now also returns, per candidate, the node-head channel of a representative
+  *first* action -- the action whose created atom hosts the second. `dependence` replays that specific first
+  action against the model on a batch of sampled intermediate states and scores the candidate by
+  `KL(q || p~)`, where `q` is the node-head distribution at an atom the first action just created (where the
+  candidate's second action would be chosen) and `p~` is the mean node-head distribution over the atoms
+  already present in the same state. The score is now candidate-specific by construction.
+  - **Known limitation, to disclose.** `p~` is a reference point, not a true "before" distribution: the second
+    action's anchor does not exist until the first action is applied, so no exact pre-action distribution over
+    it exists, and Eq. 18 cannot be evaluated literally. A high score means the first action creates a site
+    whose continuation the model considers far more determined than a typical site of the same state. This is
+    a heuristic, which is why `freq` and `random` exist as controls.
+  - Implementation note: the estimate is batched -- one forward pass for the base states plus one per
+    candidate (`top_dep = 32`), each at batch size <= 64 -- so a growth round costs 33 forward passes rather
+    than the ~6k single-graph passes a naive per-candidate loop would need.
+  - `growth_log.json` now records `dep: {min, med, max}` per round, so a future reader can verify from the
+    logs alone that the term was non-degenerate.
+- **Incident 8: empty proposal libraries.** `llm_propose.py` wrote `lib<i>.json` whenever a proposal had any
+  template that passed *validation*, even if none passed the *support* test of D20. Proposal 0 of round 0
+  produced `lib0.json` with zero templates, which would have trained a CompoGrow model with an empty library
+  -- i.e. plain AtomGrow -- and then scored it as a legitimate proposal. **Fix:** no library is written unless
+  at least one template is supported, so `e2_reward.py` finds no run for that proposal and assigns `R_FAIL`,
+  which is what §4.3 prescribes for an inadmissible proposal.
+
+### 6d. First phase-2 observations (recorded as they land, before any conclusion)
+
+- **E0 proxy, 6 of 10 variants** (100k molecules, 2000 samples at 200 steps, scored against the iteration
+  split): `v03_frag300` val 76.3 / FCD 5.25 / 9.9 actions; `v06_frag20` 72.2 / 5.92 / 10.7;
+  `v05_frag50` 67.1 / 7.19 / 10.4; `v01_atomgrow` 66.2 / 13.40 / 24.4; `v04_frag150` 63.7 / 5.92 / 10.1;
+  `v02_bondedit` 39.6 / 19.96 / 55.8. The directional confound D15 was designed around is visible: at this
+  budget the ranking tracks trajectory length closely, with every FragGrow variant ahead of both primitive
+  vocabularies. Whether that ordering survives the reference budget is precisely what the gate measures, so
+  **no vocabulary-quality claim may be drawn from these six numbers.**
+- **E1 growth works, and templates do exceed pairs.** `compogrow_freq_s0` at step 8000 holds 32 templates of
+  sizes {2: 9, 3: 11, 4: 12}; `compogrow_random_s0` holds {2: 14, 3: 13, 4: 5}. This answers the open question
+  left by the correctness gate, where all 40 one-shot-mined templates were size 2 and FragGrow overlap was
+  therefore necessarily 0: composition of composites does reach ring-sized patterns, so the §6.4
+  interpretability comparison is measurable after all.
+- **Early signal for ablation 2 (not yet a result).** The frequency rule surfaces far more merge candidates per
+  round than the random rule (243 vs 130 at step 8000), i.e. frequency-selected composites create more
+  mergeable structure for the next round. This is a property of the search, not of sample quality, and says
+  nothing yet about FCD or validity.
+- **E2 round 0 proposals.** 16 sampled, 11 admissible, mean 8.4 templates admitted by validation but mean 3.0
+  surviving the D20 support test -- the LLM proposes chemically well-formed attachment patterns that often do
+  not occur in ZINC. Common rejection reasons were illegal bond orders (4-8), patterns disconnected from the
+  anchor, and patterns exceeding `max_size`.
+- **Incident 9: two more defects in the same function, and a process change.** The fix for incident 6 crashed
+  on its first growth round with `ValueError: too many values to unpack (expected 2)`: `Net.forward` returns
+  **three** values `(g_X, g_E, mask)`, and `dependence` unpacked two. The original code made the same mistake,
+  so the function had never once executed successfully -- incident 7's degenerate scoring was a second,
+  independent defect sitting behind a hard crash. Reading the fix also exposed a third: the states were
+  normalized with `torch.softmax` over the raw head output, but the net emits unnormalized CTMC **rates**
+  (softplus), and the sampler fires an action with probability proportional to those rates over the
+  **applicable** channels only. A softmax over all channels would have put mass on channels that can never
+  fire, so the KL would not have been a KL between the distributions the sampler actually uses. Both are now
+  fixed: three-value unpack, and a shared `node_dist()` helper that masks with `masks_torch` and divides by
+  the row sum, exactly as the sampler does.
+- **Process change (the real lesson of 6, 7 and 9).** `dependence` is the only part of CompoGrow that touches
+  the network, and it was the only part with no test -- `test_compogrow.py` deliberately avoids the model so
+  it can run anywhere. Three defects therefore reached a 3-hour training run, where each cost a pod launch and
+  11 minutes to surface one error at a time. **`tm/test_dependence.py` now tests it directly** with a 2-layer
+  net in about a minute, and asserts (1) it runs, (2) its scores are finite, (3) **the scores are not constant
+  across candidates** -- a constant score is an explicit FAILURE, since that is precisely what made
+  `freqdep` a copy of `freq` -- (4) the induced ranking can differ from frequency alone, and (5) the
+  distributions sum to 1 over applicable channels with exactly zero mass on inapplicable ones. The E1
+  launch loop now holds the three `freqdep` seeds back until this test writes its pass marker, so a GPU slot
+  is never occupied by a rule that cannot complete while `freq` and `random` seeds are still waiting for one.
+
+- **E0 proxy half complete, all 10 vocabularies** (100k molecules, 2000 samples at 200 steps, iteration
+  split; `Q = -(FCD + 10*invalid)` as in D21):
+
+  | variant | val % | FCD | actions/mol | Q |
+  |---|---|---|---|---|
+  | v03_frag300 | 76.3 | 5.247 | 9.9 | -7.62 |
+  | v07_frag600 | 69.9 | 5.194 | 9.8 | -8.20 |
+  | v06_frag20 | 72.2 | 5.921 | 10.7 | -8.70 |
+  | v09_frag_small | 68.0 | 5.586 | 10.5 | -8.79 |
+  | v08_frag_mc50 | 68.2 | 6.081 | 10.1 | -9.26 |
+  | v04_frag150 | 63.7 | 5.920 | 10.1 | -9.55 |
+  | v10_frag_1ring | 59.8 | 6.050 | 10.4 | -10.08 |
+  | v05_frag50 | 67.1 | 7.193 | 10.4 | -10.48 |
+  | v01_atomgrow | 66.2 | 13.401 | 24.4 | -16.78 |
+  | v02_bondedit | 39.6 | 19.962 | 55.8 | -26.00 |
+
+  The length confound is **concentrated across families, not within them**: Spearman(Q_proxy, shortness) is
+  **+0.661** over all ten, but only **+0.333** over the eight FragGrow variants, whose trajectory lengths are
+  nearly identical (9.8-10.7 actions). So at proxy budget the ordering of *same-length* vocabularies is driven
+  by something other than length -- which is the case that matters, since both discovery ideas search over
+  composite vocabularies of roughly this length. `eval/e0_rho.py` therefore reports rho both overall and
+  restricted to the FragGrow variants, and the D15 thresholds should be read against the restricted figure as
+  well as the overall one. The reference half is running; no gate verdict until it lands.
+
+- **Dependence test passed (2026-11-26), with one limitation it measured rather than hid.**
+  `tm/test_dependence.py` on CPU: 12/12 candidates received distinct finite scores, the induced ranking
+  differed from frequency alone, every distribution summed to 1 over applicable channels with exactly zero
+  mass on inapplicable ones, and a full `freqdep` growth round added 4 of 293 candidates and logged its own
+  diagnostics. Incident 7's degeneracy is gone.
+  - **The magnitudes are small.** With an untrained 0.4M-param net the scores spanned 2.6e-4 to 1.6e-3 nats,
+    a max/min ratio of 7.5. Eq. 17 is `Score = Freq * Dep`, and candidate frequency across the scored head
+    varies by one to two orders of magnitude, so if `Dep` only ever varies by ~7x the product is close to
+    frequency in disguise. In this round the term did change one of four selections (`freq_overlap = 0.75`),
+    so it has some leverage even untrained -- but a random net is the weakest possible test of this, and the
+    question stays open until the trained runs report.
+  - **This is now measured per round, not inferred afterwards.** `growth_log.json` records
+    `dep: {min, med, max, ratio}` and `freq_overlap`, the fraction of the top-m selection shared with
+    frequency-only. If the real runs log `freq_overlap = 1.0` every round, then `freqdep` made exactly the
+    same choices as `freq`, and the correct ablation-2 finding is **"the dependence heuristic has no effect at
+    our scale"** -- which is a different claim from "dependence does not improve sample quality", and must be
+    written as the former. A quality table alone cannot distinguish them, which is why the diagnostic exists.
+  - A CPU-only pod path (`scripts/podenv_cpu.sh`, `scripts/sub_cpu.sh`) was added for this test: it needs no
+    GPU, and on a full cluster a 1-minute correctness test should not queue 30 minutes behind training jobs.
+    `wandb` is in its install list because DeFoG's `src/utils.py` imports it unconditionally.
+
+## 6e. Incident 10 and decision D22: the trajectory-weight scale (2026-11-26)
+
+**What omega is.** Eq. 16 defines a distribution over the admissible decompositions of a target molecule,
+`q_r(tau) ~ 1{admissible} * prod_j omega_r(a_j)^(1/T)`. A CompoGrow target can be built many ways -- a
+3-atom chunk as one size-3 composite, or a size-2 composite plus a primitive, or three primitives -- and all
+of them reconstruct it exactly. `omega_r(a)` is the preference for *explaining* the molecule with action `a`
+when `a` is applicable; it decides which admissible build order becomes a training example. It is not
+learned, is not a rate, and never reaches the network. `T` tempers it: `T -> 0` always takes the
+highest-weight decomposition, `T -> inf` samples uniformly over admissible ones.
+
+**Incident 10.** `grow_library` stored `weights[k] = float(cnt[k])`, the number of times a pattern was mined
+from 400 sampled molecules, while primitives were given `omega = 1`. A mining count is not a preference on
+the primitive's scale: counts reached 2318, so `decompose` chose composites over primitives at up to 2318:1
+and 36:1 at the median. `q_r(tau)` collapsed onto "always take the largest available composite", the model
+almost never saw a primitive used where a composite applied, and at sampling time it emitted the same few
+chunks. First E1 results, at the full phase-1 budget:
+
+| run | omega med | omega max | val % | uniqueness | FCD | NSPDK | actions/mol |
+|---|---|---|---|---|---|---|---|
+| compogrow_freq_s0 | 36 | 2318 | 93.7 | **63.7** | **24.75** | 0.149 | 15.2 |
+| compogrow_random_s0 | 6 | 1161 | 94.9 | 98.0 | 15.56 | 0.048 | 16.5 |
+| FragGrow (phase 1) | - | - | 93.9 | 100.0 | 2.51 | 0.002 | 10.2 |
+| AtomGrow (phase 1) | - | - | 93.1 | 100.0 | 3.51 | 0.004 | 25.0 |
+
+The dose-response across rules is the evidence that this is the weight scale and not the idea: `random`
+selects lower-count templates, has milder weights, and is correspondingly less damaged on every
+distributional metric. Coverage was 1.0 and exact reconstruction was verified by `test_compogrow.py`, so the
+machinery was sound while the data-generating distribution was not. Validity stayed at 93-95% throughout,
+which is why this could not have been caught by a validity check -- it is a *distributional* failure.
+
+**E2 had the same defect with the opposite sign.** `llm_propose.py` wrote weights as support *fractions*
+(0-1) against primitives at 1, so composites were under-used: proposal 10 reported cost 0.96, i.e. ~24
+actions per molecule against AtomGrow's 25, from a library it was supposed to be exploiting.
+
+- **D22 (user-approved 2026-11-26). Normalize omega per library: `omega_composite = count / max_count`,
+  giving `(0, 1]` with the most common template at 1.0, equal to a primitive.** Chosen over normalizing the
+  *mean* to 1 (which leaves high-count composites favoured ~40x) and over keeping raw counts with a raised
+  temperature (most literal to Eq. 16, but the max/primitive ratio then depends on each library's own
+  maximum, which would confound ablation 2 by making the rules operate at different effective temperatures).
+  Normalizing per library puts every discovery rule on one scale, so ablation 2 compares *rules* rather than
+  weight magnitudes, and `T = 1` keeps Eq. 16 literal.
+  - Implemented at *use* time in `_w()`, not at storage time: `grow_library` needs raw counts to prune
+    consistently across rounds, and normalizing on write would mix scales when a later round adds new raw
+    counts to an already-normalized dict.
+  - It applies identically to a grown library and to a fixed `--lib_json` library, so it fixes E2's
+    under-use in the same change.
+- **Cost of the fix, stated plainly.** The three completed E1 runs and the two scored E2 proxy runs are
+  invalid and are being re-run. Their outputs are archived under `runs/_omega_raw_incident10/` and
+  `runs/e2/_omega_raw_round0/` -- metrics, growth logs and final libraries only, with checkpoints and sample
+  pickles deleted (shared-drive hygiene). They are kept deliberately: the table above is the cleanest
+  demonstration in this project that a correct executor plus a badly scaled trajectory distribution yields
+  high validity and ruined distributional metrics, and it belongs in the write-up.
+- **Test added.** `test_dependence.py` check 6 asserts `_w(None) == 1`, that no composite exceeds a
+  primitive, that the most common template sits exactly at 1.0, and that a library whose weights are already
+  fractions (E2's support values) normalizes the same way.
+
+## 6f. E0 gate result: the proxy reward does not rank vocabularies (2026-11-26)
+
+All 10 variants completed at both budgets (proxy 100k molecules, reference 1M), 2000 samples at 200 steps,
+`Q = -(FCD + 10 * invalid_fraction)` on the iteration split (D21). `docs/e0_gate.json`.
+
+| variant | Q_proxy | Q_ref | actions/mol |
+| --- | --- | --- | --- |
+| v07_frag600 | -8.204 | **-5.825** | 9.8 |
+| v04_frag150 | -9.550 | -5.859 | 10.1 |
+| v08_frag_mc50 | -9.261 | -5.889 | 10.1 |
+| v03_frag300 | **-7.617** | -6.112 | 9.9 |
+| v05_frag50 | -10.483 | -6.362 | 10.4 |
+| v09_frag_small | -8.791 | -6.496 | 10.5 |
+| v01_atomgrow | -16.776 | -7.163 | 24.4 |
+| v10_frag_1ring | -10.075 | -7.193 | 10.4 |
+| v06_frag20 | -8.701 | -7.918 | 10.7 |
+| v02_bondedit | -26.002 | -17.874 | 55.8 |
+
+- rho(proxy, ref), all 10 = **0.491**; exact two-sided permutation p = 0.155 (3628800 permutations)
+- rho(proxy, ref), 8 FragGrow variants only = **0.190**; exact two-sided p = 0.665 (40320 permutations)
+- rho(proxy, trajectory shortness), all 10 = **0.661**
+- top-1 agreement: no (proxy picks frag300, reference picks frag600); top-3 overlap: 1 of 3
+
+**Verdict under D15: coarse filtering only (0.4 <= rho < 0.7), so E3 (GRPO) does not run.** E2 -- feedback
+refinement without policy updates -- is the sanctioned arm, and it is already running.
+
+The three diagnostics added for exactly this case (§6a, "Known limitation of the E0 gate") say the headline
+0.491 overstates the proxy even for coarse filtering:
+
+- The proxy correlates more strongly with **trajectory shortness (0.661)** than with reference quality
+  (0.491). Its ranking is largely "prefer fewer actions per molecule", which both budgets reward, so the
+  agreement is not evidence that the proxy detects *vocabulary* quality.
+- Restricted to the 8 FragGrow variants -- the subpopulation that differs in vocabulary and not in
+  trajectory length, and the subpopulation a discovery search actually moves through -- rho falls to 0.190
+  with p = 0.665. That is indistinguishable from zero at n = 8.
+- Neither rho clears significance: 0.491 at n = 10 has p = 0.155. The gate's own headline number cannot be
+  distinguished from chance, which is a stronger statement than "it falls in the middle band".
+
+So the defensible reading is narrower than the threshold table suggests: at a 3%-of-budget proxy, the reward
+separates *action families* (fragment-based beats atom-by-atom beats bond-editing, which is §4e's result and
+needs no search) and carries no measurable signal about which fragment vocabulary is better. A search whose
+reward is this proxy is searching on noise within the family it would actually explore.
+
+- **D23 (user-approved 2026-11-26). E3 (GRPO) is not run. The gate result is reported as the phase-2
+  negative result for proposal §5.5, and E2's feedback refinement stands as the Idea-1 arm.** Chosen over
+  (b) re-running the 10 reference variants at a larger budget to re-gate -- the more generous test of Idea 1,
+  but ~10 long runs competing with E1 for preemptible slots, delaying E4-E6, with no reason to expect the
+  within-family rho of 0.19 to clear 0.7 -- and over (c) running GRPO anyway with the gate failure flagged,
+  which would optimize against a reward the gate says is uninformative within the family GRPO would search.
+  The pre-registered gate is honoured as written; overriding it after seeing the number would make D15
+  decorative.
+  - Consequence for the write-up: the RL arm's absence is a *result*, not a gap. The claim it supports is
+    that LLM-proposed vocabularies cannot be optimized by RL against a cheap quality proxy at this scale,
+    because at 3% of budget the proxy reward cannot distinguish vocabularies within an action family. That
+    is a concrete, falsifiable limitation of Idea 1 as proposed, and it is cheaper to establish than the
+    positive result would have been.
+  - It does *not* claim that GRPO on action vocabularies cannot work -- only that it cannot be driven by this
+    reward at this budget. The 0.661 shortness correlation names the specific confound a future proxy would
+    have to beat.
+
+- **D24 (user-approved 2026-11-26). Keep all 21 E0 run directories intact, checkpoints included (~5.4 GB).**
+  No disk pressure (13 TB free), and the checkpoints are the only route to re-sampling or to a metric we
+  skipped (NSPDK) without retraining. The shared-drive hygiene rule is satisfied by the 12 GB total footprint
+  and by pruning the *invalidated* incident-10 runs, which was already done.
+
+**Caveat on the reference itself.** Reference validity is 85-89% against the proxy's 59-76% and FCD roughly
+halves, so the 1M reference is itself far from converged. It is a better ranking than the proxy, not ground
+truth, and the gate measures agreement between two unconverged rankings (already noted as the known
+limitation: 3% predicting 29%).
+
+## 6g. The omega scale measured, not chosen (2026-11-26)
+
+D22 was presented as putting every discovery rule "on one scale". True, but the scale it picks is near-zero
+composite use, and I did not check that before shipping it. `decompose` samples at each frontier node from
+{applicable composites at omega(k)} union {one primitive per pending child at omega = 1}. Under D22 every
+omega <= 1 with only the single most frequent template reaching 1.0, so a composite loses at every step to
+both the pending-child count and the weight. Incident 10 pinned this knob to "always composite"; D22 pinned
+it near "rarely composite". Neither is neutral.
+
+`tm/omega_sweep.py` measures it directly: pure CPU, no training, no network, 400 molecules per setting with
+the same molecules and the same rng seed throughout. omega(k) = s * (count_k / max_count)^(1/T), where `s`
+is the exploitation knob (composite vs primitive) and `T` tempers the frequency prior. `1/T` is Eq. 16's own
+exponent; `s` has no counterpart in the equation.
+
+E1 freqdep_s0 library, 80 templates, raw counts 6-2318:
+
+| setting | s | T | med omega | actions/mol | comp/mol | templates used | vs primitive |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| primitives only | - | - | - | 24.86 | 0.00 | 0 | 0.0% |
+| **D22 as shipped** | 1 | 1 | 0.014 | **20.23** | 4.09 | **45** | -18.6% |
+| s2 T1 | 2 | 1 | 0.028 | 19.02 | 5.11 | 53 | -23.5% |
+| s5 T1 | 5 | 1 | 0.071 | 17.66 | 6.29 | 60 | -29.0% |
+| s10 T1 | 10 | 1 | 0.142 | 16.96 | 6.92 | 57 | -31.8% |
+| s25 T1 | 25 | 1 | 0.356 | 16.30 | 7.58 | 57 | -34.4% |
+| raw counts (incident 10) | 2318 | 1 | 33.0 | 15.56 | 8.34 | 59 | -37.4% |
+| s1 T2 | 1 | 2 | 0.119 | 18.48 | 4.82 | 73 | -25.7% |
+| **s1 T3** | 1 | 3 | 0.242 | **17.52** | 5.22 | **78** | -29.5% |
+| s1 T5 | 1 | 5 | 0.427 | 16.94 | 5.30 | 80 | -31.9% |
+| s2 T3 | 2 | 3 | 0.485 | 16.43 | 6.01 | 80 | -33.9% |
+| s2 T5 | 2 | 5 | 0.854 | 15.96 | 6.01 | 80 | -35.8% |
+| uniform omega = 1 | 1 | inf | 1.000 | 15.86 | 5.58 | 80 | -36.2% |
+
+Three things follow.
+
+- **Tempering dominates scaling.** `s5 T1` and `s1 T3` buy the same trajectory shortening (17.66 vs 17.52),
+  but T=3 uses 78 of 80 templates against s=5's 60, and keeps every omega <= 1 so no composite outweighs a
+  primitive. T is also the knob Eq. 16 actually has. There is no reason to introduce `s`.
+- **Only 9 of 80 templates have omega >= 0.1 under D22**, so 71 of the templates discovery worked to find
+  are effectively dead in the trajectory distribution. T=3 revives 78 of them.
+- **Incident 10 got its shortness the wrong way.** Raw counts reach 15.56 actions/mol with 8.34 composite
+  firings over 59 templates; `s2 T5` reaches 15.96 with 6.01 firings over all 80. Same trajectory length,
+  far more diverse construction paths -- which is exactly the property whose absence collapsed uniqueness to
+  63.7%.
+
+**This axis is irrelevant to E2.** Proposal 11's 4-template library moves only from -2.2% (D22) to -5.0%
+(s25), and uniform omega gives -3.0%. With 4 admissible templates no weighting can shorten a 25-action
+trajectory. E2's binding constraint is library size and applicability (16 proposals -> 11 admissible -> 1-8
+templates each, FragGrow ring-system overlap 0.00 for every one), not omega. The earlier note tying E2's
+`cost 0.95` to the omega scale was wrong on that point.
+
+- **D25 (user-approved 2026-11-26). Do not re-run E1 on a guessed T. Measure T first with E5, then decide.**
+  E5 was already specified as "hold the library fixed, swap trajectory selection", and §6g showed its two
+  pre-registered arms are the endpoints of a single knob, so the sweep costs nothing extra conceptually: five
+  arms (T = 1, 2, 3, 5 and uniform-frontier) on one fixed library from `compogrow_freq_s0`, seed 0, at the
+  full 3.5M budget so every arm's FCD drops straight into the main table. ~23 GPU-h, well inside the ~65
+  GPU-h freed by E3 not running (D23). `scripts/e5_omega.sh`, outputs under `runs/e5/`.
+  - Chosen over switching to T=3 immediately and restarting E1's nine runs: T=3 is the best setting *by
+    trajectory length*, and its effect on FCD is exactly what is unmeasured. Spending 27 GPU-h to adopt a
+    constant picked on the wrong axis is the same mistake as D22, one step further along.
+  - Chosen over leaving T=1 and reporting the sweep as a limitation: that would put the headline Idea-2
+    number at the setting least favourable to it (18.6% shorter trajectories when the same library supports
+    29.5%), which understates the method for a reason that has nothing to do with discovery.
+  - E1 continues on T=1 meanwhile. Ablation 2 (freq / freqdep / random) is internally valid at any single T
+    because all three rules share it, so those nine runs are not wasted whatever E5 returns. What E5 decides
+    is whether the *cross-method* comparison against FragGrow and AtomGrow, and E4's NFE curves, are
+    reported at T=1 or at a measured T.
+  - `--temperature` already existed in `train_tm.py` and was already threaded into `CompoGrow`, so this
+    needed no code change -- only a new script. Nothing in the repo was modified.
+
+## 6h. CompoGrow's vocabulary is tree-shaped, and that is the FragGrow gap (2026-11-26)
+
+First three E1 runs at the full 3.5M budget, one seed each, against the phase-1 baselines:
+
+| method | n | FCD | validity | NSPDK | scaf | act/mol |
+| --- | --- | --- | --- | --- | --- | --- |
+| fraggrow | 3 | 2.509 +- 0.079 | 93.9 +- 0.3 | 0.0022 | 0.907 | - |
+| defog | 3 | 2.788 +- 0.095 | 93.0 +- 2.9 | 0.0030 | 0.956 | - |
+| atomgrow | 3 | 3.506 +- 0.355 | 93.1 +- 0.3 | 0.0036 | 0.495 | - |
+| compogrow_random | 1 | 3.389 | 91.3 | 0.0092 | - | 21.16 |
+| compogrow_freq | 1 | 3.667 | 92.3 | 0.0164 | 0.957 | 19.92 |
+| compogrow_freqdep | 1 | 3.770 | 92.4 | 0.0198 | 0.957 | 19.91 |
+| bondedit | 3 | 3.952 +- 0.084 | 80.6 +- 1.2 | 0.0040 | 0.957 | - |
+| digress | 3 | 4.048 +- 0.196 | 90.7 +- 1.0 | 0.0030 | 0.946 | - |
+
+**NSPDK is 5-9x worse for CompoGrow than for every other method**, including BondEdit at 12 points less
+validity, while FCD sits inside AtomGrow's seed spread. Same 2000/2000 subsample and the same reference
+split throughout (the baselines' `ref: null` predates that field being recorded; `--ref` has always
+defaulted to `test`), so the comparison is sound.
+
+### What it is not
+
+Not a size failure. `eval/gen_shape.py` (new, CPU):
+
+| set | atoms | rings | 5-ring | 6-ring | deg-1 | deg-2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| test | 23.03 | 2.73 | 0.305 | 0.651 | 0.179 | 0.506 |
+| compogrow_freq | 20.25 | 2.03 | 0.414 | 0.539 | 0.240 | 0.442 |
+| compogrow_freqdep | 20.13 | 2.05 | 0.411 | 0.543 | 0.236 | 0.447 |
+| fraggrow | 26.09 | 2.84 | 0.328 | 0.630 | 0.197 | 0.482 |
+| atomgrow | 29.55 | 3.55 | 0.284 | 0.667 | 0.170 | 0.504 |
+
+AtomGrow's molecules are 6.5 atoms *larger* than the test set's and its NSPDK is fine (0.0036);
+CompoGrow's are 2.8 smaller and its NSPDK is 5x worse. Gross size is not what NSPDK is punishing. The
+CompoGrow deviations are local: rings 2.03 against 2.73, terminal atoms 24% against 18%, 5-rings enriched
+and 6-rings depleted.
+
+### What it is
+
+**Every template in all three libraries is a tree.** Checked two ways -- brute-force simple-cycle
+enumeration, and the Euler characteristic: the (atoms, edges) histogram for `compogrow_freq_s0` is
+`{(2,2): 26, (3,3): 38, (4,4): 16}`, i.e. E = V - 1 on V = atoms + 1 nodes, so `E - V + 1 = 0` independent
+cycles for all 80. Same for freqdep (80) and random (72).
+
+This is not a mining bug: `pattern_key` iterates every pair in the candidate set and *does* record ring
+bonds. It is `max_size = 4`. A benzene attached at one point needs anchor + 5 atoms, so the single most
+common motif in ZINC cannot be one composite action; only 3-, 4- and 5-rings could fit at all, and
+tree-shaped patterns are frequent enough to fill the entire top-80 by count.
+
+So every ring bond is deferred to a separate `bond` ring-closure primitive, and the generated-shape numbers
+are what systematically unclosed rings look like: too few rings, too many terminal atoms. It also explains
+the rule ordering without appealing to discovery quality -- more composite firing means more deferred
+closures, and the three rules order exactly that way (freqdep/freq 4.1 composites per molecule and worst
+NSPDK, random fewer composites and best).
+
+**And it is the FragGrow gap.** FragGrow's vocabulary is ring systems by construction; CompoGrow's is
+tree-shaped attachments. The 2.51 vs 3.67 FCD comparison has been ring-fragments vs tree-fragments all
+along, which is a better account of it than any omega constant. Consistent with
+`traj_stats.fraggrow_overlap.fraction = 0.00` for every E2 proposal as well.
+
+### Corrections to earlier readings in this document
+
+- §6g's concentration story predicted NSPDK would *improve* with the omega temperature T. Under the
+  tree-vocabulary mechanism, higher T means more composite firings and therefore *more* deferred ring
+  closures, so it predicts the opposite sign. E5 is already running the arms that separate these, and the
+  prediction stated when E5 was launched (D25) had the sign wrong.
+- An intermediate hypothesis that `max_size = 4` biases ring *closure* toward 5-rings by completing them in
+  one action was wrong in its mechanism: no template closes any ring. The 5-ring enrichment is a property
+  of which deferred closures the model does fire, not of the composites.
+- The ablation-2 ordering (random > freq > freqdep on both FCD and NSPDK at seed 0) is confounded by
+  composite firing rate and must not be reported as "random discovery beats frequency+dependence" until
+  that is separated. `tm/ring_capacity.py` and E5 are the instruments.
+
+### The max_size cap binds on Idea 1 too (2026-11-26)
+
+`scores.json`'s `reject_counts`, aggregated over all 16 round-0 proposals (246 templates proposed, 134
+admitted):
+
+| count | rejection reason |
+| --- | --- |
+| 37 | exceeds max_size 4 |
+| 34 | pattern is disconnected from the anchor |
+| 3 | fewer than 2 atoms (already a primitive) |
+| 9 | bond order out of 1..3, or edge endpoint out of range |
+
+Size-rejected templates by atom count: `{5: 15, 6: 11, 7: 2, 8: 2, 9: 2, 10: 1, 11: 1, 12: 1, 13: 1, 14: 1}`.
+**44% of all rejections are the max_size cap, and the modal rejected sizes are 5 and 6 atoms** -- exactly
+ring-sized. The LLM proposes ring systems and the cap throws them away, which is the same constraint that
+makes every mined CompoGrow template a tree (§6h). One cap is limiting both ideas, from opposite directions:
+Idea 2 cannot mine a ring, Idea 1 cannot keep one when it is offered.
+
+This does **not** change how E2 rounds 1-2 are run (D26). They stay at max_size 4 so the feedback-refinement
+effect is measured against round 0 rather than confounded with a configuration change, and `reject_counts`
+is part of the feedback, so whether the LLM learns to stop proposing oversized templates is itself one of
+the things the rounds measure. A larger-max_size E2 is a separate experiment, not a repair to this one.
+
+- **D26 (user-approved 2026-11-26, overnight authorization).** Two runs approved to proceed unattended:
+  - **E7** (`scripts/e7_maxsize.sh`, new): max_size = 6, three discovery rules, seed 0, otherwise identical
+    to `e1_discover.sh` so the only difference from E1 is ring expressibility. ~14 GPU-h from the ~65
+    freed by E3 (D23). Gated on `tm/ring_capacity.py`: it launches only if some max_size > 4 puts at least
+    5 ring-bearing templates in the top-80 *and* they carry >= 2% of its frequency mass, since a handful of
+    rare ring patterns would not move the trajectory distribution and would waste the budget.
+  - **E2 rounds 1 and 2** (`scripts/e2_rounds.sh`, new): propose -> score -> reward per round, refusing to
+    propose from a round with any pending proposal and refusing to reward a round with any unscored library.
+
+### 6i. Overnight 2026-11-27: the E7 gate was measuring the wrong thing, and two script races
+
+**The E7 gate's first answer was an artifact of my own harness and must not be used.** It reported
+`0/80 ring templates, 0.0% ring mass` at *every* `max_size` in {4, 5, 6, 7}, with the candidate count
+pinned at exactly 44 in all four rows, and concluded "the tree-only vocabulary is a property of the
+candidate miner, not of max_size". That conclusion is unsupported. The invariance was the tell: a cap that
+binds cannot produce identical output at 4 and at 7.
+
+Cause: `tm/ring_capacity.py` called `mine_candidates` **once**, on a freshly constructed
+`CompoGrow(max_size=ms)` whose library is *empty*. With no composites, `decompose` emits only `atom`
+primitives, so in the pair-merge loop every `made[aid]` is a single atom and every candidate is
+`len(merged) == 2`. Two is `<= max_size` for all four settings, so the cap was never reached, and a 2-atom
+attachment pattern cannot contain a cycle. The 44 is just the number of distinct 2-atom attachment patterns
+in ZINC, which is why it did not move.
+
+What the first version missed is that templates reach size 4 only because growth is **iterative**:
+`grow_library` adopts the top `m` candidates, the next round's `decompose` fires those composites, and
+merging a composite with its neighbour yields a larger candidate. So expressing a ring needs *both* a
+`max_size` admitting the node set *and* a growth path whose intermediate templates are themselves adopted
+-- a strictly stronger condition than the one-shot test checked. `ring_capacity.py` was rewritten to run
+the real loop (`grow_library`, freq rule, `grow_m = 8`, 10 rounds = 80 templates, matching the E1
+libraries; freq needs no network, so still pure CPU). The docstring now records the bug so the discarded
+number is not mistaken for evidence later. **E7 remains un-launched pending the corrected probe** -- the
+D26 gate is unchanged, only the instrument was repaired.
+
+Note this does not disturb §6h's *evidence*: that all 232 templates in the three E1 libraries are trees was
+established directly from the shipped libraries by two independent methods, not from this probe. What was
+unsupported was only the claim about *which* component makes them trees.
+
+**E2 round 1: propose/score race (fixed).** `e2_rounds.sh` waited for proposals with
+`ls $R/e2/round$RD/lib*.json && break`, but `tm/llm_propose.py` writes `lib<i>.json` inside its
+per-proposal loop (:276) and `proposals.json` only after that loop ends (:278). The wait therefore returned
+as soon as the *first* library appeared, and the `ids` list was frozen from that partial listing: round 1
+was being scored on 5 of the 12 libraries it eventually produced, chosen by nothing but write order. The 7
+unscored ones would then have made the round-2 propose refuse on its own completeness guard. Both the wait
+and the already-proposed check now key on `proposals.json`. Driver relaunched; the 4 libraries already
+scored keep their metrics, since `score` skips on `metrics.json` rather than on directory existence.
+
+**E2 round 1 interim (4 of 12 scored, unconfounded by the above since all 12 are now queued).**
+Quality is `-(FCD + 10*(1 - validity/100))`, as `tm/e2_reward.py:21`:
+
+| round | best | FCD | validity | quality |
+|---|---|---|---|---|
+| 0 | p11 | 9.789 | 78.45% | **-11.944** |
+| 1 (partial) | p0 | 10.361 | 66.85% | **-13.676** |
+
+Round 1 has **not** yet improved on round 0; its best so far is 1.73 quality worse, driven by validity
+(-11.6 points) rather than FCD. Two caveats before this is read as a negative result for Idea 1: only 4 of
+12 round-1 libraries are scored, and the selection of those 4 was the write-order artifact above.
+
+Where feedback *did* work is format compliance, which is the part of the loop that actually sees
+`reject_counts`: disconnected patterns 34 -> 17, malformed bond orders 9 -> 0, admitted templates 134 ->
+156, supported 48 -> 58 (per 16 proposals, ~250 proposed templates each round). But `max_size` rejections
+went the other way, from 44% of all rejections to **52%** (31 of 60; sizes `{5: 20, 6: 4, 7: 4, 8: 1,
+9: 1, 10: 1}`). The LLM learns the syntax from feedback and keeps proposing ring-sized templates, which
+strengthens the §6h reading: the cap, not the proposer, is what Idea 1 is fighting.
+
+A correction to my own earlier reading in this session: I first compared round 1's FCDs against round 0's
+`best_quality` of -11.944 and reported that feedback refinement was improving. That was wrong -- -11.944 is
+the quality, not the FCD, and round 0's best FCD is 9.789. The table above is the correct comparison.
+
+### 6j. E5 arm T=1 overturns 6h's mechanism: the vocabulary was never the problem, the schedule was
+
+E5's first arm finished and it is the most important result of Idea 2 so far. `t1` loads
+`compogrow_freq_s0`'s **final 80-template library** and holds it fixed for the whole run. The vocabulary is
+therefore *identical* to the one §6h indicted -- same 80 templates, all trees, `max_size 4`, zero ring
+closures expressible. A diff of the two launch argument sets differs in exactly three entries:
+
+    grow_every   0     vs  2000
+    lib_json     freq_s0/final_library.json  vs  None
+    out          runs/e5/t1  vs  runs/compogrow_freq_s0
+
+Same seed (0), same 27343 steps, same batch 128, same `max_size 4`, same omega temperature 1.0. So this is
+a controlled comparison of *library stationarity* and nothing else:
+
+| run | FCD | NSPDK | validity | act/mol |
+|---|---|---|---|---|
+| `compogrow_freq_s0` (grown online) | 3.667 | 0.01644 | 92.25 | 19.92 |
+| **`t1` (same library, fixed)** | **2.692** | **0.00282** | 92.97 | 19.92 |
+| fraggrow (3 seeds) | 2.509 | 0.00245 | - | 9.9 |
+| defog (3 seeds) | 2.788 | 0.00284 | - | - |
+| atomgrow (3 seeds) | 3.506 | 0.00367 | - | 24.4 |
+
+**NSPDK improves 5.8x and FCD by 0.98 with the vocabulary held constant.** `t1` is within noise of DeFoG on
+both metrics (2.692 vs 2.788, 0.00282 vs 0.00284), beats AtomGrow on both, and trails FragGrow only
+modestly -- at the same 19.92 actions/molecule as the run it is compared against, so this is not bought
+with longer trajectories.
+
+This **refutes §6h's mechanism as an explanation of the NSPDK deficit.** §6h argued that `max_size = 4`
+makes rings inexpressible, forcing every ring bond into a separate closure primitive, and that this is what
+produced the 5-9x NSPDK gap. The same inexpressible-ring vocabulary, merely held fixed, gives NSPDK 0.00282.
+Expressibility cannot be the cause of a gap that disappears without changing expressibility. §6h's
+*measurements* stand (all 232 templates are trees; generated rings 2.03 vs 2.73; terminal atoms 24% vs 18%)
+and were established independently of the broken probe in §6i, but their attribution was wrong.
+
+The actual cause is the growth schedule. `freeze_frac = 0.25` does **not** mean growth finishes in the
+first quarter -- the log reads `freeze_step: 20507`, which is 0.75 x 27343, so growth runs across the first
+*three quarters* and the library only reaches 80 templates at step 20000:
+
+    step  2000 -> library  8      step 12000 -> library 48
+    step  4000 -> library 16      step 14000 -> library 56
+    step  6000 -> library 24      step 16000 -> library 64
+    step  8000 -> library 32      step 18000 -> library 72
+    step 10000 -> library 40      step 20000 -> library 80
+
+So `compogrow_freq_s0` trained with the action space it is finally *evaluated* under for only 6843 of 27343
+steps (25%), against `t1`'s 27343 (100%). Two readings remain, and this experiment does not separate them:
+
+1. **Nonstationarity** -- interleaving growth with training leaves the model fit to a vocabulary that keeps
+   being replaced, and the damage persists past the freeze.
+2. **Exposure** -- nothing is wrong with interleaving; the final vocabulary simply got only a quarter of the
+   training steps.
+
+Both are properties of the schedule rather than of the discovered actions, so the headline conclusion is
+the same either way and does not depend on choosing between them. Separating them needs an arm that holds
+the library fixed but varies post-freeze steps (or varies `freeze_frac` at fixed total steps); logged as a
+candidate **E8**, not launched, no budget committed.
+
+**Consequence for the Idea-2 claim.** The result flips from negative to positive, with a precise and
+reportable caveat. Discovered action vocabularies reach hand-designed quality (DeFoG-level NSPDK and FCD,
+better than AtomGrow) *when used the way hand-designed vocabularies are used -- fixed from the start of
+training*. What underperforms is not the discovery but the online schedule in which §4.4 embeds it. The
+natural protocol to report is two-stage: discover a library, then retrain against it frozen. E4's
+quality-compute curves must then carry the discovery run's cost as part of stage one's accounting, since
+`t1` inherits a library produced by a full 27343-step run it does not pay for.
+
+Note E5's remaining four arms (t2, t3, t5, uniform) are all fixed-library by construction, so the omega
+temperature sweep is measured entirely inside the fixed-library regime, which is the regime worth
+characterizing. E5 keeps its original purpose and now also supplies four more fixed-library runs.
+
+Also: the ablation-2 confound flagged earlier (seed-0 ordering random > freq > freqdep tracking composite
+firing rate) is unaffected -- all three of those runs grew their libraries online, so they share this
+schedule penalty and remain comparable to each other.
+
+**Shape confirmation (`eval/gen_shape.py`, 2026-11-27).** The decisive test of §6h's attribution: if
+inexpressible rings caused the motif deficits, `t1` must still show them, since `t1` uses the identical
+tree-only `max_size 4` library. It does not.
+
+| set | atoms | rings | 5-rings | 6-rings | deg 1 (terminal) | deg 2 | deg 3 |
+|---|---|---|---|---|---|---|---|
+| test | 23.03 | 2.729 | 0.305 | 0.651 | 0.179 | 0.506 | 0.300 |
+| `t1` (fixed library) | 28.24 | **3.442** | **0.307** | **0.645** | **0.169** | 0.504 | 0.313 |
+| `compogrow_freq_s0` (online) | 20.25 | 2.029 | 0.414 | 0.539 | 0.240 | 0.442 | 0.295 |
+| `fraggrow_s0` | 26.09 | 2.835 | 0.328 | 0.630 | 0.197 | 0.482 | 0.304 |
+
+Every motif deficit §6h attributed to expressibility is gone at unchanged `max_size`:
+
+- **ring-size distribution**: the 5-ring excess and 6-ring deficit (0.414 / 0.539 against the test set's
+  0.305 / 0.651) collapse to 0.307 / 0.645, which is *closer to the test set than FragGrow's* 0.328 / 0.630.
+- **terminal atoms**: 24.0% -> 16.9% against the test set's 17.9%. This was §6h's primary evidence for
+  "systematically unclosed rings". It is a schedule artifact.
+- **degree distribution** as a whole: `t1` is 0.169/0.504/0.313/0.014 against the test set's
+  0.179/0.506/0.300/0.014 -- a near-exact match, again better than FragGrow.
+
+This is also the mechanism behind the NSPDK number. NSPDK is a neighbourhood-subgraph kernel and keys on
+local motifs rather than global composition, so a vocabulary whose ring-size and degree histograms match the
+reference scores well almost by construction. §6h had the right diagnosis of *what* was wrong with the
+generated graphs and the wrong cause.
+
+The residual error moves to **size**, and in the opposite direction: `t1` overshoots at 28.24 atoms (+5.2
+over test, rings 3.442 vs 2.729) where the online run undershot at 20.25 (-2.8). Same vocabulary, opposite
+size bias, which is further evidence that what the schedule perturbs is the trajectory-length distribution
+rather than the action set. The overshoot is the benign failure mode established earlier in §6h: AtomGrow is
++6.5 atoms off the test set and still has good NSPDK (0.00367), because size error does not disturb local
+neighbourhoods while motif error does. It is nonetheless the obvious next thing to fix in the fixed-library
+regime, and it is what keeps `t1` (FCD 2.692) behind FragGrow (2.509).
+
+### 6k. Corrected ring-capacity probe: right answer, and the cap is not binding on the miner at all
+
+The repaired `tm/ring_capacity.py` (§6i) ran the real iterative loop -- `grow_library`, freq rule,
+`grow_m = 8`, 10 rounds, 47500 graphs -- at `max_size` 4, 5 and 6. Unlike the broken one-shot version it now
+shows genuine `max_size` dependence (candidate counts diverge per setting, 258-324 against the one-shot
+version's frozen 44), so the instrument works. The answer is unchanged:
+
+| max_size | library after 10 rounds | ring templates | ring mass | size histogram at round 10 |
+|---|---|---|---|---|
+| 4 | 80 | **0** | 0.0% | `{2: 27, 3: 36, 4: 17}` |
+| 5 | 80 | **0** | 0.0% | `{2: 27, 3: 35, 4: 17, 5: 1}` |
+| 6 | 80 | **0** | 0.0% | `{2: 27, 3: 38, 4: 15}` |
+
+So the original gate's *conclusion* -- "the tree-only vocabulary is a property of the candidate miner, not
+of max_size" -- was correct, even though the reasoning that produced it was invalid (§6i). It is worth being
+explicit that the first run was not evidence for this; it is confirmed here for the first time.
+
+The size histograms say something stronger than the gate asked. At `max_size = 6`, **no adopted template
+even reaches size 5 or 6** -- the largest is 4, exactly as at `max_size = 4`. Raising the cap does not
+produce larger templates at all, so the cap was never the binding constraint on the miner. What binds is the
+selection rule: `grow_library` adopts the top `m = 8` candidates by frequency each round, and frequency
+overwhelmingly favours small patterns (2- and 3-atom templates are 65 of 80 at every setting). A benzene
+needs 5 new atoms *plus* its closing bond, and a pattern that specific is far too rare to enter a top-8
+frequency cut. Expressing rings would need a selection rule with a size or ring-closure term, not a larger
+cap -- a design change to §4.4, not a flag.
+
+**This corrects my earlier claim that "one cap is limiting both ideas, from opposite directions."** That is
+half wrong. The cap genuinely binds **Idea 1**: the LLM proposes ring-sized templates and `max_size 4`
+throws away 44% (round 0) and 52% (round 1) of them. It does **not** bind **Idea 2**, whose miner never
+proposes anything that large in the first place. The asymmetry is real and is the more interesting statement.
+
+**D27 (2026-11-27). E7 is not run, and its ~14 GPU-h stay uncommitted pending user direction.** Two
+independent reasons, either sufficient:
+
+1. It would produce a near-identical library. At `max_size = 6` the adopted vocabulary is still all trees
+   with a maximum template size of 4, so an E7 run would differ from its E1 counterpart by almost nothing
+   and would answer no question.
+2. The premise is void. E7 existed to test whether ring expressibility closes the NSPDK gap, but §6j and
+   the shape confirmation show the gap is not caused by the vocabulary -- the identical tree-only library
+   held fixed reaches DeFoG-level NSPDK and matches the test set's ring-size and degree histograms.
+
+The D26 gate therefore declined correctly, twice, for different reasons. The budget's better use is fixed
+library runs on the `freqdep` and `random` libraries, which would complete the two-stage protocol of §6j
+across all three discovery rules and cost roughly the same; that is a user decision, not taken here.
+
+### 6l. E2 complete (rounds 0-2): feedback refinement raises the floor, not the ceiling
+
+All three rounds finished after the race fix in §6i, with 11, 12 and 10 libraries scored out of 16
+proposals each (the remainder produced no admissible library and take `R_FAIL`). Quality is
+`-(FCD + 10*(1 - validity/100))` per `tm/e2_reward.py:21`; higher is better.
+
+| round | n scored | best | median | mean | worst | best FCD | best validity |
+|---|---|---|---|---|---|---|---|
+| 0 | 11 | **-11.944** | -16.259 | -15.758 | -19.778 | 9.789 | 78.45% |
+| 1 | 12 | -13.471 | -15.123 | -15.465 | -19.449 | 10.071 | - |
+| 2 | 10 | -12.351 | **-14.016** | **-14.164** | **-16.787** | **9.381** | - |
+
+**The best-of-round and the distribution disagree, and the distribution is the more trustworthy of the
+two.** Best-of-round is non-monotonic and peaks at round 0, but it is a max over ~11 noisy draws whose
+within-round spread is 8 quality units, so it carries little information. Mean, median *and* worst all
+improve monotonically with every round:
+
+    mean    -15.758 -> -15.465 -> -14.164      (+1.59 over two rounds)
+    median  -16.259 -> -15.123 -> -14.016      (+2.24)
+    worst   -19.778 -> -19.449 -> -16.787      (+2.99)
+
+Monte-Carlo permutation test on the difference in means, 200000 random splits: round 0 vs round 1
+`+0.292, p = 0.754`; round 0 vs round 2 `+1.594, p = 0.100`. So the two-round effect is **suggestive but
+not significant at 0.05**, and must be reported as such rather than as a demonstrated improvement.
+
+The shape of the effect is consistent and interpretable: **feedback raises the floor without raising the
+ceiling.** That is what the feedback channel can actually teach. Proposals see `reject_counts`, so they
+learn format and admissibility -- disconnected patterns 34 -> 17, malformed bond orders 9 -> 0, admitted
+templates 134 -> 156, supported 48 -> 58 -- which eliminates the catastrophically bad proposals and lifts
+the mean, median and worst. Nothing in the feedback conveys *what makes a vocabulary good*, so the best
+proposal does not improve: the ceiling is set by the LLM's chemical prior, which does not change between
+rounds. Round 2's best FCD (9.381) is in fact the best of all 33 libraries, so the ceiling is flat rather
+than falling; it is the validity-penalized quality that puts round 0 nominally on top.
+
+Correction to my own interim read earlier in this session: I reported mid-round-1 that "round 1 has not yet
+improved on round 0", comparing best-of-round only, on 4 of 12 libraries selected by the write-order
+artifact of §6i. With all 33 libraries scored, the distributional statistics improve every round and the
+best-of-round comparison is the one that does not. The honest summary is the floor/ceiling split above, not
+either single-number claim.
+
+**Status of Idea 1 as a whole.** Rung 1 (E0 proxy gate) failed, so rung 4 (E3/GRPO) was never run (D23).
+Rung 2 is round 0, rung 3 is the refinement above. The reportable result for §5.5 is therefore: LLM-proposed
+action vocabularies are admissible and trainable, feedback refinement reliably improves the *distribution*
+of proposals by teaching admissibility, no round produced a library competitive with the hand-designed
+baselines, though the comparison is not like-for-like: E2's proxy runs train for `MOLS/128 = 781` steps
+against the full runs' 27343, 35x shorter, so best E2 FCD 9.381 against FragGrow's 2.509 and AtomGrow's
+3.506 measures the proxy regime and not a trained model. Whether any E2 library survives a full-length run
+is untested; the cheapest version of that test is one 27343-step run on round 2's best library, which would
+also slot into the two-stage protocol of §6j), and the one structural constraint the LLM keeps hitting is `max_size`,
+which rejects 44% then 52% of its proposals (§6k: this cap binds Idea 1 but not Idea 2).
+
+### 6m. E1 complete (9/9): ablation 2's ordering is schedule damage, not vocabulary quality
+
+All nine E1 runs have metrics (`e1_loop.sh` pass 4, 2026-11-27 10:38Z). E7 never launched, so the glob
+collision patched in the overnight session never had the chance to inflate this count.
+
+| rule | n | validity % | FCD | NSPDK | actions/mol | \|lib\| |
+|---|---|---|---|---|---|---|
+| freq | 3 | 92.0 ± 0.2 | 3.615 ± 0.062 | 0.01668 ± 0.00031 | 19.85 | 80 |
+| freqdep | 3 | 92.3 ± 0.6 | 3.660 ± 0.096 | 0.01823 ± 0.00136 | 19.84 | 80 |
+| **random** | 3 | 92.8 ± 1.5 | **3.121 ± 0.294** | **0.00799 ± 0.00336** | 20.93 | 75 |
+
+**Random selection beats both frequency and Eq. 17's Freq x Dep, on both metrics, with fully separated
+ranges** -- random's worst FCD (3.389) is better than freq's best (3.546), and random's worst NSPDK
+(0.01061) is better than freq's best (0.01644). With 3 seeds per arm the smallest attainable two-sided
+rank-sum p is 0.10, which is what full separation gives, so this is as strong as the pre-registered design
+can report: consistent in direction across every seed, not significant at 0.05.
+
+**But the ordering must not be read as "random discovery finds better vocabularies."** It measures how
+little each rule perturbs training. Placing the completed runs against composite usage:
+
+| run | actions/mol | NSPDK |
+|---|---|---|
+| `compogrow_freqdep` online | 19.84 | 0.01823 |
+| `compogrow_freq` online | 19.85 | 0.01668 |
+| `compogrow_random` online | 20.93 | 0.00799 |
+| `atomgrow` primitives only | 24.40 | 0.00363 |
+| **`e5/t1` fixed library** | **19.92** | **0.00282** |
+
+Among the online runs NSPDK is **monotone in actions/molecule**: the more a run leans on its discovered
+composites, the worse it scores, and the limit of that trend is AtomGrow, which uses none at all and beats
+every online CompoGrow run. The mechanism is concrete: `grow_library` sets `weights[k] = cnt[k]`, so the
+random rule adopts low-count candidates whose omega weights are correspondingly small, their composites fire
+rarely, trajectories stay close to primitive-only AtomGrow, and the action space is perturbed least.
+Random wins by doing the least damage.
+
+**`t1` breaks the trend and settles the interpretation.** It fires composites as heavily as `freq` (19.92
+vs 19.85 actions/molecule) and has the best NSPDK of all 14 runs considered here. Composite usage is
+therefore not harmful in itself -- only changing the library while the model trains against it is. This
+closes the confound flagged before E1 finished ("the seed-0 ordering tracks composite firing rate and weight
+concentration exactly, so it must not be reported as random beating frequency+dependence until E5/E7
+separate them"). E5's T=1 arm separated them, and the resolution is that **both** readings were partly
+right: the ordering is real and reproducible across seeds, and it is caused by firing rate rather than by
+vocabulary quality.
+
+**The dependence term does nothing, and `e1_analyze.py`'s built-in guard says why.** Jaccard overlap on
+final template sets:
+
+    within freq    (3 seeds): 0.883        freq vs freqdep: 0.761
+    within freqdep (3 seeds): 0.798        freq vs random : 0.249
+    within random  (3 seeds): 0.193        freqdep vs random: 0.244
+
+Cross-rule `freq vs freqdep` (0.761) is essentially as high as within-`freqdep` (0.798): the dependence term
+barely changes *what is found*, so the freq/freqdep null is **search insensitivity, not evidence that Eq. 18
+is worthless** -- exactly the distinction the script was written to force. The logged dependence spread
+confirms it directly: Dep ranges over 0.41-3.08 across rounds (a factor of 2-7) while Freq ranges over
+orders of magnitude, so `Score = Freq * Dep` is frequency in disguise. The pre-registered concern about
+Eq. 17's leverage is confirmed empirically rather than inferred from the quality table.
+
+**Random's libraries are nearly disjoint yet best.** Within-rule Jaccard for random is 0.193 -- three
+essentially different libraries -- and all three beat freq's highly reproducible ones (0.883). The *identity*
+of the discovered composites barely matters to final quality; what matters is how much they are used. This
+is the strongest single piece of evidence that §4.4's selection rules are not doing the work they are
+designed to do.
+
+**E6 material (§6.4), from the same analysis.** Template sizes are `{2: ~25, 3: ~36, 4: ~17}` across all
+nine libraries, maximum size 4 everywhere, consistent with §6k. Overlap with FragGrow's vocabulary is
+**0.0 to 0.0125 (0 or 1 template of 80)** for every run: the discovered composites share essentially nothing
+with hand-designed ring systems, which follows from §6k -- FragGrow's vocabulary is ring systems and no
+discovered template contains a cycle. Written to `docs/e1_ablation.json`.
+
+### 6n. E5 omega-temperature sweep (3 of 5 arms): T = 3 beats every baseline, and D25 is answered
+
+The sweep is exactly controlled: all arms load the *same* 80-template library from `compogrow_freq_s0`,
+confirmed from `traj_stats.json` (`template_sizes {2: 26, 3: 38, 4: 16}`, `coverage 1.0`,
+`fraggrow_overlap 0 of 87` -- identical in all three), and differ only in Eq. 16's temperature `T`.
+
+| arm | T | FCD | NSPDK | validity | uniqueness | actions/mol |
+|---|---|---|---|---|---|---|
+| t1 | 1 | 2.692 | 0.00282 | 92.97 | 100.00 | 19.92 |
+| t2 | 2 | 2.581 | 0.00254 | 92.87 | 100.00 | 18.03 |
+| **t3** | **3** | 2.253 | **0.00201** | 93.23 | 100.00 | 17.15 |
+| t5 | 5 | **2.250** | 0.00216 | 92.80 | 100.00 | 16.60 |
+| uniform | inf | 2.276 | 0.00223 | 93.36 | 100.00 | **15.64** |
+
+For reference: fraggrow 2.509 / 0.00245, defog 2.788 / 0.00284, digress 4.048 / 0.00262, atomgrow
+3.506 / 0.00367, bondedit 3.952 / 0.00416.
+
+**There is an interior optimum at T = 3, and trajectories shorten monotonically throughout:**
+
+    T         1        2        3        5      uniform
+    FCD      2.692    2.581    2.253    2.250    2.276     improves, plateaus at T >= 3
+    NSPDK  0.00282  0.00254  0.00201  0.00216  0.00223     best at T = 3, worsens monotonically after
+    act/mol  19.92    18.03    17.15    16.60    15.64     monotone down, no turn
+
+From T = 1 to T = 3 this is a strict Pareto improvement -- better on both metrics *and* shorter -- which
+makes `T` the most valuable knob found in the project so far. **At T = 3 the discovered vocabulary beats
+every hand-designed baseline on both FCD (2.253 vs FragGrow's 2.509) and NSPDK (0.00201 vs 0.00245)**,
+while still using more actions per molecule than FragGrow's 9.9. T = 5 then buys a further 0.55 actions per
+molecule at statistically indistinguishable FCD (2.250 vs 2.253) and a 7% worse NSPDK, so T = 3 is the
+quality choice and T = 5 the shortness choice; both beat FragGrow on both metrics.
+
+That NSPDK has an **interior** optimum is itself the informative part: it means Eq. 16's temperature is a
+real tuning parameter with a trade-off, not a monotone "flatter is better" artifact that would reduce to
+"always use a uniform frontier". This was recorded as a falsifiable prediction before the last arm landed --
+the interior optimum requires `uniform` (T -> infinity) to be worse than T = 3 -- and **it held**: NSPDK
+worsens monotonically past T = 3 (0.00201 -> 0.00216 -> 0.00223) and uniform's FCD (2.276) is worse than
+both T = 3 and T = 5. A uniform frontier is *not* the right answer; the frequency prior carries real signal
+and merely needs tempering.
+
+**The sweep traces a quality-cost frontier parameterized by T, which is E4's input.** Three settings are
+non-dominated: T = 3 (best NSPDK 0.00201, 17.15 actions), T = 5 (best FCD 2.250, 16.60 actions) and uniform
+(shortest trajectories 15.64, both metrics slightly worse). T = 1 and T = 2 are dominated outright. So
+`T` buys trajectory shortness against motif fidelity along a smooth curve, and **every setting with T >= 3
+beats FragGrow -- the strongest hand-designed baseline -- on both FCD and NSPDK simultaneously**
+(FragGrow 2.509 / 0.00245), while FragGrow remains far shorter at 9.9 actions per molecule.
+
+**D25 is answered.** The decision was "do not re-run E1 on a guessed T; measure with E5 first." Measured:
+T = 1, the value all nine E1 runs used, is the *worst* of the four settings tried, on both metrics and on
+trajectory length. The measured choice is T = 3.
+
+**On my own predictions, which went wrong and then right for the wrong reason.** At E5's launch I predicted
+higher T would improve NSPDK through decomposition diversity. After §6h I reversed that, arguing the
+tree-vocabulary mechanism implied higher T -> more composite firings -> more deferred ring closures ->
+*worse* NSPDK, and recorded that I had had the sign wrong. The data now shows the original prediction was
+correct and the §6h-based reversal was the error -- consistent with §6j and §6k, which independently
+established that §6h's mechanism was not what drives NSPDK. The lesson for the write-up is that the
+reversal was reasoning from a mechanism that had not been tested, which is why §6j's controlled comparison
+and this sweep were worth running rather than arguing from.
+
+**The sign of the firing-rate effect inverts between regimes, which is the cleanest statement of the whole
+Idea-2 result.** Under the *online* schedule (§6m), NSPDK is monotone in actions/molecule the other way:
+the more a run leans on its composites, the worse it does, with AtomGrow's primitives-only limit beating
+every online CompoGrow run. Under a *fixed* library (here), leaning harder on the same composites makes
+quality strictly better. Same action vocabulary, opposite sign, with library stationarity the only
+difference -- discovered composite actions are good for the model and the discovery schedule is what spoils
+them.
+
+- **D28 (user-approved 2026-11-27).** Both follow-ups from §6n and §6j authorized and launched:
+  - **E8** (`scripts/e8_t3.sh`, new): E1's full ablation 2 re-run at the measured omega temperature
+    **T = 3** -- three rules x three seeds, identical to `e1_discover.sh` in every other respect. Rationale:
+    all nine E1 runs used T = 1, which §6n measured as the worst of five settings on FCD, NSPDK *and*
+    trajectory length at once, so ablation 2's conclusion was drawn entirely at the worst setting of a knob
+    that matters more than the discovery rule does. ~90 GPU-h. Outputs `runs/e8_t3_{rule}_s{seed}`,
+    deliberately NOT under `compogrow_*` so neither `e1_loop.sh`'s completion glob nor
+    `eval/e1_analyze.py` can confuse an E8 run with the T = 1 table it is to be compared against.
+  - **E9** (`scripts/e9_fixed.sh`, new): the two missing arms of §6j's two-stage protocol -- the `freqdep`
+    and `random` final libraries held fixed at T = 3, seed 0. The third arm already exists and is not
+    re-run: E5's `t3` *is* the freq library fixed at T = 3. Together the three give a discovery-rule
+    comparison **inside** the fixed-library regime, which is the comparison ablation 2 was attempting and
+    could not make, because online growth confounds the rule with how much the library perturbs training
+    (§6m). ~14 GPU-h, the budget freed by declining E7 (D27). Outputs `runs/e9_fix_{rule}_s0`.
+
+  Both run on `jacobrg-preemptible` with `GPUTYPE=a100`, which is the hardware E1 and E5 actually ran on
+  (verified from the logs: every E1 and E5 run reports `NVIDIA A100 80GB PCIe`), so the T = 1 vs T = 3
+  comparison does not cross hardware. Requesting A100 also keeps these off the A5000 and A6000 nodes
+  entirely, so the DMS pods cannot be touched. At launch the cluster was full (A100 0/16 free, A6000 0/16,
+  A5000 4 free = exactly the floor that must stay free), so the jobs queue as Pending and start as slots
+  free. Driver `e89_loop.sh` clears terminal-state pod names and re-runs both launchers each pass, since
+  each launcher exits once its runs are placed.
+
+**Selection protocol fix (D29, 2026-11-27): T is chosen on the iteration split, not on test.**
+
+T = 3 was initially picked by reading FCD and NSPDK off the **test** split, which violates the proposal's
+own protocol. `eval/eval_mol.py:172` documents `--ref iter` as "the 5% iteration split carved out of the
+training subset (proposal sec 4.3: action-space search is rewarded on the iteration set, never on
+validation or test)". The omega temperature is an action-space hyperparameter, so §4.3 puts its selection on
+the iteration set. Selecting on test would have made the headline a fitted number rather than a held-out
+one.
+
+All five arms were therefore re-scored against `--ref iter` on their existing samples -- no retraining, the
+metric takes about 95 s per run -- written to `metrics_iter.json` so the test metrics are untouched:
+
+| arm | T | iter FCD | iter NSPDK | test FCD | test NSPDK |
+|---|---|---|---|---|---|
+| t1 | 1 | 3.142 | 0.00291 | 2.692 | 0.00282 |
+| t2 | 2 | 3.021 | 0.00259 | 2.581 | 0.00254 |
+| **t3** | **3** | **2.689** | **0.00204** | 2.253 | 0.00201 |
+| t5 | 5 | 2.712 | 0.00217 | 2.250 | 0.00216 |
+| uniform | inf | 2.720 | 0.00221 | 2.276 | 0.00223 |
+
+**The iteration split selects T = 3 independently, on both metrics, and does so more decisively than test
+did.** On test the FCD pick was ambiguous (T = 5's 2.250 against T = 3's 2.253, a 0.003 gap); on the
+iteration split T = 3 wins FCD outright (2.689 vs 2.712) as well as NSPDK. The NSPDK ordering is identical
+under both references (T3 < T5 < uniform < T2 < T1), so the interior optimum is a property of the method and
+not of the reference set. Absolute iteration-split values are uniformly worse (FCD about +0.45) because that
+reference holds 2500 molecules against the test split's larger set and FCD is sensitive to reference size;
+only the ranking is used.
+
+Consequence: **T = 3 is a protocol-compliant, iteration-split selection, and the test numbers reported in
+§6n (FCD 2.253, NSPDK 0.00201) are a genuine held-out result.** D28's E8 re-run therefore uses a T that was
+not chosen on the data it will be evaluated against.
+
+**The remaining asymmetry is not fixable this way and must be stated in the write-up.** The baselines
+received no equivalent hyperparameter sweep: FragGrow's phase-1 runs use `lib_max_frags=None` defaults at
+27343 steps, and E0's FragGrow library sweep (variants frag20 through frag600) ran only at proxy length,
+781 steps with 2000 samples, so **no tuned FragGrow exists at full budget**. "T >= 3 beats every baseline on
+both metrics" is thus a best-of-five CompoGrow against untuned baselines. Reporting the whole T curve guards
+against cherry-picking but does not close that gap. Two honest mitigations: E0's sweep trended toward
+*larger* fragment libraries, i.e. toward the uncapped default the baseline already uses, so there is no
+indication a tuned FragGrow would gain much (an argument, not a measurement); and FragGrow still wins
+decisively on trajectory length, 9.9 actions per molecule against T = 3's 17.15, which no setting of T
+affects.
+
+## 6o. E9 and E8: the discovery-rule ordering reverses, and omega temperature interacts with the schedule
+
+Both E8 (ablation 2 re-run at T = 3) and E9 (the two missing fixed-library arms) reported at seed 0 on
+2026-11-27. Together they overturn ablation 2's conclusion a second time, and this time in the direction
+that makes Idea 2 work.
+
+### E9: with the library held fixed, freq > freqdep > random
+
+All nine cells below come from the same libraries. Only the training schedule differs: "fixed" loads the
+library from a completed E1 run and holds it constant for all 27343 steps (`--lib_json ... --grow_every 0`);
+"online" is E1/E8's growth schedule. Fixed arms are at T = 3, online at the T shown. Seed 0 throughout.
+(The freq/fixed/T=3 cell is `runs/e5/t3`, which E9 deliberately did not re-run.)
+
+| rule | regime | T | act/mol | FCD | NSPDK |
+|---|---|---|---|---|---|
+| freq | fixed | 3 | 17.15 | **2.253** | **0.00201** |
+| freqdep | fixed | 3 | 17.17 | 2.373 | 0.00231 |
+| random | fixed | 3 | 19.62 | 2.638 | 0.00281 |
+| freq | fixed | 1 | 19.92 | 2.692 | 0.00282 |
+| random | online | 1 | 21.16 | 3.389 | 0.00916 |
+| freq | online | 1 | 19.92 | 3.667 | 0.01644 |
+| freqdep | online | 1 | 19.91 | 3.770 | 0.01977 |
+| random | online | 3 | 19.22 | 5.057 | 0.01531 |
+| freq | online | 3 | 17.23 | 7.497 | 0.03438 |
+| freqdep | online | 3 | 17.18 | 7.354 | 0.03555 |
+| FragGrow | baseline | - | 9.9 | 2.433 | 0.00220 |
+
+**Fixed: freq > freqdep > random. Online: random > freq > freqdep. A complete reversal.** Ablation 2's
+headline -- that the random merge rule beats both designed rules -- was an artifact of online growth, as
+§6m suspected but could not demonstrate. With the confound removed, frequency-based discovery is the best
+rule, not the worst.
+
+Three consequences, in order of importance.
+
+1. **The positive claim is rule-dependent, which means the discovery rule does real work.** freq-fixed beats
+   FragGrow on both FCD (2.253 vs 2.433) and NSPDK (0.00201 vs 0.00220); random-fixed beats it on neither
+   (2.638, 0.00281). Under the online schedule every arm lost to FragGrow and the rule looked irrelevant.
+   The rule was never irrelevant; the schedule was destroying the signal.
+2. **The act/mol-to-quality relation inverts between regimes.** Online, quality tracked how *little* the
+   composites fired (§6m: NSPDK monotone in act/mol, so the arm using its composites least did best).
+   Fixed, the arm with the *shortest* trajectories is the best one (freq, 17.15 act/mol, best FCD and
+   NSPDK). The sign flip is independent evidence that the online runs were measuring schedule damage and
+   not vocabulary quality: a vocabulary cannot be both better and worse for being used more.
+3. **freqdep still tracks freq closely** (0.00231 vs 0.00201, a 15% gap against random's 40%), consistent
+   with §6k's finding that Eq. 17's dependence term is frequency in disguise (cross-rule Jaccard 0.761,
+   Dep spread 0.41-3.08 against Freq's orders of magnitude). The rule comparison that *does* separate is
+   frequency-informed versus random, not Freq versus Freq x Dep.
+
+### E8: raising T makes online growth much worse, so T interacts with the schedule
+
+| rule | online, T = 1 | online, T = 3 | fixed, T = 1 | fixed, T = 3 |
+|---|---|---|---|---|
+| freq | 0.01644 | 0.03438 | 0.00282 | **0.00201** |
+| freqdep | 0.01977 | 0.03555 | - | 0.00231 |
+| random | 0.00916 | 0.01531 | - | 0.00281 |
+
+Uniformly about 2x worse on every rule, and FCD moves the same way (3.667 -> 7.497 for freq). **T = 3 is
+the best omega temperature with a fixed library and the worst with an online one.** This is a real
+interaction, not noise: it replicates across all three rules at seed 0, in the same direction, at a
+magnitude far above the between-seed spread E1 showed (freq NSPDK 0.01644/0.01656/0.01702 across seeds).
+
+E8 was authorized under D28 to rescue ablation 2 by re-running it at the better T. It did the opposite: it
+produced a sharper version of the same negative, and the rescue came from E9 instead. Recording this because
+D28's stated expectation was explicitly the other way round.
+
+**Mechanism.** T is a gain knob on how strongly a library change propagates into the training data. At
+T = 1, omega = (count/max) concentrates the decomposition distribution on frequent actions, which are mostly
+primitives, so a newly added composite is rarely selected and each growth round barely perturbs the data.
+At T = 3 the frontier draw is nearer uniform, so new composites are selected much more often -- visible
+directly in act/mol, which drops 19.92 -> 17.23 for freq, i.e. composites firing harder -- and every growth
+round shifts the training distribution further. More composite usage is good when the library is fixed and
+bad when it is still moving. Consistent with this, the within-E8 ordering is again random best (0.01531),
+the rule whose composites fire least.
+
+### A minor factual correction
+
+`eval/lib_stat_gate.py` reports `e8_t3_random_s0` as the first library containing **2 ring-bearing
+templates** (edges - size > 0 on the canonical key). Every other library measured, in E1, E5, E8 and E9,
+has zero. §6k's statement that CompoGrow's miner cannot reach rings because `_subtrees` grows only along
+tree children is therefore slightly too strong: it reaches them very rarely, 2 of 80 in one run of twelve.
+The conclusion is unaffected -- ring mass remains ~0% and D27 (declining E7) stands -- but "never" should
+read "in 1 of 12 libraries, 2 of 80 templates".
+
+## 6p. The GRPO question, revisited; and D30
+
+User asked on 2026-11-27 whether E3/GRPO can now be attempted, and what else can progress the project.
+
+### Why D23 still holds, now with two independent corroborations
+
+D15 gated GRPO on E0's proxy-reward fidelity at Spearman rho >= 0.7; E0 measured **0.19 within the
+fragment family**, the family GRPO would actually search, so D23 declined to run it rather than optimize
+against a reward the gate calls uninformative. Nothing since has weakened that, and two things strengthen it:
+
+1. **E2's refinement trajectory.** Best reward across three rounds: -12.4197 -> -13.9477 -> -12.8378.
+   Non-monotone, no progress in three rounds of LLM feedback (§6l). That is independent evidence the proxy
+   surface is not searchable by *anything*, not merely that GRPO would search it badly.
+2. **§6o's schedule effect.** Final quality varies 5x to 17x between regimes using *identical libraries*.
+   A 781-step proxy run cannot observe a schedule-interaction effect at all. So the gate's failure is not a
+   tuning problem to be fixed with a longer proxy; the reward is measuring the wrong object.
+
+### The second gate attempt, pre-registered and failed: `eval/lib_stat_gate.py`
+
+GRPO is not blocked by compute, it is blocked by the absence of a cheap reward correlating with full-length
+quality. The one candidate costing essentially nothing is a **static statistic of the library itself**. The
+script correlates nine of them (template count, mean size, size fractions, ring-bearing templates, weight
+entropy, weight top-1 mass, and mean actions/molecule from a 300-molecule CPU decomposition pass) against
+full-length NSPDK and FCD. Pre-registered bar, written into the script's docstring before reading output:
+|rho| >= 0.7 on NSPDK (D15's bar) **and** >= 8 distinct libraries, computed on the fixed-library runs only,
+since that is the one regime where library contents are what varies.
+
+**VERDICT: FAIL, and informatively so.**
+
+| set | runs | distinct libraries | best \|rho\| on NSPDK |
+|---|---|---|---|
+| fixed-library (the gate set) | 7 | 4 | 0.857 on `mean_actions` |
+| online | 12 | 12 | 0.755 on `mean_actions` |
+| pooled | 19 | 13 | 0.505 on `mean_size` |
+
+Three reasons the 0.857 is not a pass, beyond failing the pre-registered library count of 8:
+
+- **It is fitted on 4 distinct libraries.** Five of the seven fixed runs share one identical library
+  (`compogrow_freq_s0`'s), differing only in T. So the statistic is varying mostly with omega temperature,
+  not with library contents, and a rho on 4 points cannot gate a policy search.
+- **`mean_actions` is not static.** It requires a decomposition pass and depends on T, so as a reward it
+  would not discriminate libraries at fixed T anyway -- it would mostly re-measure the knob E5 already swept.
+- **Decisively: its sign flips between regimes.** rho(NSPDK) is **+0.857 fixed and -0.755 online**. Shorter
+  trajectories mean better quality with a fixed library and worse quality under online growth. A reward whose
+  gradient points in opposite directions depending on a schedule choice the policy does not control is not a
+  reward. No single statistic here can serve as a regime-independent objective.
+
+Every purely static statistic is weaker still: the strongest is `n_templates` at -0.408 and library size is
+nearly constant (80, or 72 for random) because capacity 256 never binds. The script is written to be re-run
+when E10 lands, which brings the fixed-regime count to 9 distinct libraries and makes the power condition
+satisfiable; the sign-flip objection would survive that, so a pass is not expected.
+
+**Reportable form for ablation 3:** rung 1 (E0) failed its gate at rho = 0.19; rung 4 (GRPO) is therefore not
+run; a second, cheaper gate was pre-registered and also failed, for an independent and stronger reason. That
+is a measured negative with two gates, which is a better ablation-3 result than a GRPO run that chased noise.
+It does **not** claim GRPO on action vocabularies cannot work -- only that it cannot be driven by any reward
+available at this budget.
+
+### D30 (user-approved 2026-11-27). Four follow-ups authorized; E8 runs all three seeds.
+
+Offered a reallocation -- cancel E8 seed 2, since a 2x effect replicating across three rules at seed 0 does
+not need a third seed while §6o's reversal rests on n = 1 per arm -- and the user chose **"let 3 seeds run
+then report back."** E8 therefore completes as designed, 9/9. Authorized alongside it:
+
+- **E10, `scripts/e10_fixed_seeds.sh`** -- 6 runs, ~25-40 GPU-h. Seeds 1 and 2 of the fixed-library rule
+  comparison at T = 3, each arm loading the library *its own seed* discovered (`compogrow_<rule>_s<seed>`,
+  all nine of which exist) and training with that seed. A replication of the whole two-stage pipeline, not
+  three retrainings of one seed-0 library. Takes §6o's reversal, currently n = 1 per arm, to n = 3.
+- **E11, `scripts/e11_early.sh`** -- 1 run, ~4-7 GPU-h. Separates the two readings §6j left tangled:
+  exposure (freeze_step 20507 of 27343 leaves only 6843 steps under the evaluation vocabulary) versus
+  nonstationarity (the library shifts do lasting damage). **This is an exact discriminator, not an
+  approximate one.** `train_tm.py:330` seeds a dedicated growth RNG `random.Random(a.seed + 999)` and
+  line 348 passes `net=net if a.discovery == "freqdep" else None`, so for `--discovery freq` the miner reads
+  only (library state, graphs, that RNG): it never sees the network or the step counter. With the same seed,
+  rule, grow_m and number of rounds, the entire sequence of libraries is **bit-identical however the rounds
+  are spaced in time**. So `--grow_every 250 --freeze_frac 0.9` gives freeze_step 2734 and
+  grow_at = 250..2500, exactly 10 rounds matching E1's 10, the same 80 templates, and the same intermediate
+  libraries -- changing only exposure, 24609 steps instead of 6843. Three points on one axis:
+  e8_t3_freq_s0 (0.03438, 6843 steps) -> E11 -> e5/t3 (0.00201, 27343 steps). Near e5/t3 means the damage was
+  exposure and online discovery needs only a schedule change; near e8_t3_freq_s0 means the shifts themselves
+  do lasting harm and online growth is the wrong protocol. Run at T = 3 because the contrast there is 17x
+  versus 5.8x at T = 1, resolving the landing point far better. Must be `freq`, not `freqdep`, or the
+  bit-identical-library argument fails.
+- **E4, `scripts/e4_nfe.sh`** -- ~3-5 GPU-h, the last committed experiment outstanding. No retraining:
+  `--sample_only` from existing `ckpt.pt` at NFE 25/50/100/200/400/800, n = 2000 samples. The baselines
+  (atomgrow_s0, bondedit_s0, fraggrow_s0) already have those sample files from `scripts/sweep_steps.sh` and
+  need only evaluation, so each arm does just its missing half. **`--traj_stats 0` is mandatory, not
+  optional:** with traj_stats > 0, `train_tm.py:403` rewrites `final_library.json` and `:405` rewrites
+  `traj_stats.json` in the run directory. Passing 0 skips that block, leaving the pass strictly additive
+  (`samples_2000_s<N>.pkl`, `latency_2000_s<N>.json`, `metrics_2000_s<N>.json` only; n = 2000 keeps every
+  filename disjoint from the 10000-sample headline run). Curve FCDs are at n = 2000 and so are not
+  interchangeable with table FCDs at n = 10000; only within-curve comparisons are used. Reference split is
+  `test`: E4 reports a curve for an already-selected configuration and selects nothing, so D29's
+  iteration-split rule does not bind.
+- **The gate retry above**, `eval/lib_stat_gate.py`, CPU-only. Done; failed as recorded.
+
+Driver: `scratchpad/e_all_loop.sh`, launching in value-per-GPU-h order (E11 -> E10 -> E4 -> E8) so the open
+questions get slots before E8's confirmation of a known negative. Each launcher runs under `timeout` because
+`wait_for_slot` blocks on its own pod-name prefix -- the starvation bug from the E8/E9 driver. Preemptible
+queue and A100 only, per the standing instruction. Concurrency caps: E11 1, E10 3, E4 1, E8 2.
+
+## 6q. E11, E10 and E4: the mechanism is nonstationarity, and the rule effect is an order of magnitude smaller than the schedule effect
+
+State at 2026-11-28 05:10Z: E8 8/9, E10 3/6 (seed 1 complete, seed 2 running), E11 1/1, E4 15/36 curve
+points. Grouped means with between-seed standard deviations, so the rule comparison is read against its
+own noise rather than off single runs:
+
+| group | n | FCD mean | sd | NSPDK mean | sd | act/mol |
+|---|---|---|---|---|---|---|
+| fixed T=3 freq | 2 | **2.217** | 0.051 | **0.00209** | 0.00011 | 17.23 |
+| fixed T=3 freqdep | 2 | 2.383 | 0.014 | 0.00225 | 0.00008 | 17.26 |
+| fixed T=3 random | 2 | 2.461 | 0.250 | 0.00251 | 0.00043 | 19.21 |
+| FragGrow | 3 | 2.509 | 0.079 | 0.00245 | 0.00023 | 9.9 |
+| AtomGrow | 3 | 3.506 | 0.355 | 0.00367 | 0.00024 | 24.4 |
+| online T=1 freq | 3 | 3.615 | 0.062 | 0.01668 | 0.00031 | 19.85 |
+| online T=1 freqdep | 3 | 3.660 | 0.096 | 0.01823 | 0.00136 | 19.84 |
+| online T=1 random | 3 | 3.121 | 0.294 | 0.00799 | 0.00336 | 20.93 |
+| online T=3 freq | 3 | 7.354 | 0.276 | 0.03305 | 0.00115 | 17.26 |
+| online T=3 freqdep | 3 | 7.248 | 0.094 | 0.03390 | 0.00143 | 17.22 |
+| online T=3 random | 2 | 4.532 | 0.743 | 0.01106 | 0.00602 | 19.75 |
+| **E11 early-growth** | 1 | 7.818 | - | **0.03248** | - | 17.23 |
+
+### E11: the damage is nonstationarity, not exposure. The discriminator fired cleanly.
+
+E11 moved all 10 growth rounds into the first 10% of training, giving **24609 steps of exposure under the
+final vocabulary instead of 6843**, with a bit-identical library sequence (D30's RNG argument). If exposure
+were the mechanism it should have recovered toward the fixed arm's 0.00209.
+
+It did not move at all. **E11's NSPDK of 0.03248 sits inside the three E8 freq runs' range of
+0.03238-0.03438, within half a standard deviation of their 0.03305 mean**, and its FCD of 7.818 is at the
+top of their 7.035-7.528 spread. A 3.6x increase in exposure bought nothing.
+
+**Conclusion: the 16x online-versus-fixed penalty is caused by the library changing during training, and
+the damage is permanent.** It is not undertraining on the final vocabulary, so it cannot be fixed by
+adjusting `freeze_frac`. §6j listed exposure first as the more likely of the two readings; that was wrong,
+and this is the measurement that settles it. Consistency check: act/mol is 17.23 for E11, 17.23 for fixed
+freq and 17.26 for online freq, so trajectory length is set by (library, T) alone and the schedule changed
+only what the run was trained on, exactly as intended.
+
+One honest limit on the scope of the claim. E11 compresses growth into the *earliest, most plastic* phase
+of training, so strictly it shows that shifts occurring early do lasting damage. It does not separate that
+from a general "shifts anywhere do lasting damage", and separating those would need a late-compressed arm,
+which necessarily also has near-zero exposure and so cannot be read cleanly. The practical conclusion is
+unaffected: no placement of the growth schedule that was actually tried, at either end of the training run,
+avoids the penalty.
+
+### E10: the rule ordering survives in direction, but it is far weaker than seed 0 suggested
+
+Seed 1 nearly ties all three rules on NSPDK (freq 0.00217, freqdep 0.00219, random 0.00220) where seed 0
+spread them over 0.00201-0.00281. So the clean separation reported in §6o was substantially a seed-0 effect
+and that section overstates it.
+
+What does survive, and should be stated this way instead: **freq is the best rule at both seeds on both
+metrics, 4 comparisons out of 4** (NSPDK 0.00201 < 0.00231, 0.00217 < 0.00219; FCD 2.253 < 2.373,
+2.181 < 2.393), but the margin is seed-dependent and is only large at seed 0. The freqdep-versus-random
+ordering is unstable: random is third on both metrics at seed 0 and second on FCD at seed 1. And random is
+the high-variance arm everywhere -- between-seed sd/mean is 42% for online T=1 (0.00336 on 0.00799) and 54%
+for online T=3 (0.00602 on 0.01106), against freq's 2% and 3%. That variance is itself a finding: ablation
+2's original "random wins" rested on an arm whose seed spread is an order of magnitude wider than the
+designed rules', so §6m's monotone-in-act/mol story was partly riding that noise.
+
+**The effect sizes are what matter here, and they are not close:**
+
+| contrast | ratio |
+|---|---|
+| schedule (online T=3 freq / fixed T=3 freq) | **15.8x** |
+| omega temperature, online (T=3 / T=1, freq) | 1.98x |
+| discovery rule, fixed (random / freq) | 1.20x |
+
+The schedule effect is an order of magnitude larger than the temperature effect and nearly two orders
+larger than the rule effect. **The project's result is about the protocol, not the vocabulary.** Idea 2's
+contribution should be stated as: composite action discovery works, but only as a two-stage procedure --
+discover, then retrain with the library frozen -- and §4.4's interleaved online formulation is actively
+harmful. The choice of discovery rule is a second-order detail, and Eq. 17's dependence term remains
+undetectable (§6k, and freqdep within 0.00016 of freq at n=2 here).
+
+### Against the baselines, the win is real but narrow
+
+freq-fixed beats FragGrow on FCD by 2.217 vs 2.509, about four pooled standard deviations, and on NSPDK by
+0.00209 vs 0.00245, about two. random-fixed (0.00251) does not beat FragGrow at all. So the headline needs
+the rule qualifier: *frequency-discovered* composites held fixed beat FragGrow on both distribution metrics;
+randomly merged ones do not. Both lose decisively on trajectory length, 17.2-19.2 actions per molecule
+against FragGrow's 9.9.
+
+### E4 so far: the learned vocabulary saturates by NFE 50, and the two-stage protocol costs 2x
+
+Partial -- baseline arms are still queued -- but the learned-library curves are complete
+(`docs/e4_curves.json`, n=2000 samples per point, so not interchangeable with the n=10000 table values):
+
+| arm | NFE 25 | 50 | 100 | 200 | 400 | 800 |
+|---|---|---|---|---|---|---|
+| freq fixed T=3, FCD | 3.147 | 2.817 | **2.786** | 2.809 | 2.760 | 3.050 |
+| freq fixed T=3, NSPDK | 0.00187 | 0.00181 | **0.00168** | 0.00186 | 0.00191 | 0.00226 |
+| random fixed T=3, FCD | 3.738 | 3.166 | 3.167 | 3.196 | 3.235 | 3.300 |
+| freq online T=3, FCD | 8.233 | 8.538 | 8.240 | - | - | - |
+
+Quality is flat from NFE 50 onward and **degrades at 800** on both metrics, so the useful operating point is
+NFE 50-100, matching the early saturation the phase-1 FragGrow runs showed. The NFE-to-target line in the
+collector is currently degenerate because the online arm's best FCD (8.233) is so poor that every arm clears
+it at NFE 25; it needs re-running with an explicit `--target_fcd` once the baselines land.
+
+**Cost accounting is the honest negative.** Charging stage one properly:
+
+| arm | stage 1 (discovery) | stage 2 (retrain) | total |
+|---|---|---|---|
+| CompoGrow freq fixed | 3.51 GPU-h | 3.35 GPU-h | **6.86 GPU-h** |
+| CompoGrow random fixed | 2.50 | 3.36 | 5.86 |
+| CompoGrow freq online | 0 | 3.31 | 3.31 |
+| FragGrow | 0 (CPU library build) | ~3.3 | ~3.3 |
+
+The two-stage protocol costs about **2.1x FragGrow's training** for a roughly 10-15% FCD improvement, while
+sampling 1.7-1.9x longer trajectories. On the compute axis FragGrow dominates; CompoGrow's case rests on
+distribution quality alone, and the write-up must say so. (Preemption overhead is real and separate: the
+freq two-stage consumed 10.38 h of wall-clock GPU time for those 6.86 effective hours.)

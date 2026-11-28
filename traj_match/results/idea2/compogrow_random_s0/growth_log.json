@@ -1,0 +1,57 @@
+[
+ {
+  "added": 8,
+  "candidates": 104,
+  "library": 40,
+  "sizes": {
+   "2": 18,
+   "3": 19,
+   "4": 3
+  },
+  "step": 12000
+ },
+ {
+  "added": 8,
+  "candidates": 120,
+  "library": 48,
+  "sizes": {
+   "2": 19,
+   "3": 23,
+   "4": 6
+  },
+  "step": 14000
+ },
+ {
+  "added": 8,
+  "candidates": 112,
+  "library": 56,
+  "sizes": {
+   "2": 20,
+   "3": 27,
+   "4": 9
+  },
+  "step": 16000
+ },
+ {
+  "added": 8,
+  "candidates": 101,
+  "library": 64,
+  "sizes": {
+   "2": 23,
+   "3": 31,
+   "4": 10
+  },
+  "step": 18000
+ },
+ {
+  "added": 8,
+  "candidates": 118,
+  "library": 72,
+  "sizes": {
+   "2": 25,
+   "3": 33,
+   "4": 14
+  },
+  "step": 20000
+ }
+]

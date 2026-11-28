@@ -276,6 +276,19 @@ def masks_torch(space, atoms, bonds):
     if space.name == "atomgrow":
         mx[free < 1] = False
         return mx, me
+    if space.name == "compogrow":
+        # AddAtom needs 1 free slot; template t needs size[t] free slots. Library changes between growth
+        # rounds, so the cached size tensor is invalidated by CompoGrow.set_library.
+        mx[free < 1, :, : space.DXA] = False
+        sizes = getattr(space, "_sizes_t", None)
+        if sizes is None or sizes.device != atoms.device:
+            sizes = torch.as_tensor(space.sizes_full, device=atoms.device, dtype=torch.long)
+            space._sizes_t = sizes
+        allow = torch.cat([torch.ones(B, space.DXA, dtype=torch.bool, device=atoms.device),
+                           sizes[None, :] <= free[:, None]], 1)
+        mx &= allow[:, None, :]
+        mx &= present[:, :, None]
+        return mx, me
     # fraggrow: AddAtom needs 1 free slot; each fragment variant needs len(fragment) free slots
     mx[free < 1, :, : space.DXA] = False
     sizes = getattr(space, "_var_sizes_t", None)

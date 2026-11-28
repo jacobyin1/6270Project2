@@ -1,0 +1,17 @@
+{
+ "mean_actions": 21.163333333333334,
+ "n": 300,
+ "coverage": 1.0,
+ "library": 72,
+ "template_sizes": {
+  "2": 25,
+  "3": 33,
+  "4": 14
+ },
+ "fraggrow_overlap": {
+  "templates": 72,
+  "matching_fraggrow_ring_systems": 0,
+  "fraction": 0.0,
+  "fraggrow_library": 87
+ }
+}

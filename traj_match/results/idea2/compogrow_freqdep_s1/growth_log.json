@@ -1,0 +1,179 @@
+[
+ {
+  "added": 8,
+  "candidates": 41,
+  "library": 8,
+  "sizes": {
+   "2": 8
+  },
+  "dep": {
+   "min": 0.302826,
+   "med": 0.439825,
+   "max": 0.81035,
+   "ratio": 2.676
+  },
+  "freq_overlap": 0.875,
+  "step": 2000
+ },
+ {
+  "added": 8,
+  "candidates": 176,
+  "library": 16,
+  "sizes": {
+   "2": 8,
+   "3": 8
+  },
+  "dep": {
+   "min": 0.408963,
+   "med": 0.678938,
+   "max": 0.914469,
+   "ratio": 2.236
+  },
+  "freq_overlap": 0.875,
+  "step": 4000
+ },
+ {
+  "added": 8,
+  "candidates": 212,
+  "library": 24,
+  "sizes": {
+   "2": 11,
+   "3": 10,
+   "4": 3
+  },
+  "dep": {
+   "min": 0.395446,
+   "med": 0.594088,
+   "max": 2.302923,
+   "ratio": 5.824
+  },
+  "freq_overlap": 0.625,
+  "step": 6000
+ },
+ {
+  "added": 8,
+  "candidates": 221,
+  "library": 32,
+  "sizes": {
+   "2": 13,
+   "3": 13,
+   "4": 6
+  },
+  "dep": {
+   "min": 0.493063,
+   "med": 0.669102,
+   "max": 1.89915,
+   "ratio": 3.852
+  },
+  "freq_overlap": 0.75,
+  "step": 8000
+ },
+ {
+  "added": 8,
+  "candidates": 207,
+  "library": 40,
+  "sizes": {
+   "2": 16,
+   "3": 17,
+   "4": 7
+  },
+  "dep": {
+   "min": 0.524217,
+   "med": 0.684776,
+   "max": 1.244803,
+   "ratio": 2.375
+  },
+  "freq_overlap": 0.75,
+  "step": 10000
+ },
+ {
+  "added": 8,
+  "candidates": 218,
+  "library": 48,
+  "sizes": {
+   "2": 17,
+   "3": 21,
+   "4": 10
+  },
+  "dep": {
+   "min": 0.41176,
+   "med": 0.692542,
+   "max": 2.153469,
+   "ratio": 5.23
+  },
+  "freq_overlap": 0.375,
+  "step": 12000
+ },
+ {
+  "added": 8,
+  "candidates": 215,
+  "library": 56,
+  "sizes": {
+   "2": 18,
+   "3": 25,
+   "4": 13
+  },
+  "dep": {
+   "min": 0.477158,
+   "med": 0.73641,
+   "max": 2.111553,
+   "ratio": 4.425
+  },
+  "freq_overlap": 0.75,
+  "step": 14000
+ },
+ {
+  "added": 8,
+  "candidates": 199,
+  "library": 64,
+  "sizes": {
+   "2": 20,
+   "3": 29,
+   "4": 15
+  },
+  "dep": {
+   "min": 0.497503,
+   "med": 0.795101,
+   "max": 2.350684,
+   "ratio": 4.725
+  },
+  "freq_overlap": 0.625,
+  "step": 16000
+ },
+ {
+  "added": 8,
+  "candidates": 202,
+  "library": 72,
+  "sizes": {
+   "2": 22,
+   "3": 31,
+   "4": 19
+  },
+  "dep": {
+   "min": 0.484974,
+   "med": 0.675217,
+   "max": 2.224793,
+   "ratio": 4.587
+  },
+  "freq_overlap": 0.375,
+  "step": 18000
+ },
+ {
+  "added": 8,
+  "candidates": 191,
+  "library": 80,
+  "sizes": {
+   "2": 23,
+   "3": 36,
+   "4": 21
+  },
+  "dep": {
+   "min": 0.515429,
+   "med": 0.699664,
+   "max": 2.318087,
+   "ratio": 4.497
+  },
+  "freq_overlap": 0.5,
+  "step": 20000
+ }
+]

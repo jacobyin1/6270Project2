@@ -1,0 +1,35 @@
+[
+ {
+  "added": 8,
+  "candidates": 202,
+  "library": 48,
+  "sizes": {
+   "2": 17,
+   "3": 17,
+   "4": 14
+  },
+  "step": 16000
+ },
+ {
+  "added": 8,
+  "candidates": 211,
+  "library": 56,
+  "sizes": {
+   "2": 18,
+   "3": 21,
+   "4": 17
+  },
+  "step": 18000
+ },
+ {
+  "added": 8,
+  "candidates": 212,
+  "library": 64,
+  "sizes": {
+   "2": 19,
+   "3": 23,
+   "4": 22
+  },
+  "step": 20000
+ }
+]

@@ -104,6 +104,42 @@ def build_library(graphs, cache_path, max_frags=300, min_count=5):
     return lib
 
 
+def base_library(graphs, cache_path):
+    """Untruncated ring-system counts, so every vocabulary variant (E0) is a *filter* of one build
+    instead of a separate pass over the training graphs."""
+    return build_library(graphs, cache_path, max_frags=10 ** 9, min_count=1)
+
+
+def filter_library(lib, max_frags=None, min_count=None, max_atoms=None, single_ring=False):
+    """Derive a vocabulary variant from a base library.
+
+    Order of operations matches build_library exactly -- take the first `max_frags` by frequency, *then*
+    apply `min_count` -- so filter_library(base_library(...), 300, 5) reproduces the phase-1 default library
+    fragment for fragment. The extra structural filters are applied last:
+      max_atoms    keep only ring systems with at most this many atoms;
+      single_ring  keep only simple cycles, dropping fused systems (a simple cycle has V == E).
+    """
+    counts = lib["counts"]
+    cand = lib["fragments"][:max_frags] if max_frags is not None else list(lib["fragments"])
+    keep = []
+    for k in cand:
+        if min_count is not None and counts[k] < min_count:
+            continue
+        if max_atoms is not None or single_ring:
+            key_atoms, key_bonds = json.loads(k)
+            if max_atoms is not None and len(key_atoms) > max_atoms:
+                continue
+            if single_ring and len(key_bonds) != len(key_atoms):
+                continue
+        keep.append(k)
+    out = dict(lib)
+    out["fragments"] = keep
+    out["counts"] = {k: counts[k] for k in keep}
+    out["filter"] = {"max_frags": max_frags, "min_count": min_count,
+                     "max_atoms": max_atoms, "single_ring": single_ring}
+    return out
+
+
 class FragGrow:
     """Actions:
       - AddAtom(i, v, b): node head, channel v*3 + (b-1)                      [same as AtomGrow]

@@ -33,7 +33,12 @@ from data import ATOM_MARG, EDGE_MARG  # noqa: E402
 N_NODES_DIST = None  # BondEdit only: filled from training data
 
 
-def make_space(name, frag_lib=None):
+def make_space(name, frag_lib=None, args=None):
+    if name == "compogrow":
+        from compogrow import CompoGrow
+        return CompoGrow(max_size=getattr(args, "max_size", 4),
+                         capacity=getattr(args, "lib_capacity", 256),
+                         temperature=getattr(args, "temperature", 1.0))
     if name == "atomgrow":
         return AtomGrow()
     if name == "bondedit":
@@ -187,7 +192,7 @@ def sample(net, n, steps, dev, rng_np, bs=1024, node_dist=None):
 # ------------------------------------------------------------------ main
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--space", required=True, choices=["atomgrow", "bondedit", "fraggrow"])
+    ap.add_argument("--space", required=True, choices=["atomgrow", "bondedit", "fraggrow", "compogrow"])
     ap.add_argument("--data", default="/shared_data0/edonson/traj_match/data/zinc")
     ap.add_argument("--subset", type=int, default=50000)
     ap.add_argument("--out", required=True)
@@ -207,6 +212,26 @@ def main():
     ap.add_argument("--sample_only", action="store_true")
     ap.add_argument("--check_masks", type=int, default=0, help="verify masks_torch == applicable_masks on N states, then continue")
     ap.add_argument("--bench", type=int, default=0, help="throughput pilot: run N steps, report it/s, exit")
+    # E0 vocabulary variants (fraggrow only). With none of these set the phase-1 library is used unchanged.
+    ap.add_argument("--lib_max_frags", type=int, default=None)
+    ap.add_argument("--lib_min_count", type=int, default=None)
+    ap.add_argument("--lib_max_atoms", type=int, default=None, help="drop ring systems larger than this")
+    ap.add_argument("--lib_single_ring", action="store_true", help="keep simple cycles only, drop fused systems")
+    # E1 / Idea 2 (compogrow): online discovery of composite actions
+    ap.add_argument("--discovery", default="freq", choices=["random", "freq", "freqdep"],
+                    help="composition selection rule (ablation 2: random / frequency-only / frequency+dependence)")
+    ap.add_argument("--grow_every", type=int, default=2000, help="flow steps between growth rounds; 0 disables growth")
+    ap.add_argument("--grow_m", type=int, default=8, help="compositions added per growth round")
+    ap.add_argument("--lib_capacity", type=int, default=256, help="max composite templates; also the head size")
+    ap.add_argument("--max_size", type=int, default=4, help="max atoms created by one composite action")
+    ap.add_argument("--freeze_frac", type=float, default=0.25,
+                    help="final fraction of training run with the library frozen (proposal 4.4)")
+    ap.add_argument("--temperature", type=float, default=1.0, help="T in the omega^(1/T) trajectory weighting (Eq. 16)")
+    ap.add_argument("--traj_stats", type=int, default=300,
+                    help="measure mean actions/molecule on N molecules with the FINAL library (0 disables)")
+    ap.add_argument("--lib_json", default=None,
+                    help="compogrow: load a FIXED composite library from this JSON (an LLM proposal, E2/E3) "
+                         "instead of discovering one; combine with --grow_every 0")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     dev = "cuda"
@@ -215,9 +240,25 @@ def main():
     sub = tmdata.make_subset(a.data, a.subset, 0)
     graphs = tmdata.load_graphs(a.data, sub["train_rows"], cache=os.path.join(a.data, f"graphs_N{a.subset}_seed0.npz"))
     if a.space == "fraggrow":
-        from fraggrow import build_library
-        frag_lib = build_library(graphs, os.path.join(a.data, f"fraglib_N{a.subset}_seed0.json"))
-    space = make_space(a.space, frag_lib)
+        variant = (a.lib_max_frags is not None or a.lib_min_count is not None
+                   or a.lib_max_atoms is not None or a.lib_single_ring)
+        if variant:
+            # E0: all variants are filters of one untruncated base count, so no variant re-scans the graphs.
+            from fraggrow import base_library, filter_library
+            base = base_library(graphs, os.path.join(a.data, f"fraglib_base_N{a.subset}_seed0.json"))
+            frag_lib = filter_library(base, a.lib_max_frags, a.lib_min_count,
+                                      a.lib_max_atoms, a.lib_single_ring)
+            print(f"fraglib variant {frag_lib['filter']}: {len(frag_lib['fragments'])} of "
+                  f"{len(base['fragments'])} fragments", flush=True)
+        else:
+            from fraggrow import build_library
+            frag_lib = build_library(graphs, os.path.join(a.data, f"fraglib_N{a.subset}_seed0.json"))
+    space = make_space(a.space, frag_lib, a)
+    if a.space == "compogrow" and a.lib_json:
+        _lj = json.load(open(a.lib_json))
+        _keys = _lj["templates"] if isinstance(_lj, dict) else list(_lj)
+        space.set_library(_keys, (_lj.get("weights") if isinstance(_lj, dict) else None))
+        print(f"loaded fixed library from {a.lib_json}: {len(space.templates)} templates", flush=True)
     net = Net(space, a.layers, a.hid).to(dev)
     ema = torch.optim.swa_utils.AveragedModel(net, multi_avg_fn=torch.optim.swa_utils.get_ema_multi_avg_fn(a.ema))
     opt = torch.optim.Adam(net.parameters(), lr=a.lr)
@@ -226,6 +267,9 @@ def main():
     if os.path.exists(ck):
         st = torch.load(ck, map_location=dev, weights_only=False)
         net.load_state_dict(st["net"]); ema.load_state_dict(st["ema"]); opt.load_state_dict(st["opt"]); step = st["step"]
+        if a.space == "compogrow" and st.get("lib"):
+            space.set_library(st["lib"], st.get("libw"))
+            print(f"restored composite library: {len(space.templates)} templates", flush=True)
         print(f"resumed from step {step}", flush=True)
     if a.check_masks:
         rng_c, rng_cn = random.Random(7), np.random.default_rng(7)
@@ -263,11 +307,57 @@ def main():
                 while True:
                     idx = rng_np.integers(0, len(graphs), a.bs)
                     yield collate([graphs[i] for i in idx], space, rng, rng_np)
-        dl = torch.utils.data.DataLoader(DS(), batch_size=None, num_workers=a.workers, persistent_workers=a.workers > 0,
-                                         prefetch_factor=4 if a.workers else None, pin_memory=True)
+
+        # CompoGrow (Idea 2) grows its library during training. DataLoader workers hold a pickled copy of the
+        # space, so a grown library only reaches them when the loader is rebuilt: training therefore runs in
+        # segments between growth rounds. The last `freeze_frac` of training is one final segment with the
+        # library fixed (proposal §4.4, "a final training stage with the selected library fixed").
+        grow_at = []
+        freeze_step = a.steps
+        if a.space == "compogrow" and a.grow_every > 0:
+            freeze_step = int(a.steps * (1.0 - a.freeze_frac))
+            grow_at = list(range(a.grow_every, freeze_step + 1, a.grow_every))
+            print(json.dumps({"growth_rounds": len(grow_at), "grow_every": a.grow_every,
+                              "freeze_step": freeze_step, "rule": a.discovery,
+                              "capacity": a.lib_capacity, "max_size": a.max_size}), flush=True)
         t0 = time.time(); tl = time.time(); acc = 0.0; nacc = 0
         net.train()
-        for batch in dl:
+        growth_log = []
+
+        def batch_stream():
+            """Batches for the whole run, rebuilding the loader at each growth boundary so that worker
+            processes pick up the new library. Growth happens between segments, never mid-segment."""
+            rng_g, rng_gn = random.Random(a.seed + 999), np.random.default_rng(a.seed + 999)
+            while True:
+                seg_end = a.steps
+                for g in grow_at:
+                    if g > step:
+                        seg_end = g
+                        break
+                dl = torch.utils.data.DataLoader(DS(), batch_size=None, num_workers=a.workers,
+                                                 persistent_workers=a.workers > 0,
+                                                 prefetch_factor=4 if a.workers else None, pin_memory=True)
+                for b in dl:
+                    yield b
+                    if step >= seg_end:
+                        break
+                del dl
+                if step >= a.steps:
+                    return
+                from compogrow import grow_library
+                info = grow_library(space, graphs, rng_g, a.discovery, a.grow_m, a.lib_capacity,
+                                    net=net if a.discovery == "freqdep" else None, device=dev,
+                                    rng_np=rng_gn, nmax=NMAX)
+                info["step"] = step
+                info["sizes"] = dict(info.get("sizes", {}))
+                growth_log.append(info)
+                json.dump(growth_log, open(os.path.join(a.out, "growth_log.json"), "w"), indent=1)
+                print("GROWTH " + json.dumps(info), flush=True)
+
+        plain_dl = torch.utils.data.DataLoader(DS(), batch_size=None, num_workers=a.workers,
+                                               persistent_workers=a.workers > 0,
+                                               prefetch_factor=4 if a.workers else None, pin_memory=True)
+        for batch in (batch_stream() if grow_at else plain_dl):
             loss = loss_fn(net, batch, dev)
             opt.zero_grad(set_to_none=True)
             loss.backward()
@@ -287,13 +377,33 @@ def main():
                 print("BENCH done", flush=True); return
             stop = (time.time() - t0) / 60 > a.max_minutes or step >= a.steps
             if step % a.ckpt_every == 0 or stop:
-                torch.save({"net": net.state_dict(), "ema": ema.state_dict(), "opt": opt.state_dict(), "step": step}, ck + ".tmp")
+                torch.save({"net": net.state_dict(), "ema": ema.state_dict(), "opt": opt.state_dict(), "step": step,
+                            "lib": getattr(space, "templates", None), "libw": getattr(space, "weights", None)}, ck + ".tmp")
                 os.replace(ck + ".tmp", ck)
             if stop:
                 break
         if step < a.steps:
             print(f"CHUNK DONE step {step}/{a.steps} (resume to continue)", flush=True)
             return
+    if a.traj_stats:
+        rng_s, rng_sn = random.Random(1), np.random.default_rng(1)
+        Ms, ncomp = [], []
+        for _ in range(a.traj_stats):
+            g = graphs[rng_sn.integers(0, len(graphs))]
+            r = sample_intermediate(space, g[0], g[1], 0.0, NMAX, rng_s, rng_sn)
+            if r is not None:
+                Ms.append(r[4])
+        st_out = {"mean_actions": float(np.mean(Ms)) if Ms else None, "n": len(Ms),
+                  "coverage": len(Ms) / max(a.traj_stats, 1)}
+        if a.space == "compogrow":
+            st_out["library"] = len(space.templates)
+            st_out["template_sizes"] = {str(k): v for k, v in __import__("collections").Counter(space.sizes).items()}
+            from compogrow import library_overlap
+            st_out["fraggrow_overlap"] = library_overlap(space, os.path.join(a.data, f"fraglib_N{a.subset}_seed0.json"))
+            json.dump({"templates": space.templates, "weights": space.weights},
+                      open(os.path.join(a.out, "final_library.json"), "w"), indent=1)
+        json.dump(st_out, open(os.path.join(a.out, "traj_stats.json"), "w"), indent=1)
+        print("TRAJ_STATS " + json.dumps(st_out), flush=True)
     if a.sample_n:
         model = ema.module if step >= 1000 else net
         model.eval()

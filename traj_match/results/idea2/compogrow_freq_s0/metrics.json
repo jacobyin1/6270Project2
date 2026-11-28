@@ -1,0 +1,15 @@
+{
+ "n_generated": 10000,
+ "validity": 92.25,
+ "uniqueness": 100.0,
+ "novelty": 99.98915989159892,
+ "fcd": 3.666676426943596,
+ "nspdk_n_gen": 2000,
+ "nspdk_n_ref": 2000,
+ "nspdk": 0.01644315890993181,
+ "scaf": 0.9567782297071538,
+ "metric_seconds": 33.19913053512573,
+ "gen_file": "/shared_data0/edonson/traj_match/runs/compogrow_freq_s0/gen.pkl",
+ "n_test_ref": 24887,
+ "ref": "test"
+}

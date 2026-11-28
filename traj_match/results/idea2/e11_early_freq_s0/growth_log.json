@@ -1,0 +1,109 @@
+[
+ {
+  "added": 8,
+  "candidates": 41,
+  "library": 8,
+  "sizes": {
+   "2": 8
+  },
+  "step": 250
+ },
+ {
+  "added": 8,
+  "candidates": 191,
+  "library": 16,
+  "sizes": {
+   "2": 8,
+   "3": 8
+  },
+  "step": 500
+ },
+ {
+  "added": 8,
+  "candidates": 282,
+  "library": 24,
+  "sizes": {
+   "2": 10,
+   "3": 10,
+   "4": 4
+  },
+  "step": 750
+ },
+ {
+  "added": 8,
+  "candidates": 276,
+  "library": 32,
+  "sizes": {
+   "2": 14,
+   "3": 12,
+   "4": 6
+  },
+  "step": 1000
+ },
+ {
+  "added": 8,
+  "candidates": 315,
+  "library": 40,
+  "sizes": {
+   "2": 16,
+   "3": 16,
+   "4": 8
+  },
+  "step": 1250
+ },
+ {
+  "added": 8,
+  "candidates": 318,
+  "library": 48,
+  "sizes": {
+   "2": 17,
+   "3": 18,
+   "4": 13
+  },
+  "step": 1500
+ },
+ {
+  "added": 8,
+  "candidates": 303,
+  "library": 56,
+  "sizes": {
+   "2": 19,
+   "3": 22,
+   "4": 15
+  },
+  "step": 1750
+ },
+ {
+  "added": 8,
+  "candidates": 317,
+  "library": 64,
+  "sizes": {
+   "2": 22,
+   "3": 25,
+   "4": 17
+  },
+  "step": 2000
+ },
+ {
+  "added": 8,
+  "candidates": 277,
+  "library": 72,
+  "sizes": {
+   "2": 24,
+   "3": 28,
+   "4": 20
+  },
+  "step": 2250
+ },
+ {
+  "added": 8,
+  "candidates": 295,
+  "library": 80,
+  "sizes": {
+   "2": 24,
+   "3": 33,
+   "4": 23
+  },
+  "step": 2500
+ }
+]

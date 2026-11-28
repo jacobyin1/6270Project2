@@ -1,0 +1,12 @@
+{
+ "n_generated": 2000,
+ "validity": 67.95,
+ "uniqueness": 100.0,
+ "novelty": 100.0,
+ "fcd": 5.586319263763301,
+ "scaf": 0.7824387861308923,
+ "metric_seconds": 5.247559070587158,
+ "gen_file": "/shared_data0/edonson/traj_match/runs/e0_proxy_v09_frag_small/gen.pkl",
+ "n_test_ref": 2500,
+ "ref": "iter"
+}
