@@ -1,0 +1,12 @@
+{
+ "n_generated": 2000,
+ "validity": 69.6,
+ "uniqueness": 100.0,
+ "novelty": 100.0,
+ "fcd": 9.96740242952086,
+ "scaf": 0.5852488991318622,
+ "metric_seconds": 5.387345552444458,
+ "gen_file": "/shared_data0/edonson/traj_match/runs/e12_noise/s1/gen.pkl",
+ "n_test_ref": 2500,
+ "ref": "iter"
+}

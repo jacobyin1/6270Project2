@@ -316,7 +316,8 @@ budget-limited (80.6 vs 98.8 published, limitation L2), so a win over it would p
 | E0 | Proxy-reward fidelity gate: Spearman rho(proxy 100k, reference 1M) over ~10 vocabulary variants | §4.3, §5.5 | ~40 GPU-h | **done 2026-11-26: rho = 0.491, see §6f** |
 | E1 | Idea 2 online composite discovery; random / frequency-only / frequency+dependence x 3 seeds | §4.4, ablation 2 | ~90 GPU-h | **done 2026-11-27: 9/9; random > freq > freqdep, but the ordering is schedule damage, see §6m** |
 | E2 | Idea 1 rungs 2-3: initial LLM proposals, then feedback refinement without policy updates | §4.3, ablation 3 | ~54 GPU-h | **done 2026-11-27: rounds 0-2, 33 libraries scored; feedback raises the floor, not the ceiling, see §6l** |
-| E3 | Idea 1 rung 4: GRPO-optimized proposals | §4.3, ablation 3 | ~65 GPU-h | **NOT RUN -- E0 gate failed (D23); a second, cheaper gate was pre-registered and also failed (§6p). Reported as a two-gate negative** |
+| E3 | Idea 1 rung 4: GRPO-optimized proposals | §4.3, ablation 3 | ~65 GPU-h | **NOT RUN -- three independent pre-registered gates failed: E0 proxy fidelity (D23), static library statistics (§6p, §6s), and the proxy's own seed-noise floor (§6t). Reported as a three-gate negative, D31** |
+| E12 | the proxy seed-noise gate: one library re-scored at 4 seeds | gate for E2/E3 | ~1 GPU-h | **done 2026-11-28: FAIL. Seed sd 2.92 exceeds the across-library sd 1.58; the 781-step reward cannot resolve libraries. See §6t** |
 | E4 | Quality-compute curves on learned libraries (NFE 25-800) + discovery-cost accounting and break-even volume | §6.3, ablation 5 | ~5 GPU-h | **done 2026-11-28: 36/36. All methods DEGRADE past their optimum; FCD favours FragGrow on wall-clock, NSPDK favours CompoGrow; two-stage costs 6.86 GPU-h vs ~3.3 (§6r)** |
 | E5 | Actions vs trajectories: hold library fixed, sweep the Eq. 16 omega temperature T = 1/2/3/5 plus uniform-frontier | ablation 4 | ~23 GPU-h | **done 2026-11-27: 5/5. Interior optimum at T=3; T>=3 beats every baseline on FCD and NSPDK. Main Idea-2 result, see §6j/§6n** |
 | E7 | max_size = 6 online discovery, three rules, seed 0 | §6h follow-up | ~14 GPU-h | **NOT RUN -- gate declined twice (D26); see §6i/§6k. Budget uncommitted** |
@@ -1383,9 +1384,17 @@ D15 gated GRPO on E0's proxy-reward fidelity at Spearman rho >= 0.7; E0 measured
 fragment family**, the family GRPO would actually search, so D23 declined to run it rather than optimize
 against a reward the gate calls uninformative. Nothing since has weakened that, and two things strengthen it:
 
-1. **E2's refinement trajectory.** Best reward across three rounds: -12.4197 -> -13.9477 -> -12.8378.
+1. **E2's refinement trajectory.** ~~Best reward across three rounds: -12.4197 -> -13.9477 -> -12.8378.
    Non-monotone, no progress in three rounds of LLM feedback (§6l). That is independent evidence the proxy
-   surface is not searchable by *anything*, not merely that GRPO would search it badly.
+   surface is not searchable by *anything*, not merely that GRPO would search it badly.~~
+   **Withdrawn 2026-11-28 (see §6s).** This argument quotes best-of-round, which §6l had already measured
+   and explicitly called uninformative ("a max over ~11 noisy draws whose within-round spread is 8 quality
+   units, so it carries little information"), and it ignores §6l's actual finding that the mean, median and
+   worst all improve monotonically every round (mean FCD 12.105 -> 11.757 -> 10.808, permutation p = 0.100).
+   Citing the one statistic §6l rejected, as corroboration for a conclusion §6l does not support, was an
+   error on my part. The distributional trend is weak evidence *for* searchability, not against it.
+   **D23 is unaffected**, because corroboration 2 below and the second gate are independent of this point
+   and both stand on their own.
 2. **§6o's schedule effect.** Final quality varies 5x to 17x between regimes using *identical libraries*.
    A 781-step proxy run cannot observe a schedule-interaction effect at all. So the gate's failure is not a
    tuning problem to be fixed with a longer proxy; the reward is measuring the wrong object.
@@ -1678,3 +1687,247 @@ FragGrow 1.22 / AtomGrow 1.24 pair against the primary PDF (no arXiv ID located;
 deferred. New: the 1.9x sampling profile above, and a shape measurement (`eval/gen_shape.py`) on `e5/t3`,
 since the only fixed-arm shape measured is t1 at 28.24 atoms against the test set's 23.03 -- a 23% oversizing
 that, if it also holds at T = 3, is a distribution defect the FCD and NSPDK figures are not surfacing.
+
+## 6s. Does the reward gate fail because the primitives are human-designed? Re-running the gate in the LLM space
+
+User asked on 2026-11-28 whether experiments using LLM-suggested primitives could be run, and specifically
+whether the absence of GRPO utility is an artifact of searching a *human-designed* primitive family
+(frequency-ranked composites of AtomGrow actions) rather than a property of action-space search itself.
+
+This is a sharp and testable question, and most of it is answerable from data already on disk: E2 scored 33
+LLM-proposed libraries, four times the 8 the §6p gate had, in a design space the LLM wrote rather than the
+miner. Analysis is zero-GPU (`e2/round*/scores.json`). The hypothesis splits into three separable claims.
+
+### Claim A: the human-designed family is flatter. SUPPORTED.
+
+| space | what varies | quality spread |
+|---|---|---|
+| CompoGrow discovery rules, fixed schedule (§6r) | freq / freqdep / random | 1.20x NSPDK, ~1.11x FCD |
+| LLM-proposed libraries, fixed schedule (E2, n = 33) | the whole library | **1.59x FCD** (9.381 - 14.918) |
+
+FCD across the 33: mean 11.586, sd 1.582, CV 13.7%, range 3.5 sd. So the landscape over LLM-written
+vocabularies carries roughly an order of magnitude more usable variance than the landscape CompoGrow
+searches. If a policy-gradient method needs a gradient, the LLM space is where one exists. The user's
+intuition is correct on this point.
+
+### Claim B: that flatness is why the cheap-reward gate failed. REFUTED.
+
+The §6p gate was re-run unchanged in the LLM space, same pre-registered bar (|rho| >= 0.7), n = 33 instead
+of 8, against **FCD alone** rather than reward (see the circularity note below). Spearman rho, LLM space:
+
+| statistic | kind | rho vs -FCD |
+|---|---|---|
+| mean template size | static | **+0.252** (best static) |
+| max support | static | -0.179 |
+| n_admitted | static | -0.103 |
+| mean support | static | -0.075 |
+| n_templates / n_supported | static | +0.018 |
+| frac supported | static | +0.003 |
+| actions/molecule | cheap, no training | -0.062 |
+| validity (781-step proxy) | needs the run | +0.594 |
+| scaffold diversity (781-step proxy) | needs the run | **+0.682** |
+
+Every static statistic is **weaker in the LLM space than in CompoGrow's** (whose best was n_templates at
+0.408), despite 4x the sample size and 1.3x the quality spread, and **all 8 flip sign across rounds**. So "no
+cheap static statistic of a library predicts the quality it yields" is not an artifact of the human-designed
+primitive family: it survives, and worsens, in a wider space the LLM generated. The failure is a property of
+the library -> quality map.
+
+Two further readings of that table:
+
+- **actions/molecule vs FCD is rho = -0.062.** The reward's two terms, `Q` and `C` (Eq. 10), are
+  statistically independent across 33 libraries. The cost penalty is therefore not trading off against
+  quality at all; `lam` is tuning a term that carries no quality information.
+- **A circularity in my own earlier number.** Correlating against E2's `quality` gave validity rho = +0.779
+  and scaffold rho = +0.725, both nominally passing the bar. But `Q = -(FCD + 10*(1 - validity/100))`
+  (`tm/e2_reward.py:21`) has validity *inside* it, so that correlation is partly definitional. Against FCD
+  alone validity drops to +0.594. The decomposition is sd(FCD) 1.582 against sd(10*invalid) 0.603, so
+  validity contributes about a third of sd(Q) by construction. Only the FCD-alone column should be quoted.
+
+### Claim C: the reward is unlearnable. NOT ESTABLISHED, and one measurement is missing.
+
+The gate tests for a *cheap static* reward. GRPO does not need one: it needs the reward it actually receives
+(a proxy run) to have spread exceeding that reward's own noise. **Every one of the 33 libraries was scored at
+`--seed 0`** (`scripts/e2_llm.sh:55`), so the proxy's seed noise has never been measured, and the sd 1.582
+FCD spread cannot presently be separated into library signal and seed noise. This is the one number that
+decides the user's question, and it costs ~1 GPU-h.
+
+Also newly relevant: **scaffold diversity at the 781-step proxy predicts FCD rank at rho = +0.682**,
+non-circularly, just under the bar. It is the only mid-cost correlate found anywhere in this project.
+
+### A defect in E2's measurement, found while doing this
+
+`scripts/e2_llm.sh` never passes `--temperature`, and `tm/train_tm.py:229` defaults it to **1.0**. So all 33
+LLM libraries were ranked at T = 1 -- the setting §6n measured as worst of five on FCD, on NSPDK and on
+trajectory length simultaneously, with an interior optimum at T = 3. This is the identical defect D28
+identified in E1's ablation and E8 corrected. E2's ranking is therefore measured at the worst available
+setting of the knob that §6r shows matters more than the discovery rule does, and no E2 ranking should be
+treated as final until it is re-scored at T = 3.
+
+### Candidate experiments (none launched; awaiting authorization)
+
+A proxy run is 781 steps = 100k molecules, measured at 978-1615 s wall on a preemptible A100 (~0.33 GPU-h).
+
+| id | what | runs | cost | decides |
+|---|---|---|---|---|
+| X1 | re-score one mid-ranked library at seeds 1, 2, 3 | 3 | ~1 GPU-h | **gate.** seed sd vs the 1.582 library sd. If comparable, the 33-library ranking is noise and GRPO is dead independent of primitives; if ~0.3, signal is 5x noise and GRPO is viable |
+| X2 | re-score the 3 best and 3 worst at T = 3 | 6 | ~2 GPU-h | whether the ranking is stable under the omega knob at all, and whether the T = 1 defect above changes the Idea 1 story |
+| X3 | full-length (27343-step) fixed-library runs on round-0 id 11 and round-2 id 1 | 2 | ~12 GPU-h | whether proxy rank survives 35x more training, and the reportable Idea 1 question: does any LLM vocabulary beat a frequency-discovered one (vs freq-fixed 2.269) |
+| X4 | does scaffold diversity at 200 steps rank libraries as well as FCD at 781 | ~4 | ~2 GPU-h | a 4x cheaper GRPO reward. Conditional on X1 passing |
+
+X1 is a gate and should run alone and first; X4 is meaningless if X1 fails.
+
+### Revision to Claim A, same day: the LLM is not proposing a different space at all
+
+Claim A above was checked a second way, by comparing the *template sets* rather than the quality spreads,
+and the result undercuts the interpretation I gave it. Templates are compared on the canonical key
+(`json.dumps([[atom_types],[edges]])`), so the comparison is exact.
+
+| | distinct templates | libraries | mean \|lib\| |
+|---|---|---|---|
+| miner-discovered (E1 `compogrow_*`, the "human-designed" family) | **199** | 9 | ~78 |
+| LLM-proposed (all E2 rounds) | **54** | 33 | 1-13 supported |
+
+- **55.6%** of every template the LLM ever proposed (30 of 54) is one the miner also discovers.
+- Per library the figure is far higher: **mean 88.0%, median 100.0%** of an LLM library's templates are
+  templates the miner also finds. The typical LLM-proposed vocabulary is a *strict subset* of the mined one.
+- The LLM covers only **15.1%** of the mined vocabulary (30 of 199).
+- Template size profiles are nearly identical: miner `{2: 0.216, 3: 0.442, 4: 0.342}` against LLM
+  `{2: 0.278, 3: 0.389, 4: 0.333}`.
+- Ring-bearing templates: miner **1/199 (0.5%)**, LLM **0/54 (0.0%)**. Neither space reaches rings (§6o).
+
+**So "LLM-suggested primitives" do not presently exist as a distinct design space.** They are a 3.7x
+smaller, 55%-overlapping, same-size-profile, equally ring-free subset of the space the frequency miner
+already searches. Claim A's *fact* stands -- the observed quality spread is wider in E2 (1.59x vs 1.20x) --
+but the interpretation I attached to it ("roughly an order of magnitude more usable variance in the
+landscape") does not: a strictly narrower design space cannot be a richer landscape. Taken together with
+Claim B's finding that every static library statistic correlates at |rho| <= 0.252, the leading remaining
+explanation for the 1.59x spread is seed noise, which is exactly what gate X1 measures. X1's result should
+be read against this.
+
+**What is forcing the two spaces together is the admissibility filter, and principally `max_size`.** Across
+the three rounds the LLM proposed 725 templates, of which 226 were rejected, and the single largest cause in
+every round is the size cap:
+
+| round | proposed | admitted | rejected | `max_size` cap | disconnected | bad bond order |
+|---|---|---|---|---|---|---|
+| 0 | 246 | 134 | 84 (34%) | **37 (44% of rejections)** | 34 (40%) | 9 (11%) |
+| 1 | 250 | 156 | 60 (24%) | **31 (52%)** | 17 (28%) | - |
+| 2 | 229 | 96 | 82 (36%) | **30 (37%)** | 20 (24%) | 25 (30%) |
+
+98 templates were discarded for exceeding `max_size = 4`. The LLM keeps trying to propose larger structures
+and is cut every time; §6k already noted this cap "binds Idea 1 but not Idea 2", because the miner's
+frequency criterion naturally selects small composites and so never presses against it. The consequence
+is that E2 **has not tested the user's hypothesis at all.** The hypothesis is that human-designed primitives
+are why no reward signal appears; but the LLM was never allowed to leave the human-designed space.
+
+### X5, the experiment the hypothesis actually requires (not launched)
+
+| id | what | runs | cost | decides |
+|---|---|---|---|---|
+| X5 | one E2 propose+score round at `max_size` 6-8, with a matched CompoGrow control at the same cap | ~12 + 1 | ~5 GPU-h | whether, once the cap is relaxed, the LLM proposes templates the miner cannot reach (larger, and the first ring-bearing ones), and whether a genuinely distinct primitive space shows the quality spread and reward correlation that the subset space does not |
+
+This is the only candidate that constructs a primitive space the frequency miner does not already cover,
+and so the only one that can answer the question as asked. It is cheap because the proposer is local and
+scoring is the same 781-step proxy. It should nonetheless run **after** X1, because if X1 fails then the
+781-step proxy cannot rank libraries at all and X5 would be scored on an instrument known to be blind.
+
+## 6t. Gate X1 result: the 781-step proxy cannot rank libraries. D23 becomes a three-gate negative; D31
+
+Launched 2026-11-28 15:02Z, three runs on `node8` A100s, all `EXIT 0` in ~32 min
+(`scripts/e12_noise.sh`, verdict by `eval/e12_gate.py`). The library, its trajectory construction and T
+were held bit-identical -- `mean_actions` is 21.85333333 to eight decimals in all three runs, matching E2's
+own seed-0 value -- so the only thing that varied is the network training seed.
+
+| seed | FCD | validity % | scaffold div | source |
+|---|---|---|---|---|
+| 0 | 10.3607 | 66.85 | 0.4851 | E2 `round1` id 0, its original scoring |
+| 1 | 9.9674 | 69.60 | 0.5852 | `runs/e12_noise/s1` |
+| 2 | **16.0222** | 58.75 | 0.6949 | `runs/e12_noise/s2` |
+| 3 | 10.2443 | 64.65 | 0.6416 | `runs/e12_noise/s3` |
+
+    seed sd (n = 4)                 2.9204
+    across-library sd (E2, n = 33)  1.5820
+    signal-to-noise  sd_lib/sd_seed 0.54
+    f = 1 - var_seed/var_obs       -2.408        pre-registered FAIL threshold: f <= 0.25
+    95% CI on seed sd  [1.654, 10.884]  =>  f in [-46.329, -0.094]
+
+**VERDICT: FAIL, and robustly so** -- the entire 95% interval lies below the FAIL threshold, so unlike a
+borderline point estimate this verdict does not depend on n = 4. **Repeating one library at four seeds
+produces more spread than E2 observed across all thirty-three libraries.**
+
+### The shape of the noise matters more than the sd, and it is not Gaussian
+
+Three of the four repeats agree closely -- 9.9674, 10.2443, 10.3607, sd **0.197** -- and the fourth sits
+5.66 FCD away. A single sd is the wrong summary of that. The accurate statement is: **the proxy usually
+reproduces a library's FCD to about +/-0.2, and roughly one run in four lands catastrophically off.** (1 of
+4 is a very wide rate estimate; the point is the existence of the tail, not its frequency.) For a reward
+signal the heavy tail is worse than uniform noise would be: group-relative advantage normalisation divides
+by the group's own spread, so one contaminated member corrupts the baseline for the entire group.
+
+### Where the instability is, and where it is not
+
+Not in optimisation. The loss curves are nearly superimposed and the final losses agree to 1%:
+
+| seed | step 100 | 400 | 700 | final gnorm | FCD |
+|---|---|---|---|---|---|
+| 1 | 110.86 | 16.57 | **13.502** | 25.49 | 9.967 |
+| 2 | 126.49 | 17.14 | **13.735** | 32.84 | **16.022** |
+| 3 | 114.10 | 16.95 | **13.790** | 39.36 | 10.244 |
+
+Seed 3 has the *highest* final loss and a good FCD; seed 2 has a middling loss and the catastrophic FCD. So
+**training loss is reproducible to 1% while FCD is reproducible only to ~29%, and the two do not even rank
+together.** The proxy's instability lives in the map from a partially-trained model to its samples, not in
+the training. Two consequences: a loss-based reward would be no cheaper to trust than an FCD-based one, and
+the instability cannot be tuned away with a learning rate or a seed-averaging trick on the optimiser.
+
+Not an EMA artifact either, which was the first thing checked: `--ema` defaults to 0.9999 and at 781 steps
+an EMA would retain 0.9999^781 = 92.5% of its initialisation, but `train_tm.py:408` reads
+`model = ema.module if step >= 1000 else net`, so the proxy samples raw weights and the guard does its job.
+The honest reading is simply that at 781 steps the model sits in the steep part of its loss curve, where
+sample quality has not yet stabilised -- final-step loss 13.5 and still falling by ~0.4 per 100 steps.
+
+### D31: D23 is reported as a three-gate negative
+
+**Decision D31 (2026-11-28, user-authorised in advance of the result).** Idea 1's GRPO rung is declined on
+three independent, separately pre-registered gates, not one:
+
+1. **E0, proxy-reward fidelity.** Spearman 0.19 within the fragment family GRPO would search, against a
+   required 0.7 (D15, D23).
+2. **Static library statistics.** Best |rho| 0.408 over CompoGrow libraries (§6p), and **worse** in the
+   LLM-proposed space -- 0.252 over 33 libraries, all 8 statistics flipping sign between rounds (§6s).
+3. **The proxy's own noise floor, this section.** The reward instrument's seed noise (sd 2.92) exceeds the
+   entire spread it was being used to rank (sd 1.58). There is no reward to optimise because the
+   measurement does not resolve the thing being optimised.
+
+Gate 3 is the strongest of the three and the cleanest to report: it is not a claim that action-space search
+is hopeless, but a measurement that **the instrument E2 and E3 were specified to use cannot resolve library
+differences at the budget the proposal allocates to them.**
+
+### Withdrawals this forces
+
+- **§6l's round-over-round *quality* trend is withdrawn.** Mean FCD 12.105 -> 11.757 -> 10.808 was reported
+  with a permutation p = 0.100 computed from within-round spread. With per-run sd 2.92 the standard error on
+  a round mean of n ~ 11 is 0.88, so the 1.297 two-round shift is ~1.5 sigma and carries no information. The
+  permutation test was not wrong, it was computed against the wrong null: it permuted library labels while
+  treating each run's FCD as a fixed property of its library, which this section shows it is not.
+- **§6l's admissibility mechanism survives intact**, because it is measured on proposal *text* and never
+  touches a training run: disconnected patterns 34 -> 17, malformed bond orders 9 -> 0, admitted templates
+  134 -> 156 (§6s has the full table). "Feedback teaches format and admissibility" stands. "...and thereby
+  raises the quality floor" does not.
+- **§6s Claim A is now explained rather than merely qualified.** The 1.59x LLM-space quality spread is
+  noise-dominated (sd_lib/sd_seed = 0.54), which also explains why no static statistic correlated with it.
+
+### What this does to the candidate experiments
+
+- **X2 (T = 3 re-score) and X4 (cheap scaffold reward) are dropped.** Both score libraries on the
+  instrument just shown to be blind. X2's underlying point -- that E2's whole ranking was taken at the worst
+  omega temperature (§6s) -- remains a legitimate *defect report* for the write-up and needs no runs.
+- **X5 (relax `max_size`, the experiment the user's hypothesis actually requires) is not viable as costed.**
+  Its ~5 GPU-h assumed 781-step proxy scoring. It inherits the blind instrument, so the figure was wrong.
+- **X3 (full-length runs on the best LLM libraries) is the only candidate still standing**, because 27343
+  steps is the regime where §6r's numbers are reproducible to ~0.1 FCD across seeds.
+- **New prerequisite, X6.** Any further proxy-scored search needs a budget at which the reward is
+  reproducible, and that budget is unknown. Repeating this measurement at 3000 steps (3 runs, ~3 GPU-h)
+  would find out, and would convert "the proxy is blind" into "the proxy is blind below N steps", which is
+  a far more useful sentence for §5.5. **Not launched.**

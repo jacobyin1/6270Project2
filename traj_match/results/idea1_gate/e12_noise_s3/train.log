@@ -1,0 +1,31 @@
+podenv gpu: GPU-83eb814d-2571-a9ec-faeb-cdc98dc01c13, 00000000:23:00.0
+opentelemetry-exporter-otlp-proto-http 1.40.0 requires opentelemetry-sdk~=1.40.0, but you have opentelemetry-sdk 1.45.2 which is incompatible.
+lmcache 0.5.4 requires opentelemetry-api<=1.40.0,>=1.20.0, but you have opentelemetry-api 1.45.2 which is incompatible.
+opentelemetry-exporter-prometheus 0.61b0 requires opentelemetry-sdk~=1.40.0, but you have opentelemetry-sdk 1.45.2 which is incompatible.
+podenv torch 2.13.0+cu129 pyg 2.8.1 rdkit 2026.09.2 pl 2.6.6 gpu NVIDIA A100 80GB PCIe
+loaded fixed library from /shared_data0/edonson/traj_match/e2/round1/lib0.json: 13 templates
+/usr/local/lib/python3.12/dist-packages/torch/nn/modules/linear.py:124: UserWarning: Initializing zero-element tensors is a no-op
+  init.kaiming_uniform_(self.weight, a=math.sqrt(5))
+{"space": "compogrow", "params": 16411102, "n_train": 47500, "args": {"space": "compogrow", "data": "/shared_data0/edonson/traj_match/data/zinc", "subset": 50000, "out": "/shared_data0/edonson/traj_match/runs/e12_noise/s3", "seed": 3, "steps": 781, "bs": 128, "lr": 0.0002, "layers": 12, "hid": 256, "ema": 0.9999, "workers": 8, "max_minutes": 180.0, "log_every": 100, "ckpt_every": 2000, "sample_n": 2000, "sample_steps": 200, "sample_only": false, "check_masks": 0, "bench": 0, "lib_max_frags": null, "lib_min_count": null, "lib_max_atoms": null, "lib_single_ring": false, "discovery": "freq", "grow_every": 0, "grow_m": 8, "lib_capacity": 256, "max_size": 4, "freeze_frac": 0.25, "temperature": 1.0, "traj_stats": 300, "lib_json": "/shared_data0/edonson/traj_match/e2/round1/lib0.json"}}
+{"step": 100, "loss": 114.10315544128417, "gnorm": 31.58350372314453, "it_s": 2.8204591797039567, "mem_gb": 18.340991488}
+{"step": 200, "loss": 25.29440565109253, "gnorm": 37.9791374206543, "it_s": 2.9902320676093654, "mem_gb": 18.340991488}
+{"step": 300, "loss": 19.994396810531615, "gnorm": 39.86909484863281, "it_s": 2.987479401223457, "mem_gb": 18.340991488}
+{"step": 400, "loss": 16.95204586029053, "gnorm": 47.916893005371094, "it_s": 2.9848192450042026, "mem_gb": 18.340991488}
+{"step": 500, "loss": 15.446772384643555, "gnorm": 37.77775573730469, "it_s": 2.988106218693147, "mem_gb": 18.340991488}
+{"step": 600, "loss": 14.377307424545288, "gnorm": 45.07984924316406, "it_s": 2.9860931474784316, "mem_gb": 18.340991488}
+{"step": 700, "loss": 13.790036430358887, "gnorm": 39.35655212402344, "it_s": 2.9692579691737615, "mem_gb": 18.340991488}
+TRAJ_STATS {"mean_actions": 21.85333333333333, "n": 300, "coverage": 1.0, "library": 13, "template_sizes": {"2": 5, "3": 5, "4": 3}, "fraggrow_overlap": {"templates": 13, "matching_fraggrow_ring_systems": 0, "fraction": 0.0, "fraggrow_library": 87}}
+SAMPLED 2000 in 449.8s
+{
+ "n_generated": 2000,
+ "validity": 64.65,
+ "uniqueness": 100.0,
+ "novelty": 100.0,
+ "fcd": 10.244276359336673,
+ "scaf": 0.6415658783259452,
+ "metric_seconds": 5.156482696533203,
+ "gen_file": "/shared_data0/edonson/traj_match/runs/e12_noise/s3/gen.pkl",
+ "n_test_ref": 2500,
+ "ref": "iter"
+}
+EXIT 0
