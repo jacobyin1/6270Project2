@@ -318,6 +318,7 @@ budget-limited (80.6 vs 98.8 published, limitation L2), so a win over it would p
 | E2 | Idea 1 rungs 2-3: initial LLM proposals, then feedback refinement without policy updates | §4.3, ablation 3 | ~54 GPU-h | **done 2026-11-27: rounds 0-2, 33 libraries scored; feedback raises the floor, not the ceiling, see §6l** |
 | E3 | Idea 1 rung 4: GRPO-optimized proposals | §4.3, ablation 3 | ~65 GPU-h | **NOT RUN -- three independent pre-registered gates failed: E0 proxy fidelity (D23), static library statistics (§6p, §6s), and the proxy's own noise floor and its null discrimination (§6t, §6u). Reported as a three-gate negative, D31** |
 | E12 | the proxy seed-noise gate: one library re-scored at 4 seeds | gate for E2/E3 | ~1 GPU-h | **done 2026-11-28: FAIL. Seed sd 2.92 exceeds the across-library sd 1.58; the 781-step reward cannot resolve libraries. See §6t** |
+| X7 | candidate: FragGrow ring systems transcribed into CompoGrow's fixed library, `--max_size 6 --temperature 3`, 3 seeds | §6h/§6s capability gap | ~14 GPU-h | **NOT LAUNCHED -- costed in §6v; the only open experiment testing a capability gap rather than a knob, and immune to the three Idea 1 gates** |
 | E13 | the proxy discrimination gate: 2 libraries (13 vs 1 template) x 3 seeds at 3000 steps, `--ema 0.999` | gate for E2/E3, X6 of §6t | ~3 GPU-h | **done 2026-11-28: FAIL (5/6 run, verdict provably final). Noise fell 9.6x and FCD improved 2.4x, but d/s = 0.019 -- at a precise budget the libraries are indistinguishable. See §6u, D32** |
 | E4 | Quality-compute curves on learned libraries (NFE 25-800) + discovery-cost accounting and break-even volume | §6.3, ablation 5 | ~5 GPU-h | **done 2026-11-28: 36/36. All methods DEGRADE past their optimum; FCD favours FragGrow on wall-clock, NSPDK favours CompoGrow; two-stage costs 6.86 GPU-h vs ~3.3 (§6r)** |
 | E5 | Actions vs trajectories: hold library fixed, sweep the Eq. 16 omega temperature T = 1/2/3/5 plus uniform-frontier | ablation 4 | ~23 GPU-h | **done 2026-11-27: 5/5. Interior optimum at T=3; T>=3 beats every baseline on FCD and NSPDK. Main Idea-2 result, see §6j/§6n** |
@@ -2056,3 +2057,95 @@ proposed bad vocabularies" but **"the LLM proposed vocabularies inside the space
 and vocabularies that near-coincide produce models that near-coincide."** The `max_size = 4` admissibility
 cap (37-52% of all rejections, 98 templates, §6s) is the single mechanism holding the two spaces together,
 and it is *our harness*'s constraint, not an LLM limitation. That is a concrete, actionable negative.
+
+## 6v. Attribution: how much of the Idea 2 win is the vocabulary and how much is the trajectory weighting
+
+User asked on 2026-11-28 whether combining hand-designed vocabularies yields anything positive relative to
+"just leaning on trajectory matching". This is answerable from arms already on disk and needs no GPU. Two
+separable questions: (a) how the measured win splits between the action vocabulary and Eq. 16's trajectory
+weighting, and (b) whether any run has ever *combined* hand-designed vocabularies -- it has not.
+
+### The split, from E5's fixed-library sweep and §6r's baselines
+
+All rows: 27343 steps, fixed library (`--grow_every 0`), 10000 samples, 200 sampling steps, `--ref iter`.
+The composite arms all load the *same* 80-template library from `compogrow_freq_s0`.
+
+| configuration | n | FCD | NSPDK |
+|---|---|---|---|
+| AtomGrow -- the primitives the composites are built from, no composites | 3 | 3.506 +- 0.355 | 0.00367 +- 0.00024 |
+| composites + **uniform** omega (T -> inf): vocabulary, no trajectory preference | 1 | 2.276 | 0.00223 |
+| composites + omega at **T = 3** | 3 | 2.269 +- 0.097 | 0.00204 +- 0.00012 |
+| composites + omega at **T = 1** (raw frequency, the naive setting) | 1 | 2.692 | 0.00282 |
+
+Decomposing the AtomGrow -> T=3 improvement:
+
+- **Vocabulary alone** (AtomGrow -> composites at uniform omega): FCD 3.506 -> 2.276 (1.54x),
+  NSPDK 0.00367 -> 0.00223 (1.65x).
+- **Trajectory weighting on top** (uniform -> T = 3): FCD 2.276 -> 2.269, a tie well inside the +-0.097
+  seed sd; NSPDK 0.00223 -> 0.00204 (1.09x).
+- As a share of the total: the vocabulary accounts for **88% of the NSPDK gain and ~99% of the FCD gain**;
+  the omega temperature accounts for 12% and ~1%.
+- **The naive setting of the trajectory knob is net harmful.** T = 1 (0.00282 / 2.692) is *worse than
+  uniform* on both metrics, giving back 41% of the vocabulary's NSPDK gain. Only the tempered setting beats
+  uniform, and only on NSPDK.
+
+So §6n's "T is the most valuable knob found in the project" needs this qualifier attached whenever it is
+quoted: **valuable relative to its own default, not relative to having the vocabulary at all.** The T = 1 ->
+T = 3 Pareto improvement (1.40x NSPDK) is real and is the largest single-knob movement measured, but it is
+mostly *repair of a bad default*, and the knob's whole range (T = 1 to uniform, 0.00282 to 0.00223) is
+smaller than what the vocabulary itself buys (0.00367 to 0.00223).
+
+Caveat on strength: the uniform and T = 1 arms are n = 1 (seed 0), so the 12% omega share is about 1.6 seed
+sd and is suggestive rather than confirmed. The 88% vocabulary share rests on n = 3 at both ends and is not
+in doubt.
+
+### Why these are not two independent levers
+
+`train_tm.py:36` `make_space` passes `temperature` **only** to CompoGrow; AtomGrow, BondEdit and FragGrow
+receive no temperature argument, and `compogrow.py:189` returns omega = 1 for primitives. There is no omega
+to temper in a vocabulary that has no composites. "Just leaning on trajectory matching" with a hand-designed
+space therefore *is* the uniform case, by construction and not by choice -- the knob does not exist there.
+Eq. 16's temperature is a lever the learned vocabulary creates, which is the correct way to describe the
+relationship in the write-up: not vocabulary *versus* trajectory construction, but a trajectory knob that
+only comes into being once a composite library does.
+
+### The positive result, stated with its conditions
+
+`freq` + fixed library + T = 3 beats every hand-designed baseline on both metrics at full length: FCD 2.269
+vs FragGrow 2.509 (about 2.7 pooled sd), DeFoG 2.788, DiGress 4.048, AtomGrow 3.506, BondEdit 3.952; NSPDK
+0.00204 vs FragGrow 0.00245 (about 2.2 sd). Three conditions must travel with it:
+
+1. **It requires the frequency rule.** `random` + fixed library (2.531, 0.00246) is statistically
+   indistinguishable from FragGrow (§6r). The discovery rule contributes only 1.20x, but the win does not
+   survive without it.
+2. **It requires the two-stage protocol.** Online growth at the same T is 16x worse on NSPDK and the damage
+   is permanent nonstationarity, not insufficient exposure (E11, §6q).
+3. **It is a quality win, not a compute win.** E4: FCD favours FragGrow on the wall-clock frontier and
+   NSPDK favours CompoGrow; the write-up cannot claim a compute advantage (§6r reading 3).
+
+### (b) No run has ever combined hand-designed vocabularies, and that is the cheapest open experiment
+
+`--space` takes exactly one of `{atomgrow, bondedit, fraggrow, compogrow}`; there is no union arm anywhere
+in E1-E13. The interesting union is specifically **FragGrow's ring systems inside CompoGrow's library**,
+because that is the one capability CompoGrow provably lacks: §6h measured its vocabulary as tree-shaped with
+FragGrow overlap 0-1 of 80, and §6s found **0 of 54** ring-bearing templates on the LLM side either.
+
+The mechanism is `max_size = 4`, for the third time in this project. `decompose` builds candidate keys with
+`pattern_key(atom, bond, u, s)` off the **induced** subgraph (`compogrow.py:219`), so a cyclic template is
+matchable and would receive supervision -- and `apply` writes an arbitrary edge list, so it is generable.
+Rings in ZINC are 5-6 atoms, and every 4-atom induced subgraph of a benzene ring is a path. The miner finds
+no rings because the cap forbids them, not because the machinery cannot represent them. The same cap is what
+held the LLM inside the mined space (§6s, 37-52% of all rejections).
+
+**Candidate X7 (not launched).** Fixed library = CompoGrow's `freq` library plus FragGrow's ring systems
+transcribed into the canonical template key format, `--grow_every 0 --max_size 6 --temperature 3`, 3 seeds at
+27343 steps, ~14 GPU-h. `--max_size 6` is needed so `_subtrees` will enumerate the 5-6 atom sets at all;
+this is a flag change, not a code change. Distinct from the declined E7 (D26) in the way that matters: E7 was
+*online discovery* at max_size 6 and so inherited the nonstationarity damage, whereas this is a fixed
+hand-supplied library under the protocol §6r shows to be the winning one. It also requires no LLM, no reward
+model and no proxy scoring, so it is unaffected by all three gates that killed Idea 1 (D31, D32).
+
+Honest prior: FragGrow alone reaches 2.509 and CompoGrow alone 2.269, so the union is not obviously additive
+-- it could just as easily dilute the frequency prior across a larger head. The reason to run it is that it
+is the only remaining experiment that tests a *capability* gap rather than a tuning question, and the gap was
+measured three independent ways.
