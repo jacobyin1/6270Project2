@@ -318,7 +318,7 @@ budget-limited (80.6 vs 98.8 published, limitation L2), so a win over it would p
 | E2 | Idea 1 rungs 2-3: initial LLM proposals, then feedback refinement without policy updates | §4.3, ablation 3 | ~54 GPU-h | **done 2026-11-27: rounds 0-2, 33 libraries scored; feedback raises the floor, not the ceiling, see §6l** |
 | E3 | Idea 1 rung 4: GRPO-optimized proposals | §4.3, ablation 3 | ~65 GPU-h | **NOT RUN -- three independent pre-registered gates failed: E0 proxy fidelity (D23), static library statistics (§6p, §6s), and the proxy's own noise floor and its null discrimination (§6t, §6u). Reported as a three-gate negative, D31** |
 | E12 | the proxy seed-noise gate: one library re-scored at 4 seeds | gate for E2/E3 | ~1 GPU-h | **done 2026-11-28: FAIL. Seed sd 2.92 exceeds the across-library sd 1.58; the 781-step reward cannot resolve libraries. See §6t** |
-| X7 | candidate: FragGrow ring systems transcribed into CompoGrow's fixed library, `--max_size 6 --temperature 3`, 3 seeds | §6h/§6s capability gap | ~14 GPU-h | **NOT LAUNCHED -- costed in §6v; the only open experiment testing a capability gap rather than a knob, and immune to the three Idea 1 gates** |
+| X7 | FragGrow ring systems spliced into CompoGrow's fixed library (111 cyclic templates, parity omega), `--max_size 6 --temperature 3`, 3 seeds paired with the fixed-T=3-freq control | §6h/§6s capability gap | ~14 GPU-h | **in progress 2026-11-29: libraries built, pre-flight re-running after a flaw in CHECK A. Design, D33 and the pre-registered rule in §6w** |
 | E13 | the proxy discrimination gate: 2 libraries (13 vs 1 template) x 3 seeds at 3000 steps, `--ema 0.999` | gate for E2/E3, X6 of §6t | ~3 GPU-h | **done 2026-11-28: FAIL (5/6 run, verdict provably final). Noise fell 9.6x and FCD improved 2.4x, but d/s = 0.019 -- at a precise budget the libraries are indistinguishable. See §6u, D32** |
 | E4 | Quality-compute curves on learned libraries (NFE 25-800) + discovery-cost accounting and break-even volume | §6.3, ablation 5 | ~5 GPU-h | **done 2026-11-28: 36/36. All methods DEGRADE past their optimum; FCD favours FragGrow on wall-clock, NSPDK favours CompoGrow; two-stage costs 6.86 GPU-h vs ~3.3 (§6r)** |
 | E5 | Actions vs trajectories: hold library fixed, sweep the Eq. 16 omega temperature T = 1/2/3/5 plus uniform-frontier | ablation 4 | ~23 GPU-h | **done 2026-11-27: 5/5. Interior optimum at T=3; T>=3 beats every baseline on FCD and NSPDK. Main Idea-2 result, see §6j/§6n** |
@@ -2149,3 +2149,110 @@ Honest prior: FragGrow alone reaches 2.509 and CompoGrow alone 2.269, so the uni
 -- it could just as easily dilute the frequency prior across a larger head. The reason to run it is that it
 is the only remaining experiment that tests a *capability* gap rather than a tuning question, and the gap was
 measured three independent ways.
+
+## 6w. X7 launched: FragGrow's ring systems spliced into CompoGrow's library. D33, and a pre-flight that earned its keep
+
+User authorised X7 on 2026-11-28 ("try fraggrow vocab inside composition library"), the experiment §6v
+costed. Construction, decisions and pre-flight below; result in a later section.
+
+### Construction: the keys are generated, never transcribed
+
+CompoGrow addresses a template by `_canon`'s canonical string -- the lexicographically smallest
+serialization over all permutations of the non-anchor atoms (`compogrow.py:43`). FragGrow canonicalises
+differently (rdkit `CanonicalRankAtoms`, and no anchor edge), so its library keys are **not** CompoGrow keys.
+A key outside `_canon`'s form is never matched by `decompose` (`k in self.tid` simply fails), so the action
+would occupy a head channel, receive zero supervision and never fire. **That failure is silent and would be
+indistinguishable from a genuine null after 14 GPU-h.** Every key is therefore produced by calling the
+project's own `pattern_key` on ZINC training graphs, with the attachment orbit carried by the `(-1, j, o)`
+anchor edge -- which is exactly FragGrow's own (ring system, attachment) variant distinction, so the
+translation is faithful rather than approximate.
+
+`tm/build_ring_lib.py`, per seed, on 6000 training molecules:
+
+| | value |
+|---|---|
+| ring templates added | **111** (242 distinct seen, 111 at count >= 5) |
+| template sizes | 5 atoms: 65, 6 atoms: 41, 4 atoms: 4, 3 atoms: 1 |
+| cycles per template | **1 for all 111** -- every one is genuinely cyclic |
+| library total | 191, under the 256 capacity, so the node head keeps the control's shape |
+| ring-bearing templates in the mined library, all three seeds | **0** -- confirms §6h and §6s independently |
+
+**Scope limit, measured rather than assumed.** Of the ring systems encountered: 9009 enumerable, 2845 (24%)
+contained the BFS root and so cannot be a composite at all, and **2314 (20%) exceed 6 atoms** -- the fused
+systems. `max_size = 6` is already near the practical ceiling, since `_subtrees` enumeration grows
+combinatorially. **X7 therefore tests single rings, not FragGrow's full ring-system vocabulary.** Naphthalene
+and the other fused systems remain out of reach, and the write-up must say so.
+
+### The omega scale, and why the clamp is load-bearing
+
+`set_library` recomputes `_wmax` from the library on every call (`compogrow.py:160`), and omega is
+`(w / wmax)^(1/T)`. A spliced template heavier than the current maximum would therefore **silently rescale
+omega for every pre-existing template**, and the control would stop being a control -- X7 would differ from
+it in the weighting of all 80 mined templates as well as in the 111 new ones. Ring weights are consequently
+always clamped so `wmax` cannot move, with an assertion on it, and the clamp is reported.
+
+For commensurability the builder measures candidate-*occurrence* counts for both families identically -- how
+often each pattern is available as a composite candidate over random BFS trees, which is omega's own stated
+semantics (`compogrow.py:175`, "the preference for explaining a target molecule with action a when a is
+applicable"). Against the mined library's stored weights this gives a least-squares scale alpha = 0.0546 at
+**Spearman +0.720 over 80 of 80 templates**, so the two scales are related well enough for the transfer to
+be defensible, and the fit is reported rather than assumed.
+
+### D33: ring templates enter at parity with primitives (user decision, 2026-11-29)
+
+Pre-flight CHECK B at the *fitted* frequency weighting found the rings nearly dead: **0.3% of all actions,
+0.05 ring actions per molecule, 19 of 111 templates ever used.** The mechanism is availability competing
+with weight -- a ring is only a candidate while its whole atom set is uncovered, and at omega ~ 0.19 against
+a primitive's 1.0 it loses to the first single-atom action almost every time it is offered.
+
+A null from that setting would be uninterpretable: *available-but-unchosen* is a different finding from
+*chosen-but-useless*, and only the second is about rings. Offered as a choice with both options costed:
+
+- **Chosen: parity.** Scale ring weights so the most frequent ring reaches the library's existing maximum,
+  giving it omega = 1 -- the same preference a single-atom action always carries -- with relative frequency
+  preserved among rings. Measured scale 0.6246, top ring count 3711, top ring weight exactly 2318 = `wmax`,
+  nothing clamped. **This is what FragGrow itself does:** there a ring system is one atomic action with no
+  frequency discount at all, so parity is the faithful analogue rather than a thumb on the scale.
+- Rejected: the fitted prior, as a near-certain null for a mechanical reason.
+- Rejected: both arms, at ~28 GPU-h.
+
+What D33 costs in claim strength, stated plainly: X7 now tests **"does the capability help when the
+decomposer is encouraged to use it"**, not "does the frequency prior discover that rings are worth using".
+The second question is answered, negatively and cheaply, by CHECK B itself, and that is worth reporting on
+its own -- the frequency rule does **not** find rings valuable even when handed them.
+
+### CHECK A, and an error in my own check
+
+CHECK A asks whether `--max_size 6` changes the decomposition on its own. It must not: the mined library
+holds only sizes 2-4, so larger candidate sets are enumerated, keyed and discarded, leaving the candidate
+list and the rng draws identical. If that holds, the existing fixed-T=3-freq runs are a valid control and
+X7 needs no fresh control arm, saving 14 GPU-h.
+
+**The first version reported 20/1500 identical -- FAIL -- and the check was wrong, not the code.** It passed
+one shared rng to both spaces while also drawing molecules from it, so a single divergent decomposition
+desynchronised the stream and every later molecule differed for that reason alone. Had the result been
+believed it would have bought three unnecessary control runs. Fixed to seed one fresh rng per molecule,
+identically across spaces, and re-running. The lesson is recorded because it is the second time in two days
+that a comparison was contaminated by the measurement rather than the thing measured (§6t's seed noise being
+the first).
+
+### Pre-registered rule, fixed before any run exists
+
+In `scripts/x7_rings.sh` and applied mechanically by `eval/x7_gate.py`, both committed (`636179f`) before any
+X7 number existed. **Paired design:** seed s loads the ring-spliced version of the same `compogrow_freq_s$s`
+library that control seed s used, same T = 3, same fixed-library protocol, 27343 steps, 10000 samples at 200
+sampling steps, `ref test`.
+
+Control (fixed T = 3 freq, §6r): seed 0 `e5/t3` 2.2532 / 0.0020134; seed 1 `e10_fix_freq_s1` 2.1809 /
+0.0021712; seed 2 `e10_fix_freq_s2` 2.3734 / 0.0019259. Mean FCD 2.2692 +- 0.0972, NSPDK 0.0020368 +-
+0.0001233.
+
+Per metric M in {FCD, NSPDK}, both lower-is-better: `d = mean_control - mean_X7`, `s` = pooled within-group
+sd (df 4). **WIN d >= 2s; NULL |d| < 2s; LOSS d <= -2s.** A split verdict across the two metrics is
+reported as a split and not resolved by choosing the favourable metric. **VOID** unless `traj_stats.json`
+shows size-5/6 template usage, since the mined library contains only sizes 2-4 and any such usage is a ring.
+
+**Honest prior, recorded in advance: NULL.** FragGrow alone reaches 2.509 and CompoGrow alone 2.269, so the
+union is not obviously additive and may dilute the frequency prior across a larger head. The reason to run
+it is that it is the only open experiment testing a capability gap rather than a knob setting, and the gap
+was measured three independent ways.
