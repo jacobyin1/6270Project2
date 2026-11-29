@@ -1,0 +1,195 @@
+{
+ "experiment": "X7b",
+ "date": "2026-11-29",
+ "verdict": {
+  "CompoGrow": {
+   "FCD": "NULL",
+   "NSPDK": "NULL"
+  },
+  "FragGrow": {
+   "FCD": "WIN",
+   "NSPDK": "WIN"
+  }
+ },
+ "void": false,
+ "attribution_arm": "declined (D35)",
+ "seeds": {
+  "0": {
+   "metrics_test": {
+    "n_generated": 10000,
+    "validity": 93.37,
+    "uniqueness": 100.0,
+    "novelty": 100.0,
+    "fcd": 2.287068707623547,
+    "nspdk_n_gen": 2000,
+    "nspdk_n_ref": 2000,
+    "nspdk": 0.002187789185476463,
+    "scaf": 0.7320539081788635,
+    "metric_seconds": 41.65161895751953,
+    "gen_file": "/shared_data0/edonson/traj_match/runs/x7_rings_s0/gen.pkl",
+    "n_test_ref": 24887,
+    "ref": "test"
+   },
+   "metrics_iter": {
+    "n_generated": 10000,
+    "validity": 93.37,
+    "uniqueness": 100.0,
+    "novelty": 100.0,
+    "fcd": 2.687360120773832,
+    "nspdk_n_gen": 2000,
+    "nspdk_n_ref": 2000,
+    "nspdk": 0.002052596027641629,
+    "scaf": 0.6507531725545417,
+    "metric_seconds": 34.26152729988098,
+    "gen_file": "/shared_data0/edonson/traj_match/runs/x7_rings_s0/gen.pkl",
+    "n_test_ref": 2500,
+    "ref": "iter"
+   },
+   "traj_stats": {
+    "mean_actions": 13.11,
+    "n": 300,
+    "coverage": 1.0,
+    "library": 191,
+    "template_sizes": {
+     "2": 26,
+     "3": 39,
+     "4": 20,
+     "6": 41,
+     "5": 65
+    },
+    "fraggrow_overlap": {
+     "templates": 191,
+     "matching_fraggrow_ring_systems": 111,
+     "fraction": 0.581151832460733,
+     "fraggrow_library": 87
+    }
+   },
+   "latency": [
+    {
+     "n": 10000,
+     "steps": 200,
+     "seconds": 2239.8356630802155,
+     "gpu": "NVIDIA A100 80GB PCIe"
+    }
+   ]
+  },
+  "1": {
+   "metrics_test": {
+    "n_generated": 10000,
+    "validity": 93.82,
+    "uniqueness": 100.0,
+    "novelty": 100.0,
+    "fcd": 2.0638786948246945,
+    "nspdk_n_gen": 2000,
+    "nspdk_n_ref": 2000,
+    "nspdk": 0.001948036218864857,
+    "scaf": 0.732122106246249,
+    "metric_seconds": 40.70479226112366,
+    "gen_file": "/shared_data0/edonson/traj_match/runs/x7_rings_s1/gen.pkl",
+    "n_test_ref": 24887,
+    "ref": "test"
+   },
+   "metrics_iter": {
+    "n_generated": 10000,
+    "validity": 93.82,
+    "uniqueness": 100.0,
+    "novelty": 100.0,
+    "fcd": 2.488907773156768,
+    "nspdk_n_gen": 2000,
+    "nspdk_n_ref": 2000,
+    "nspdk": 0.0018836311843606346,
+    "scaf": 0.6396354014411555,
+    "metric_seconds": 33.37999486923218,
+    "gen_file": "/shared_data0/edonson/traj_match/runs/x7_rings_s1/gen.pkl",
+    "n_test_ref": 2500,
+    "ref": "iter"
+   },
+   "traj_stats": {
+    "mean_actions": 13.3,
+    "n": 300,
+    "coverage": 1.0,
+    "library": 191,
+    "template_sizes": {
+     "2": 29,
+     "3": 37,
+     "4": 19,
+     "6": 41,
+     "5": 65
+    },
+    "fraggrow_overlap": {
+     "templates": 191,
+     "matching_fraggrow_ring_systems": 111,
+     "fraction": 0.581151832460733,
+     "fraggrow_library": 87
+    }
+   },
+   "latency": [
+    {
+     "n": 10000,
+     "steps": 200,
+     "seconds": 2238.755768060684,
+     "gpu": "NVIDIA A100 80GB PCIe"
+    }
+   ]
+  },
+  "2": {
+   "metrics_test": {
+    "n_generated": 10000,
+    "validity": 93.9,
+    "uniqueness": 100.0,
+    "novelty": 99.98935037273695,
+    "fcd": 2.1024765999663657,
+    "nspdk_n_gen": 2000,
+    "nspdk_n_ref": 2000,
+    "nspdk": 0.0018419099398266914,
+    "scaf": 0.7364337719022681,
+    "metric_seconds": 39.99336862564087,
+    "gen_file": "/shared_data0/edonson/traj_match/runs/x7_rings_s2/gen.pkl",
+    "n_test_ref": 24887,
+    "ref": "test"
+   },
+   "metrics_iter": {
+    "n_generated": 10000,
+    "validity": 93.9,
+    "uniqueness": 100.0,
+    "novelty": 99.98935037273695,
+    "fcd": 2.526370948502745,
+    "nspdk_n_gen": 2000,
+    "nspdk_n_ref": 2000,
+    "nspdk": 0.0019022064780919168,
+    "scaf": 0.6495621020787838,
+    "metric_seconds": 33.08707547187805,
+    "gen_file": "/shared_data0/edonson/traj_match/runs/x7_rings_s2/gen.pkl",
+    "n_test_ref": 2500,
+    "ref": "iter"
+   },
+   "traj_stats": {
+    "mean_actions": 13.473333333333333,
+    "n": 300,
+    "coverage": 1.0,
+    "library": 191,
+    "template_sizes": {
+     "2": 26,
+     "3": 39,
+     "4": 20,
+     "6": 41,
+     "5": 65
+    },
+    "fraggrow_overlap": {
+     "templates": 191,
+     "matching_fraggrow_ring_systems": 111,
+     "fraction": 0.581151832460733,
+     "fraggrow_library": 87
+    }
+   },
+   "latency": [
+    {
+     "n": 10000,
+     "steps": 200,
+     "seconds": 2254.6241035461426,
+     "gpu": "NVIDIA A100 80GB PCIe"
+    }
+   ]
+  }
+ }
+}

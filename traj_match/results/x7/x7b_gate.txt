@@ -1,0 +1,33 @@
+X7b: FragGrow's ring systems spliced into CompoGrow's library AND decomposed by contraction
+     T=3, 27343 steps, max_size 6, MAX_CAND 4096, fixed library, ref test
+
+seed         FCD       NSPDK   valid%   act/mol  library
+0         2.2871     0.00219    93.37     13.11  191 templates
+1         2.0639     0.00195    93.82     13.30  191 templates
+2         2.1025     0.00184    93.90     13.47  191 templates
+
+VOID check: mean_actions 13.29 across 3 seeds. Original decomposer on this library measured 17.22, ring-contracted 12.80.
+  -> not void: the drop is only producible by whole-ring-system actions; the direct measurement in results/x7/ring_validate.json put ring usage at 10.4% of actions, 79 of 111 templates.
+
+--- against CompoGrow T=3 -------------------------------------------
+FCD     parent 2.26914 +- 0.09722 (n 3)   X7b 2.15114 +- 0.11929 (n 3)
+        d = +0.11800   pooled sd = 0.10881   d/s = +1.08      -> NULL   (WIN >= +2.0, LOSS <= -2.0)
+NSPDK   parent 0.00204 +- 0.00012 (n 3)   X7b 0.00199 +- 0.00018 (n 3)
+        d = +0.00004   pooled sd = 0.00015   d/s = +0.29      -> NULL   (WIN >= +2.0, LOSS <= -2.0)
+
+--- against FragGrow ------------------------------------------------
+FCD     parent 2.50902 +- 0.07907 (n 3)   X7b 2.15114 +- 0.11929 (n 3)
+        d = +0.35788   pooled sd = 0.10120   d/s = +3.54      -> WIN   (WIN >= +2.0, LOSS <= -2.0)
+NSPDK   parent 0.00245 +- 0.00023 (n 3)   X7b 0.00199 +- 0.00018 (n 3)
+        d = +0.00046   pooled sd = 0.00020   d/s = +2.26      -> WIN   (WIN >= +2.0, LOSS <= -2.0)
+
+VERDICT per the pre-registered rule:
+  CompoGrow T=3  FCD    NULL
+  CompoGrow T=3  NSPDK  NULL
+  FragGrow       FCD    WIN
+  FragGrow       NSPDK  WIN
+  overall: SPLIT -- CompoGrow T=3/FCD=NULL, CompoGrow T=3/NSPDK=NULL, FragGrow/FCD=WIN, FragGrow/NSPDK=WIN
+
+seed 0 traj: {"mean_actions": 13.11, "library": 191, "template_sizes": {"2": 26, "3": 39, "4": 20, "6": 41, "5": 65}, "coverage": 1.0}
+seed 1 traj: {"mean_actions": 13.3, "library": 191, "template_sizes": {"2": 29, "3": 37, "4": 19, "6": 41, "5": 65}, "coverage": 1.0}
+seed 2 traj: {"mean_actions": 13.473333333333333, "library": 191, "template_sizes": {"2": 26, "3": 39, "4": 20, "6": 41, "5": 65}, "coverage": 1.0}

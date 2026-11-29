@@ -319,7 +319,7 @@ budget-limited (80.6 vs 98.8 published, limitation L2), so a win over it would p
 | E3 | Idea 1 rung 4: GRPO-optimized proposals | §4.3, ablation 3 | ~65 GPU-h | **NOT RUN -- three independent pre-registered gates failed: E0 proxy fidelity (D23), static library statistics (§6p, §6s), and the proxy's own noise floor and its null discrimination (§6t, §6u). Reported as a three-gate negative, D31** |
 | E12 | the proxy seed-noise gate: one library re-scored at 4 seeds | gate for E2/E3 | ~1 GPU-h | **done 2026-11-28: FAIL. Seed sd 2.92 exceeds the across-library sd 1.58; the 781-step reward cannot resolve libraries. See §6t** |
 | X7 | FragGrow ring systems in CompoGrow's fixed library, library-only (no decomposition change) | §6h/§6s capability gap | 0 GPU-h | **NOT RUN -- pre-flight killed it: rings reach 1.22% of actions at the hard omega ceiling, so its null would be uninterpretable (§6x). Superseded by X7b** |
-| X7b | the same 111 cyclic templates WITH ring-contracted decomposition (`tm/ring_contract.py`), `--max_size 6 --temperature 3 --MAX_CAND 4096`, 3 seeds | §6x follow-up (D34) | ~14 GPU-h | **running 2026-11-29: validated at 10.39% of actions as rings (from 0.76%), act/mol 12.80, 0/600 round-trip failures. Judged against both parents; attribution arm conditional. See §6y** |
+| X7b | the same 111 cyclic templates WITH ring-contracted decomposition (`tm/ring_contract.py`), `--max_size 6 --temperature 3 --MAX_CAND 4096`, 3 seeds | §6x follow-up (D34) | ~14 GPU-h | **DONE 2026-11-29: SPLIT -- NULL vs CompoGrow (FCD d/s +1.08, NSPDK +0.29), WIN vs FragGrow (+3.54, +2.26). Not void: rings 10.4% of actions, act/mol 17.22->13.29. Secondary, not pre-registered: scaf +0.026 at d/s +2.28, 3/3 seeds = 13% of the FragGrow scaffold gap. 25% slower sampling. Attribution arm declined (D35). See §6z** |
 | E13 | the proxy discrimination gate: 2 libraries (13 vs 1 template) x 3 seeds at 3000 steps, `--ema 0.999` | gate for E2/E3, X6 of §6t | ~3 GPU-h | **done 2026-11-28: FAIL (5/6 run, verdict provably final). Noise fell 9.6x and FCD improved 2.4x, but d/s = 0.019 -- at a precise budget the libraries are indistinguishable. See §6u, D32** |
 | E4 | Quality-compute curves on learned libraries (NFE 25-800) + discovery-cost accounting and break-even volume | §6.3, ablation 5 | ~5 GPU-h | **done 2026-11-28: 36/36. All methods DEGRADE past their optimum; FCD favours FragGrow on wall-clock, NSPDK favours CompoGrow; two-stage costs 6.86 GPU-h vs ~3.3 (§6r)** |
 | E5 | Actions vs trajectories: hold library fixed, sweep the Eq. 16 omega temperature T = 1/2/3/5 plus uniform-frontier | ablation 4 | ~23 GPU-h | **done 2026-11-27: 5/5. Interior optimum at T=3; T>=3 beats every baseline on FCD and NSPDK. Main Idea-2 result, see §6j/§6n** |
@@ -2431,3 +2431,123 @@ measurements bought.
 small candidate sets rather than supplementing them (513/800 identical at cap 64, 800/800 at cap 4096) and
 costs 93x more time (145 s/1000 against 1.57). Any future work above `max_size 4` must raise the cap, and
 E7's twice-declined `max_size 6` discovery (D26) was therefore more expensive than its estimate assumed.
+
+## 6z. X7b result: a NULL on the headline metrics, a WIN on scaffolds, and 13% of the FragGrow gap closed (2026-11-29)
+
+All three seeds completed on preemptible A100s (5h05m, 4h34m, 5h04m, no preemption). The verdict below comes
+from `eval/x7_gate.py`, which applies the rule pre-registered in §6y before any X7b number existed.
+
+### The VOID condition was checked first, and is not triggered
+
+The pre-registered rule voids the run if the ring templates never fire, because a dead library produces a null
+that says nothing about rings. All three seeds decompose at **13.11 / 13.30 / 13.47 actions per molecule**
+against the original decomposer's 17.22 on the identical 191-template library. A 23% drop in action count is
+producible only by whole ring systems being consumed in single actions, and the direct pre-launch measurement
+on this exact decomposer and library put ring usage at 10.39% of all actions across 79 of 111 templates. The
+mask check on seed 0 also passed -- `masks_torch == applicable_masks on 200 states` with all 191 templates
+loaded -- so the size-5/6 actions were supervised, not silently inadmissible. The run is live, not void.
+
+### The pre-registered verdict: SPLIT across parents
+
+| metric | parent | X7b | d | pooled sd | d/s | verdict |
+|---|---|---|---|---|---|---|
+| FCD | CompoGrow T=3 2.26914 +- 0.09722 | 2.15114 +- 0.11929 | +0.11800 | 0.10881 | **+1.08** | NULL |
+| NSPDK | CompoGrow T=3 0.0020369 +- 0.00012 | 0.0019930 +- 0.00018 | +0.0000439 | 0.00015 | **+0.29** | NULL |
+| FCD | FragGrow 2.50902 +- 0.07907 | 2.15114 +- 0.11929 | +0.35788 | 0.10120 | **+3.54** | WIN |
+| NSPDK | FragGrow 0.0024520 +- 0.00023 | 0.0019930 +- 0.00018 | +0.00046 | 0.00020 | **+2.26** | WIN |
+
+Per the rule, this is reported as a split and not resolved by choosing a parent. The FragGrow arm is the
+uninformative half: CompoGrow already beat FragGrow by a wide margin in 6r, so beating FragGrow is what any
+CompoGrow variant does. **The informative half is the CompoGrow arm, and it is a NULL.**
+
+Per-seed FCD, paired (seed s of X7b loads the ring-spliced version of seed s's own control library):
+
+| seed | control FCD | X7b FCD | control - X7b |
+|---|---|---|---|
+| 0 | 2.2532 | 2.2871 | -0.0339 |
+| 1 | 2.1809 | 2.0639 | +0.1170 |
+| 2 | 2.3734 | 2.1025 | +0.2709 |
+
+Paired mean +0.118, paired sd 0.152, t(2) = +1.34, 2 of 3 seeds favouring X7b. The paired test is the design's
+own test and it agrees: NULL. Note the paired sd (0.152) is *larger* than either group's unpaired sd, so
+sharing a library between the arms bought no variance reduction -- seed-to-seed variation in this setup is not
+driven by which library the seed mined.
+
+**An honest note on the rule I wrote.** The threshold is `d >= 2s` against the pooled *within-group sd*, not
+against a standard error. That is an effect-size criterion, not a significance test, so it does not become
+easier to pass by adding seeds. X7b failing it means "the effect is smaller than the seed-to-seed spread," not
+"we lack the seeds to see it." A 5.2% mean FCD improvement is real in direction and 2 of 3 seeds show it, but
+it is inside the noise of the thing it is being compared against, and I am not going to relabel that a win.
+
+### The secondary finding, which is the one with a mechanism
+
+Scaffold similarity was **not** in the pre-registered rule, so what follows is a secondary observation and not
+a gate pass. Applying the same statistic to it anyway:
+
+| | scaf (higher better) | per seed |
+|---|---|---|
+| CompoGrow T=3 | 0.7073 +- 0.0161 | 0.6955, 0.7006, 0.7257 |
+| **X7b** | **0.7335 +- 0.0025** | 0.7321, 0.7321, 0.7364 |
+| FragGrow | 0.9075 +- 0.0149 | 0.9155, 0.8903, 0.9166 |
+
+X7b over CompoGrow: d = +0.0263, pooled sd 0.0115, **d/s = +2.28**, 3 of 3 seeds, paired t(2) = 3.34. By the
+same threshold that returned NULL on FCD, this clears the bar. It is also the one place a mechanism predicts an
+effect: a scaffold *is* a ring system, so giving the decomposer whole ring systems should move the scaffold
+metric and nothing else in particular. It did.
+
+And then the number that matters more:
+
+> X7b closes **13%** of the CompoGrow-to-FragGrow scaffold gap (0.0263 of 0.2002). The remaining 0.174 is
+> d/s = **-16.3** against FragGrow.
+
+So the §6h/§6x diagnosis is now itself narrowed. Rings-as-vocabulary plus rings-as-decomposition-unit --
+FragGrow's two distinguishing mechanisms, both transplanted, ring usage raised from 0.76% to 10.4% -- recover
+an eighth of FragGrow's scaffold advantage. **Whatever gives FragGrow its scaffolds is mostly not the fact that
+it has a ring vocabulary and contracts rings.** Candidates not tested here: FragGrow's 87-entry library is
+rdkit-canonical whole ring *systems* including substituent attachment patterns, whereas the 111 spliced
+templates are induced subgraphs keyed by `pattern_key`; and FragGrow contracts *every* ring system, including
+the ~2314 that exceeded `max_size 6` and the 2845 where the ring held the BFS root, which the contracted
+CompoGrow decomposer leaves to primitives.
+
+Caveat on this metric specifically: the scaffold reference set is the one evaluation detail still unpinned
+(carry-over item "relabel or add a `Scaf/TestSF` scaffold variant"). The *comparison* is internally consistent
+-- all three groups are scored by the same code against the same reference -- but the absolute values should not
+be quoted against published scaffold numbers until that is settled.
+
+### What it cost
+
+| | sampling, 10000 mols at 200 steps | act/mol | validity |
+|---|---|---|---|
+| CompoGrow T=3 | 1788 s | 17.26 | 93.39% |
+| X7b | 2244 s | 13.29 | 93.70% |
+| FragGrow | 3929 s | 9.9 | 93.89% |
+
+X7b samples **25% slower** than its control while taking 23% fewer actions per molecule. The action count fell
+and the wall clock rose, which locates the cost in per-step candidate enumeration: `MAX_CAND 4096` and
+`max_size 6` are what make the ring templates expressible at all (§6w), and they are not free at sampling time.
+Any version of this that claimed the FCD improvement as a win would also have to carry a 25% sampling tax for
+it.
+
+### D35: the attribution arm does not run
+
+The §6y plan was that the attribution arm -- mined library only, contracted decomposition, same `max_size` and
+cap, isolating rings-as-vocabulary from rings-as-decomposition -- would run **only if X7b came back a WIN or an
+interesting NULL**. It came back a NULL on both pre-registered metrics with the effect inside the seed spread.
+
+Decomposing a null into two nulls costs 14 GPU-h and cannot produce a finding: whichever component the
+attribution arm credited, the total is still not distinguishable from the control. The arm is therefore
+**declined**, not deferred. It would become worth running only if the scaffold effect were promoted to a
+primary metric, which would require pinning the scaffold reference first, and even then it would be attributing
+a 13% recovery.
+
+### Where this leaves the project's claim
+
+The combined picture after X1, X6 and X7b is specific and defensible: **CompoGrow's advantage comes from having
+composite actions at all, not from which composites it has.** 88% of the NSPDK gain is the vocabulary rather
+than omega (§6v); a 13-template library and a 1-template library are behaviourally indistinguishable at a
+budget where the proxy is precise (§6u); LLM-proposed vocabularies are a three-gate negative (§6t); and now
+hand-transplanting the best competing vocabulary *together with* its decomposition strategy moves the headline
+metrics inside the noise band, buying only a mechanistically-predicted scaffold gain that recovers an eighth of
+the gap it was aimed at. Four independent attempts to make vocabulary *content* matter have returned nothing
+above noise. That is a result, and it is the honest form of the answer to "do hand-driven vocabularies beat
+leaning on the trajectory-matching machinery": no, and we now know several specific ways in which they do not.
