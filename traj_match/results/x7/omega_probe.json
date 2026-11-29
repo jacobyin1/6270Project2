@@ -1,0 +1,28 @@
+{
+ "wmax": 2318.0,
+ "cap": 4096,
+ "parity_top": {
+  "molecules": 800,
+  "actions_per_mol": 17.10375,
+  "composite_share": 0.2896294672221004,
+  "ring_actions_per_mol": 0.12875,
+  "ring_action_share": 0.007527588979025068,
+  "distinct_ring_templates_used": 30,
+  "n_ring_templates": 111,
+  "ring_omega_min": 0.11044846470860184,
+  "ring_omega_median": 0.16927540059917612,
+  "ring_omega_max": 1.0
+ },
+ "all_at_ceiling": {
+  "molecules": 800,
+  "actions_per_mol": 16.84,
+  "composite_share": 0.2916419239904988,
+  "ring_actions_per_mol": 0.205,
+  "ring_action_share": 0.012173396674584324,
+  "distinct_ring_templates_used": 53,
+  "n_ring_templates": 111,
+  "ring_omega_min": 1.0,
+  "ring_omega_median": 1.0,
+  "ring_omega_max": 1.0
+ }
+}

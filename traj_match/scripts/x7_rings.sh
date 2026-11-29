@@ -1,50 +1,51 @@
 #!/bin/bash
-# X7: FragGrow's ring systems spliced into CompoGrow's fixed composite library.
+# X7b: FragGrow's ring systems spliced into CompoGrow's fixed library, WITH ring-contracted decomposition.
 #
-# The question. Three independent measurements say CompoGrow's vocabulary cannot express rings: its mined
-# templates are tree-shaped with FragGrow overlap 0-1 of 80 (6h), the LLM-proposed space contains 0 of 54
-# ring-bearing templates (6s), and the cause in every case is `max_size = 4` -- every 4-atom induced subgraph
-# of a benzene ring is a path, so the miner is forbidden from finding a ring rather than unable to represent
-# one. `decompose` keys off the INDUCED subgraph (compogrow.py:219) and `apply` writes an arbitrary edge
-# list, so a cyclic template is both matchable and generable. This supplies them by hand and asks whether the
-# one capability gap in the vocabulary is worth anything.
+# History of this script, because the design changed twice on measured evidence and the write-up needs it:
+#   v1 put 111 cyclic templates in the library and left the decomposer alone. Pre-flight measured them firing
+#      in 0.6% of actions. D33 raised their omega to parity; that bought 0.75%. The ceiling probe then set
+#      every ring to omega = 1, the hard maximum, and reached only 1.22% (6x).
+#   v2 (this) therefore changes the decomposition instead of the weights, per 6x: CompoGrow builds a BFS tree
+#      over atoms and offers a ring as one competing explanation, while FragGrow contracts ring systems into
+#      super-nodes so a ring is the only explanation of its atoms. tm/ring_contract.py gives CompoGrow that
+#      property. Validated at 10.39% of actions as rings (from 0.76%), act/mol 17.22 -> 12.80 toward
+#      FragGrow's 9.9, and 0/600 round-trip failures on both decomposers.
 #
-# CONTROL -- no new control runs. The existing fixed-T=3-freq group is the control:
-#   seed 0  e5/t3              FCD 2.2532  NSPDK 0.0020134
-#   seed 1  e10_fix_freq_s1    FCD 2.1809  NSPDK 0.0021712
-#   seed 2  e10_fix_freq_s2    FCD 2.3734  NSPDK 0.0019259
-#   mean               FCD 2.2692 +- 0.0972      NSPDK 0.0020368 +- 0.0001233   (ref test, n=10000, 200 steps)
-# This is a PAIRED design: seed s here loads the ring-spliced version of the same `compogrow_freq_s$s`
-# library that control seed s used, so the only difference between the two groups is the ring templates.
-# Validity of reusing the control rests on CHECK A of x7_preflight.py (raising max_size 4 -> 6 must leave the
-# decomposition bit-identical, since the mined library holds no template larger than 4). If CHECK A fails the
-# control is confounded and three matched max_size-6 control runs must be added before anything is concluded.
+# WHAT DIFFERS FROM THE CONTROL, stated honestly: four things, not one -- the 111 ring templates, the
+# contracted decomposition, max_size 6, and MAX_CAND 4096. The first two are the treatment; the last two are
+# required to make the first two expressible (6x: at max_size 4 a ring cannot be a template at all, and at
+# cap 64 the enumeration displaces small matching sets and costs 93x more). So this run CANNOT attribute a
+# result to the ring templates alone.
 #
-# PRE-REGISTERED RULE, fixed before any run exists. Per metric M in {FCD, NSPDK}, both lower-is-better:
-#   d = mean_control(M) - mean_X7(M)        positive means X7 is better
-#   s = pooled within-group sd (n = 3 and 3, df 4)
-#   WIN   d >= 2s
-#   NULL  |d| < 2s
-#   LOSS  d <= -2s
-# Reported per metric; a split verdict is reported as a split, not resolved by picking the favourable metric.
-# VOID if the ring templates never fire: traj_stats.json must show a nonzero ring-template share, else the
-# library is dead and the run measures nothing. Pre-flight CHECK B establishes this before launch.
+# SEQUENTIAL DESIGN, pre-registered. This 3-seed group answers "does the union beat its parents", which is
+# the question worth 14 GPU-h, against two already-measured arms:
+#      CompoGrow fixed T=3 freq   FCD 2.2692 +- 0.0972   NSPDK 0.0020368 +- 0.0001233   (6r, n=3)
+#      FragGrow                   FCD 2.509  +- 0.079    NSPDK 0.00245   +- 0.00023     (6r, n=3)
+# Per metric M in {FCD, NSPDK}, both lower-is-better: d = mean_control - mean_X7b, s = pooled within-group
+# sd (df 4).  WIN d >= 2s;  NULL |d| < 2s;  LOSS d <= -2s.  Reported against BOTH parents; a split across
+# metrics is reported as a split and not resolved by choosing the favourable metric.
+# The attribution arm -- mined library only, contracted decomposition, same max_size and cap, which would
+# isolate the ring templates from the contraction -- is a further 14 GPU-h and is run ONLY if this group is
+# a WIN or an interesting NULL. Spending it up front would be spending it on an outcome we cannot predict.
 #
-# Honest prior, recorded in advance: FragGrow alone reaches 2.509 and CompoGrow alone 2.269, so the union is
-# not obviously additive -- it may dilute the frequency prior across a larger head. NULL is the expected
-# outcome; the reason to run it is that it is the only open experiment testing a capability gap rather than
-# a knob setting.
+# VOID unless traj_stats.json shows the ring regime holding in training (size-5/6 template usage; the mined
+# library holds only sizes 2-4, so any such usage is a ring).
+#
+# Honest prior, recorded in advance and unchanged from v1: NULL. FragGrow alone reaches 2.509 and CompoGrow
+# alone 2.269; the union may simply dilute the frequency prior across a larger head. What changed is that a
+# null is now interpretable, because the new actions are actually used.
 set -u
 R=/shared_data0/edonson/traj_match
 KD=~/.kai/bin/kai
 MOLS=${MOLS:-3500000}
-TMSTEPS=$(( MOLS / 128 ))          # 27343, matching every full-length run in the project
+TMSTEPS=$(( MOLS / 128 ))
 SAMPLES=${SAMPLES:-10000}
 SSTEPS=${SSTEPS:-200}
 SEEDS=${SEEDS:-"0 1 2"}
-MAXSIZE=${MAXSIZE:-6}              # needed so _subtrees enumerates the 5-6 atom sets a ring occupies
+MAXSIZE=${MAXSIZE:-6}
 TEMP=${TEMP:-3}
-CAPACITY=${CAPACITY:-256}          # unchanged, so the node head keeps the control's shape
+CAPACITY=${CAPACITY:-256}
+export TM_MAX_CAND=${TM_MAX_CAND:-4096}
 EV="/tmp/tmv/bin/python -I /home/edonson/traj_match/eval/eval_mol.py --data $R/data/zinc"
 export QUEUE=${QUEUE:-jacobrg-preemptible}
 export GPUTYPE=${GPUTYPE:-a100}
@@ -54,19 +55,24 @@ MAXGPU=${MAXGPU:-3}
 running() { $KD pods 2>/dev/null | grep -c "^edonson-tm-x7-r-.*\(Running\|Pending\|ContainerCreating\)"; }
 wait_for_slot() { while [ "$(running)" -ge "$MAXGPU" ]; do sleep 180; done; }
 
-# Refuse to launch on an unvalidated library: both failure modes are silent after the fact.
-PF=$R/x7/preflight.json
-if [ ! -f "$PF" ]; then echo "ABORT: $PF missing -- run scripts/x7_build.sh first"; exit 1; fi
+# Refuse to launch on an unvalidated decomposer. A decomposer that silently produces wrong trajectories
+# would train on corrupted targets and look like a negative result 14 GPU-h later.
+V=$R/x7/ring_validate.json
+if [ ! -f "$V" ]; then echo "ABORT: $V missing -- run tm/ring_validate.py first"; exit 1; fi
 python3 -c "
 import json,sys
-p=json.load(open('$PF'))
-if not p.get('check_a_pass'): sys.exit('ABORT: CHECK A failed -- max_size 6 changes the decomposition, the control is confounded')
-if not p.get('check_b_pass'): sys.exit('ABORT: CHECK B failed -- ring templates never fire, the library is dead')
-print('preflight ok: %d templates, %d ring-bearing, ring share %.1f%% of actions'
-      % (p['n_templates'], p['n_ring_templates'], 100*p['ring_action_share']))
+v=json.load(open('$V'))
+c=v['contracted']; o=v['original']
+if o['round_trip_failures'] or c['round_trip_failures']:
+    sys.exit('ABORT: round-trip failures (original %d, contracted %d) -- trajectories are not exact'
+             % (o['round_trip_failures'], c['round_trip_failures']))
+if c['ring_action_share'] <= 0.05:
+    sys.exit('ABORT: ring share %.3f%% -- contraction did not take effect' % (100*c['ring_action_share']))
+print('validated: round-trip 0 failures, rings %.2f%% of actions, act/mol %.2f, %d/%d templates used'
+      % (100*c['ring_action_share'], c['actions_per_mol'], c['distinct_ring_templates_used'], c['n_ring_templates']))
 " || exit 1
 
-echo "X7: $TMSTEPS steps at bs128; seeds='$SEEDS'; max_size=$MAXSIZE T=$TEMP capacity=$CAPACITY"
+echo "X7b: $TMSTEPS steps at bs128; seeds='$SEEDS'; max_size=$MAXSIZE T=$TEMP MAX_CAND=$TM_MAX_CAND"
 for s in $SEEDS; do
   LIB=$R/x7/lib_rings_s$s.json
   [ -f "$LIB" ] || { echo "skip seed $s: $LIB missing"; continue; }
@@ -75,8 +81,9 @@ for s in $SEEDS; do
   [ -f "$out/metrics.json" ] && { echo "skip $tag (done)"; continue; }
   mkdir -p "$out"
   cmd="cd /home/edonson/traj_match/tm && /tmp/tmv/bin/pip -q install fcd_torch eden-kernel 2>&1|tail -1; \
-/tmp/tmv/bin/python -I train_tm.py --space compogrow --out $out --seed $s --bs 128 --steps $TMSTEPS \
- --workers 8 --max_minutes 440 --sample_n $SAMPLES --sample_steps $SSTEPS \
+TM_MAX_CAND=$TM_MAX_CAND /tmp/tmv/bin/python -I train_ring.py --space compogrow --out $out --seed $s \
+ --bs 128 --steps $TMSTEPS --workers 8 --max_minutes 440 --sample_n $SAMPLES --sample_steps $SSTEPS \
+ --check_masks 200 \
  --lib_json $LIB --grow_every 0 --max_size $MAXSIZE --temperature $TEMP --lib_capacity $CAPACITY \
 && cp $out/samples_${SAMPLES}_s${SSTEPS}.pkl $out/gen.pkl \
 && $EV --gen $out/gen.pkl --out $out/metrics.json \
@@ -86,4 +93,4 @@ for s in $SEEDS; do
     && echo "$(date -u +%FT%TZ) launched $tag" || echo "$(date -u +%FT%TZ) FAILED to launch $tag"
   sleep 20
 done
-echo "X7 all launched"
+echo "X7b all launched"

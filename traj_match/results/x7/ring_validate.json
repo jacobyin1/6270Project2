@@ -1,0 +1,40 @@
+{
+ "cap": 4096,
+ "n": 600,
+ "original": {
+  "label": "original decompose",
+  "molecules": 600,
+  "refused": 0,
+  "round_trip_failures": 0,
+  "examples": [],
+  "actions_per_mol": 17.216666666666665,
+  "composite_share": 0.2899322362052275,
+  "ring_actions_per_mol": 0.13166666666666665,
+  "ring_action_share": 0.0076476282671829625,
+  "distinct_ring_templates_used": 27,
+  "n_ring_templates": 111,
+  "seconds_per_1000": 170.94397942225137
+ },
+ "contracted": {
+  "label": "ring-contracted",
+  "molecules": 600,
+  "refused": 0,
+  "round_trip_failures": 0,
+  "examples": [],
+  "actions_per_mol": 12.798333333333334,
+  "composite_share": 0.35551504102096626,
+  "ring_actions_per_mol": 1.33,
+  "ring_action_share": 0.10391978122151321,
+  "distinct_ring_templates_used": 79,
+  "n_ring_templates": 111,
+  "seconds_per_1000": 88.84605526924133
+ },
+ "detection": {
+  "molecules": 200,
+  "exact_agreement": 194,
+  "partial": 5,
+  "rdkit_ring_systems": 467,
+  "fast_ring_systems": 461
+ },
+ "verdict_launch": true
+}

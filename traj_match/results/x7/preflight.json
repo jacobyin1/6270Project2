@@ -1,0 +1,14 @@
+{
+ "check_a_identical": 955,
+ "check_a_n": 1500,
+ "check_a_pass": false,
+ "n_templates": 191,
+ "n_ring_templates": 111,
+ "molecules": 1500,
+ "actions_per_mol": 17.308,
+ "composite_share": 0.2853401124720746,
+ "ring_action_share": 0.005662121562283337,
+ "ring_actions_per_mol": 0.098,
+ "distinct_ring_templates_used": 35,
+ "check_b_pass": true
+}

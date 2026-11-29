@@ -1,0 +1,68 @@
+{
+ "MAX_CAND_default": 64,
+ "cap_ms4_64": {
+  "max_size": 4,
+  "cap": 64,
+  "anchor_calls": 12466,
+  "cap_bound": 22,
+  "cap_bound_frac": 0.001764800256698219,
+  "mean_pool": 8.720920904861222,
+  "max_pool": 64
+ },
+ "cap_ms6_64": {
+  "max_size": 6,
+  "cap": 64,
+  "anchor_calls": 12466,
+  "cap_bound": 812,
+  "cap_bound_frac": 0.06513717311086155,
+  "mean_pool": 16.38087598267287,
+  "max_pool": 64
+ },
+ "cap_ms6_big": {
+  "max_size": 6,
+  "cap": 4096,
+  "anchor_calls": 12466,
+  "cap_bound": 0,
+  "cap_bound_frac": 0.0,
+  "mean_pool": 19.26929247553345,
+  "max_pool": 415
+ },
+ "noop_ms6_cap64": {
+  "identical": 513,
+  "n": 800
+ },
+ "noop_ms6_capbig": {
+  "identical": 800,
+  "n": 800
+ },
+ "seconds_per_1000_decomp": {
+  "ms4_cap64": 1.56968355178833,
+  "ms6_cap64": 145.4311004281044,
+  "ms6_capbig": 26.254613995552063,
+  "ms4_capbig": 0.8039510250091553
+ },
+ "rings_cap64": {
+  "cap": 64,
+  "molecules": 800,
+  "ring_available_in_molecules": 718,
+  "ring_available_frac": 0.8975,
+  "ring_actions": 87,
+  "ring_actions_per_mol": 0.10875,
+  "ring_action_share": 0.006268463145759781,
+  "omega_median": 0.3980231212066699,
+  "omega_max": 1.0,
+  "omega_min": 0.11044846470860184
+ },
+ "rings_capbig": {
+  "cap": 4096,
+  "molecules": 800,
+  "ring_available_in_molecules": 746,
+  "ring_available_frac": 0.9325,
+  "ring_actions": 103,
+  "ring_actions_per_mol": 0.12875,
+  "ring_action_share": 0.007527588979025068,
+  "omega_median": 0.3980231212066699,
+  "omega_max": 1.0,
+  "omega_min": 0.11044846470860184
+ }
+}

@@ -318,7 +318,8 @@ budget-limited (80.6 vs 98.8 published, limitation L2), so a win over it would p
 | E2 | Idea 1 rungs 2-3: initial LLM proposals, then feedback refinement without policy updates | §4.3, ablation 3 | ~54 GPU-h | **done 2026-11-27: rounds 0-2, 33 libraries scored; feedback raises the floor, not the ceiling, see §6l** |
 | E3 | Idea 1 rung 4: GRPO-optimized proposals | §4.3, ablation 3 | ~65 GPU-h | **NOT RUN -- three independent pre-registered gates failed: E0 proxy fidelity (D23), static library statistics (§6p, §6s), and the proxy's own noise floor and its null discrimination (§6t, §6u). Reported as a three-gate negative, D31** |
 | E12 | the proxy seed-noise gate: one library re-scored at 4 seeds | gate for E2/E3 | ~1 GPU-h | **done 2026-11-28: FAIL. Seed sd 2.92 exceeds the across-library sd 1.58; the 781-step reward cannot resolve libraries. See §6t** |
-| X7 | FragGrow ring systems spliced into CompoGrow's fixed library (111 cyclic templates, parity omega), `--max_size 6 --temperature 3`, 3 seeds paired with the fixed-T=3-freq control | §6h/§6s capability gap | ~14 GPU-h | **in progress 2026-11-29: libraries built, pre-flight re-running after a flaw in CHECK A. Design, D33 and the pre-registered rule in §6w** |
+| X7 | FragGrow ring systems in CompoGrow's fixed library, library-only (no decomposition change) | §6h/§6s capability gap | 0 GPU-h | **NOT RUN -- pre-flight killed it: rings reach 1.22% of actions at the hard omega ceiling, so its null would be uninterpretable (§6x). Superseded by X7b** |
+| X7b | the same 111 cyclic templates WITH ring-contracted decomposition (`tm/ring_contract.py`), `--max_size 6 --temperature 3 --MAX_CAND 4096`, 3 seeds | §6x follow-up (D34) | ~14 GPU-h | **running 2026-11-29: validated at 10.39% of actions as rings (from 0.76%), act/mol 12.80, 0/600 round-trip failures. Judged against both parents; attribution arm conditional. See §6y** |
 | E13 | the proxy discrimination gate: 2 libraries (13 vs 1 template) x 3 seeds at 3000 steps, `--ema 0.999` | gate for E2/E3, X6 of §6t | ~3 GPU-h | **done 2026-11-28: FAIL (5/6 run, verdict provably final). Noise fell 9.6x and FCD improved 2.4x, but d/s = 0.019 -- at a precise budget the libraries are indistinguishable. See §6u, D32** |
 | E4 | Quality-compute curves on learned libraries (NFE 25-800) + discovery-cost accounting and break-even volume | §6.3, ablation 5 | ~5 GPU-h | **done 2026-11-28: 36/36. All methods DEGRADE past their optimum; FCD favours FragGrow on wall-clock, NSPDK favours CompoGrow; two-stage costs 6.86 GPU-h vs ~3.3 (§6r)** |
 | E5 | Actions vs trajectories: hold library fixed, sweep the Eq. 16 omega temperature T = 1/2/3/5 plus uniform-frontier | ablation 4 | ~23 GPU-h | **done 2026-11-27: 5/5. Interior optimum at T=3; T>=3 beats every baseline on FCD and NSPDK. Main Idea-2 result, see §6j/§6n** |
@@ -2256,3 +2257,177 @@ shows size-5/6 template usage, since the mined library contains only sizes 2-4 a
 union is not obviously additive and may dilute the frequency prior across a larger head. The reason to run
 it is that it is the only open experiment testing a capability gap rather than a knob setting, and the gap
 was measured three independent ways.
+
+## 6x. Why CompoGrow cannot use rings however they are weighted: the FragGrow gap is the decomposition, not the library
+
+X7's pre-flight and two CPU diagnostics (`tm/x7_diag.py`, `tm/x7_omega_probe.py`) answered a question the
+planned 14 GPU-h training run would have answered worse. No GPU training was spent.
+
+### Finding 1: `max_size` is not additive under the enumeration budget, and the fix is free
+
+`_subtrees` is depth-first (`frontier.pop()`, `compogrow.py:121`) under `MAX_CAND = 64` enumerated sets per
+anchor. At `max_size 6` the search dives deeper before exhausting, so the budget is spent on large sets and
+**the small matching ones a `max_size 4` run would have seen are displaced, not supplemented.**
+
+| setting | cap binds | seconds per 1000 decompositions |
+|---|---|---|
+| `max_size 4`, cap 64 -- the control's setting | 0.2% of 12466 anchors | **1.57** |
+| `max_size 6`, cap 64 | 6.5% | 145.43 |
+| `max_size 6`, cap 4096 | **0.0%** (max pool 415) | 26.25 |
+| `max_size 4`, cap 4096 | 0.0% | 0.80 |
+
+- Mined library, `max_size` 4 vs 6 **at cap 64: 513/800 identical**. At **cap 4096: 800/800 identical.**
+- So raising the cap until it stops binding makes `max_size 6` a genuine no-op on the mined library, the
+  existing fixed-T=3-freq runs stay a valid control, and X7 costs 14 GPU-h rather than 28. CHECK A's failure
+  was a property of the code, not of the check -- unlike the first version of it (§6w).
+- `max_size 6` at the **default** cap is infeasible at full length regardless: 145 s/1000 over 3.5M
+  decompositions is ~141 CPU-hours, far past the 8 h job limit. Any future `max_size > 4` work must raise
+  `MAX_CAND`, and that is worth recording as a reusable fact about this codebase.
+
+### Finding 2: rings are available and still never chosen, and omega cannot change it
+
+| ring weighting | ring omega (min / median / max) | ring actions/mol | share of actions | templates used |
+|---|---|---|---|---|
+| fitted frequency | 0.110 / 0.169 / 1.000 | 0.098 | **0.6%** | 35 of 111 |
+| parity, D33 (top ring at `wmax`) | 0.110 / 0.169 / 1.000 | 0.129 | **0.75%** | 30 of 111 |
+| **ceiling: every ring at omega = 1** | 1.000 / 1.000 / 1.000 | 0.205 | **1.22%** | 53 of 111 |
+
+omega is `(w / wmax)^(1/T)` and no weight exceeds `wmax`, so **omega = 1 is a hard ceiling** -- the same
+preference a primitive always carries. Pushing the median ring from 0.169 to 1.000, a ~6x increase, bought
+**1.6x** more usage and stopped at 1.22% of actions. Rings are available in **93% of molecules**, so this is
+not an availability problem either, in the sense of the template being absent from the candidate list.
+
+### The mechanism, and why it is the answer to §6h
+
+Three measured constraints compose, and none is a weighting:
+
+1. **20% of ring systems exceed 6 atoms** -- the fused systems. Reaching them needs `max_size >= 10`, and at
+   `max_size 6` enumeration already costs 26 s/1000 with a non-binding cap; the cost is combinatorial.
+2. **24% of ring systems contain the BFS root** and so cannot be a composite at all: `_subtrees` only yields
+   sets whose every member's tree parent lies in the set or at the anchor.
+3. Of what remains, a ring is **one competing explanation among several**. At an anchor offering a ring, the
+   candidate list also holds the mined templates that match plus a primitive at omega = 1 for every pending
+   child. One candidate at omega = 1 against a sum of 3-5 gives P ~ 0.27 per opportunity, and there are
+   ~0.8 expressible ring opportunities per molecule -- predicting ~0.2 ring actions/mol, which is exactly
+   what the ceiling row measures.
+
+**Even at P = 1 per opportunity the ceiling would be ~0.8 ring actions per molecule, about 5% of actions.
+FragGrow uses ~2.5 of its 9.9 actions per molecule as ring systems, 25%.** The 20x gap is not closable by
+any weight.
+
+The reason is structural and visible in FragGrow's own design: it **contracts every ring system into a
+super-node before building its tree** (`fraggrow.py` docstring), so a ring there is the *only* possible
+explanation of those atoms. CompoGrow builds a BFS tree over atoms and offers a ring as one subtree
+explanation competing with every other, which the decomposition distribution rarely selects.
+
+**This revises §6h.** The FragGrow gap was recorded there as a *vocabulary* gap -- CompoGrow's templates are
+tree-shaped, overlap FragGrow 0-1 of 80 -- and §6s and §6v attributed the absence of ring templates to
+`max_size = 4`. That attribution is correct for why rings are **missing from the library** and incomplete as
+an explanation of the gap: supplying 111 cyclic templates and weighting them at the ceiling still yields
+1.22% ring usage. **The gap is in the decomposition algorithm, not in the library, and `max_size` is only
+the reason the miner never surfaces the templates.** A hand-supplied library cannot repair it.
+
+### Consequence for X7 as authorised
+
+X7 as specified -- rings in the fixed library, parity omega, 3 seeds, 14 GPU-h -- would run at 0.75% ring
+usage, or 1.22% at the ceiling. Its null is predictable in advance and, worse, uninterpretable as a
+statement about ring actions: it would measure a vocabulary whose new actions are almost never used. The
+three options, costed, are put to the user rather than chosen unilaterally, since one wastes GPU time and
+another expands scope into a code change that was not authorised.
+
+## 6y. X7b launched: ring-contracted decomposition. D34, and what this run can and cannot attribute
+
+User decision 2026-11-29, offered the three options §6x costed: **implement ring contraction.** §6x had shown
+that no weighting makes CompoGrow use ring templates -- 1.22% of actions at the hard omega ceiling against
+FragGrow's ~25% -- because the gap is in the decomposition algorithm, not the library.
+
+### D34: the decomposition is changed, additively, in exactly three places
+
+`tm/ring_contract.py` (new) gives CompoGrow the property FragGrow gets from contracting ring systems into
+super-nodes, through the three changes that produce it and no others. Each one removes a constraint §6x
+measured:
+
+1. **Root outside rings.** `decompose` starts from one atom and a ring containing it can never be a
+   composite, since `_subtrees` only yields sets whose every member's tree parent lies in the set or at the
+   anchor. §6x measured this excluding **24%** of ring systems. The root is now drawn from atoms in no ring
+   system, falling back to any atom when a molecule has none.
+2. **Single entry per ring.** A ring reached from two different outside atoms has members whose tree parent
+   lies outside, which again makes the whole-ring set unenumerable. The BFS refuses to enter a ring system
+   from outside once any of its atoms is in the tree; the refused bond becomes an ordinary ring-closure
+   primitive, exactly as it would have. This is what contraction does to the tree, without building a
+   contracted graph.
+3. **Ring actions are mandatory, not offered.** When a full ring system's template is in the library and its
+   atoms are all uncovered, it is taken. Several ring candidates at one anchor are still resolved by omega;
+   the choice removed is ring-versus-not, which is the choice FragGrow does not have.
+
+`creator`, `covered`, `consumed`, `prereq` and the trailing ring-closure pass are reused **unchanged**,
+because the training code depends on their exact semantics and a divergence there would be invisible in the
+metrics. `compogrow.py` and `train_tm.py` are **not modified**: `tm/train_ring.py` binds the method and then
+calls `train_tm.main()`, which keeps `--space compogrow`'s library loading, checkpoint restore, head sizing
+and mask machinery working as they are.
+
+Ring detection is 2-edge-connected components via an O(V+E) bridge search, not FragGrow's rdkit SSSR plus
+merge, which is far too slow for 3.5M decompositions. **Measured disagreement: exact agreement on 194 of 200
+molecules, 461 ring systems against rdkit's 467.** It merges spiro pairs into one component, which at
+`max_size 6` is too large and skipped, so the error is always *fewer* ring opportunities than FragGrow has,
+never more.
+
+### Validation: the trajectory contract, checked rather than assumed
+
+`tm/ring_validate.py` replays every action through the space's own `init_state`/`apply` and requires exact
+reconstruction of the target -- atom types, every bond, and no extra atoms -- on both decomposers so a
+failure can be attributed. A decomposer that silently produced wrong trajectories would train a model on
+corrupted targets and surface only as poor metrics 14 GPU-h later, indistinguishable from a real negative.
+
+| | original decompose | ring-contracted |
+|---|---|---|
+| round-trip failures | **0 / 600** | **0 / 600** |
+| molecules refused | 0 | 0 |
+| ring actions per molecule | 0.132 | **1.330** |
+| ring share of all actions | 0.76% | **10.39%** |
+| distinct ring templates used | 27 of 111 | **79 of 111** |
+| actions per molecule | 17.22 | **12.80** |
+
+A 13.7x increase in ring usage, and act/mol falls from 17.22 toward FragGrow's 9.9 exactly as predicted,
+since each ring action replaces five or six atom actions. The launcher refuses to submit unless round-trip
+failures are zero and the ring share exceeds 5%, so neither failure mode can reach a GPU silently.
+
+10.39% is short of FragGrow's ~25%, and the remaining gap is accounted for: ~20% of ring systems are fused
+and exceed `max_size 6`, the library holds 111 of 242 distinct ring templates seen (the `count >= 5` filter),
+and `canon_order` falls back to a primitive when canonicalisation disagrees.
+
+### What this run can and cannot attribute
+
+**X7b differs from the control in four ways, not one:** the 111 ring templates, the contracted
+decomposition, `max_size 6`, and `MAX_CAND 4096`. The last two are not free choices -- at `max_size 4` a
+ring cannot be a template at all, and at cap 64 the enumeration displaces small matching sets and costs 93x
+more (§6x). **This group therefore cannot attribute a result to the ring templates alone, and must not be
+written up as if it could.**
+
+What it does answer, which is the question worth 14 GPU-h: **does the union beat its parents**, both already
+measured at n = 3 (§6r):
+
+- CompoGrow fixed T=3 freq: FCD 2.2692 +- 0.0972, NSPDK 0.0020368 +- 0.0001233
+- FragGrow: FCD 2.509 +- 0.079, NSPDK 0.00245 +- 0.00023
+
+Pre-registered, per metric M in {FCD, NSPDK}, both lower-is-better: `d = mean_parent - mean_X7b`, `s` =
+pooled within-group sd (df 4). **WIN d >= 2s; NULL |d| < 2s; LOSS d <= -2s**, reported against both parents,
+a split across metrics reported as a split. **VOID** unless `traj_stats.json` shows size-5/6 template usage
+in training, since the mined library holds only sizes 2-4.
+
+**Sequential design, pre-registered.** The attribution arm -- mined library only, contracted decomposition,
+same `max_size` and cap, isolating the ring templates from the contraction -- is a further 14 GPU-h and runs
+**only** if this group is a WIN or an interesting NULL. Committing it up front would spend it on an outcome
+that cannot be predicted.
+
+**Honest prior, unchanged from §6w: NULL.** FragGrow alone reaches 2.509 and CompoGrow alone 2.269; the union
+may simply dilute the frequency prior across a larger head. What changed is that a null is now
+*interpretable*, because the new actions are actually used -- which is precisely what the three pre-flight
+measurements bought.
+
+### A reusable fact about this codebase
+
+`MAX_CAND = 64` with a depth-first `_subtrees` means **`max_size` is not additive**: raising it displaces
+small candidate sets rather than supplementing them (513/800 identical at cap 64, 800/800 at cap 4096) and
+costs 93x more time (145 s/1000 against 1.57). Any future work above `max_size 4` must raise the cap, and
+E7's twice-declined `max_size 6` discovery (D26) was therefore more expensive than its estimate assumed.
