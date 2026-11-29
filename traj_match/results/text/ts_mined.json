@@ -1,0 +1,3516 @@
+{
+"meta": {
+"source": "mined",
+"n_sentences": 300000,
+"candidates": 63299,
+"frames_before_pmi_filter": 77381,
+"kept": 256,
+"kept_phrases": 151,
+"kept_frames": 105
+},
+"templates": [
+{
+"pieces": [
+[
+531,
+11,
+366
+]
+],
+"count": 16883,
+"score": 33766,
+"kind": "phrase",
+"text": " said, \""
+},
+{
+"pieces": [
+[
+7454,
+2402,
+257,
+640
+]
+],
+"count": 9952,
+"score": 29856,
+"kind": "phrase",
+"text": "Once upon a time"
+},
+{
+"pieces": [
+[
+2402,
+257,
+640,
+11
+]
+],
+"count": 9136,
+"score": 27408,
+"kind": "phrase",
+"text": " upon a time,"
+},
+{
+"pieces": [
+[
+3198,
+1110,
+11
+]
+],
+"count": 13539,
+"score": 27078,
+"kind": "phrase",
+"text": "One day,"
+},
+{
+"pieces": [
+[
+11,
+612,
+373,
+257
+]
+],
+"count": 8334,
+"score": 25002,
+"kind": "phrase",
+"text": ", there was a"
+},
+{
+"pieces": [
+[
+11,
+366
+]
+],
+"count": 22805,
+"score": 22805,
+"kind": "phrase",
+"text": ", \""
+},
+{
+"pieces": [
+[
+7454
+],
+[
+257
+]
+],
+"count": 22212,
+"score": 22212,
+"kind": "frame",
+"pmi": 2.72646187996162,
+"text": "Once \u2026  a"
+},
+{
+"pieces": [
+[
+257,
+640,
+11,
+612
+]
+],
+"count": 7242,
+"score": 21726,
+"kind": "phrase",
+"text": " a time, there"
+},
+{
+"pieces": [
+[
+640,
+11,
+612,
+373
+]
+],
+"count": 7068,
+"score": 21204,
+"kind": "phrase",
+"text": " time, there was"
+},
+{
+"pieces": [
+[
+2402,
+257,
+640
+]
+],
+"count": 9952,
+"score": 19904,
+"kind": "phrase",
+"text": " upon a time"
+},
+{
+"pieces": [
+[
+7454,
+2402,
+257
+]
+],
+"count": 9952,
+"score": 19904,
+"kind": "phrase",
+"text": "Once upon a"
+},
+{
+"pieces": [
+[
+290,
+531,
+11,
+366
+]
+],
+"count": 6604,
+"score": 19812,
+"kind": "phrase",
+"text": " and said, \""
+},
+{
+"pieces": [
+[
+257
+],
+[
+3706
+]
+],
+"count": 19459,
+"score": 19459,
+"kind": "frame",
+"pmi": 2.400072305556173,
+"text": " a \u2026  named"
+},
+{
+"pieces": [
+[
+612,
+373,
+257
+]
+],
+"count": 9536,
+"score": 19072,
+"kind": "phrase",
+"text": " there was a"
+},
+{
+"pieces": [
+[
+2990
+],
+[
+290
+]
+],
+"count": 18446,
+"score": 18446,
+"kind": "frame",
+"pmi": 1.0859689607483733,
+"text": "They \u2026  and"
+},
+{
+"pieces": [
+[
+257,
+640,
+11
+]
+],
+"count": 9136,
+"score": 18272,
+"kind": "phrase",
+"text": " a time,"
+},
+{
+"pieces": [
+[
+531
+],
+[
+366
+]
+],
+"count": 17701,
+"score": 17701,
+"kind": "frame",
+"pmi": 2.975640740651577,
+"text": " said \u2026  \""
+},
+{
+"pieces": [
+[
+531,
+11
+]
+],
+"count": 17697,
+"score": 17697,
+"kind": "phrase",
+"text": " said,"
+},
+{
+"pieces": [
+[
+3198
+],
+[
+11
+]
+],
+"count": 17451,
+"score": 17451,
+"kind": "frame",
+"pmi": 1.6754771344328403,
+"text": "One \u2026 ,"
+},
+{
+"pieces": [
+[
+11,
+612,
+373
+]
+],
+"count": 8563,
+"score": 17126,
+"kind": "phrase",
+"text": ", there was"
+},
+{
+"pieces": [
+[
+1110,
+11
+]
+],
+"count": 16734,
+"score": 16734,
+"kind": "phrase",
+"text": " day,"
+},
+{
+"pieces": [
+[
+366
+],
+[
+11
+]
+],
+"count": 15015,
+"score": 15015,
+"kind": "frame",
+"pmi": 1.0658606069520855,
+"text": " \" \u2026 ,"
+},
+{
+"pieces": [
+[
+257,
+1263
+]
+],
+"count": 14630,
+"score": 14630,
+"kind": "phrase",
+"text": " a big"
+},
+{
+"pieces": [
+[
+373,
+257
+]
+],
+"count": 14490,
+"score": 14490,
+"kind": "phrase",
+"text": " was a"
+},
+{
+"pieces": [
+[
+640,
+11,
+612
+]
+],
+"count": 7242,
+"score": 14484,
+"kind": "phrase",
+"text": " time, there"
+},
+{
+"pieces": [
+[
+1110
+],
+[
+257
+]
+],
+"count": 14159,
+"score": 14159,
+"kind": "frame",
+"pmi": 1.360801546003323,
+"text": " day \u2026  a"
+},
+{
+"pieces": [
+[
+3198,
+1110,
+11,
+257
+]
+],
+"count": 4716,
+"score": 14148,
+"kind": "phrase",
+"text": "One day, a"
+},
+{
+"pieces": [
+[
+3198,
+1110
+]
+],
+"count": 13969,
+"score": 13969,
+"kind": "phrase",
+"text": "One day"
+},
+{
+"pieces": [
+[
+290,
+531,
+11
+]
+],
+"count": 6811,
+"score": 13622,
+"kind": "phrase",
+"text": " and said,"
+},
+{
+"pieces": [
+[
+3198
+],
+[
+257
+]
+],
+"count": 13576,
+"score": 13576,
+"kind": "frame",
+"pmi": 1.8659694825061026,
+"text": "One \u2026  a"
+},
+{
+"pieces": [
+[
+287,
+262
+]
+],
+"count": 13100,
+"score": 13100,
+"kind": "phrase",
+"text": " in the"
+},
+{
+"pieces": [
+[
+11
+],
+[
+3706
+]
+],
+"count": 12660,
+"score": 12660,
+"kind": "frame",
+"pmi": 1.5286242605581128,
+"text": ", \u2026  named"
+},
+{
+"pieces": [
+[
+1544
+],
+[
+284
+]
+],
+"count": 12550,
+"score": 12550,
+"kind": "frame",
+"pmi": 1.0932358235083328,
+"text": "He \u2026  to"
+},
+{
+"pieces": [
+[
+640
+],
+[
+257
+]
+],
+"count": 11941,
+"score": 11941,
+"kind": "frame",
+"pmi": 1.8741856673767734,
+"text": " time \u2026  a"
+},
+{
+"pieces": [
+[
+464
+],
+[
+373
+]
+],
+"count": 11908,
+"score": 11908,
+"kind": "frame",
+"pmi": 1.2170062404944388,
+"text": "The \u2026  was"
+},
+{
+"pieces": [
+[
+2402
+],
+[
+257
+]
+],
+"count": 11714,
+"score": 11714,
+"kind": "frame",
+"pmi": 2.1389880201668983,
+"text": " upon \u2026  a"
+},
+{
+"pieces": [
+[
+284
+],
+[
+351
+]
+],
+"count": 11467,
+"score": 11467,
+"kind": "frame",
+"pmi": 1.1605967006168654,
+"text": " to \u2026  with"
+},
+{
+"pieces": [
+[
+7454
+],
+[
+11
+]
+],
+"count": 11390,
+"score": 11390,
+"kind": "frame",
+"pmi": 1.6169792003032786,
+"text": "Once \u2026 ,"
+},
+{
+"pieces": [
+[
+257
+],
+[
+612
+]
+],
+"count": 11369,
+"score": 11369,
+"kind": "frame",
+"pmi": 1.84450590429617,
+"text": " a \u2026  there"
+},
+{
+"pieces": [
+[
+2402
+],
+[
+11
+]
+],
+"count": 11331,
+"score": 11331,
+"kind": "frame",
+"pmi": 1.6641598711596661,
+"text": " upon \u2026 ,"
+},
+{
+"pieces": [
+[
+11,
+290
+]
+],
+"count": 11258,
+"score": 11258,
+"kind": "phrase",
+"text": ", and"
+},
+{
+"pieces": [
+[
+11
+],
+[
+345
+]
+],
+"count": 11220,
+"score": 11220,
+"kind": "frame",
+"pmi": 1.0839577977938442,
+"text": ", \u2026  you"
+},
+{
+"pieces": [
+[
+612
+],
+[
+257
+]
+],
+"count": 11203,
+"score": 11203,
+"kind": "frame",
+"pmi": 1.8297971507257866,
+"text": " there \u2026  a"
+},
+{
+"pieces": [
+[
+284,
+262
+]
+],
+"count": 11065,
+"score": 11065,
+"kind": "phrase",
+"text": " to the"
+},
+{
+"pieces": [
+[
+2227,
+284
+]
+],
+"count": 10918,
+"score": 10918,
+"kind": "phrase",
+"text": " wanted to"
+},
+{
+"pieces": [
+[
+284,
+711
+]
+],
+"count": 10618,
+"score": 10618,
+"kind": "phrase",
+"text": " to play"
+},
+{
+"pieces": [
+[
+11
+],
+[
+2474
+]
+],
+"count": 10318,
+"score": 10318,
+"kind": "frame",
+"pmi": 1.4507127418028578,
+"text": ", \u2026 !\""
+},
+{
+"pieces": [
+[
+612,
+373,
+257,
+1310
+]
+],
+"count": 3378,
+"score": 10134,
+"kind": "phrase",
+"text": " there was a little"
+},
+{
+"pieces": [
+[
+11
+],
+[
+1310
+]
+],
+"count": 10080,
+"score": 10080,
+"kind": "frame",
+"pmi": 1.1722395710832656,
+"text": ", \u2026  little"
+},
+{
+"pieces": [
+[
+11,
+475
+]
+],
+"count": 10007,
+"score": 10007,
+"kind": "phrase",
+"text": ", but"
+},
+{
+"pieces": [
+[
+284,
+711,
+351
+]
+],
+"count": 5001,
+"score": 10002,
+"kind": "phrase",
+"text": " to play with"
+},
+{
+"pieces": [
+[
+2402,
+257
+]
+],
+"count": 9974,
+"score": 9974,
+"kind": "phrase",
+"text": " upon a"
+},
+{
+"pieces": [
+[
+257,
+640
+]
+],
+"count": 9967,
+"score": 9967,
+"kind": "phrase",
+"text": " a time"
+},
+{
+"pieces": [
+[
+7454
+],
+[
+640
+]
+],
+"count": 9955,
+"score": 9955,
+"kind": "frame",
+"pmi": 3.87269591262215,
+"text": "Once \u2026  time"
+},
+{
+"pieces": [
+[
+612,
+373
+]
+],
+"count": 9954,
+"score": 9954,
+"kind": "phrase",
+"text": " there was"
+},
+{
+"pieces": [
+[
+2402
+],
+[
+640
+]
+],
+"count": 9953,
+"score": 9953,
+"kind": "frame",
+"pmi": 3.9248691042869654,
+"text": " upon \u2026  time"
+},
+{
+"pieces": [
+[
+7454,
+2402
+]
+],
+"count": 9952,
+"score": 9952,
+"kind": "phrase",
+"text": "Once upon"
+},
+{
+"pieces": [
+[
+11,
+612
+]
+],
+"count": 9777,
+"score": 9777,
+"kind": "phrase",
+"text": ", there"
+},
+{
+"pieces": [
+[
+640,
+11
+]
+],
+"count": 9749,
+"score": 9749,
+"kind": "phrase",
+"text": " time,"
+},
+{
+"pieces": [
+[
+1110,
+11,
+257
+]
+],
+"count": 4874,
+"score": 9748,
+"kind": "phrase",
+"text": " day, a"
+},
+{
+"pieces": [
+[
+7454
+],
+[
+612
+]
+],
+"count": 9695,
+"score": 9695,
+"kind": "frame",
+"pmi": 3.86563900412428,
+"text": "Once \u2026  there"
+},
+{
+"pieces": [
+[
+2402
+],
+[
+612
+]
+],
+"count": 9624,
+"score": 9624,
+"kind": "frame",
+"pmi": 3.910662810019091,
+"text": " upon \u2026  there"
+},
+{
+"pieces": [
+[
+11
+],
+[
+0
+]
+],
+"count": 9475,
+"score": 9475,
+"kind": "frame",
+"pmi": 1.3271406499698903,
+"text": ", \u2026 !"
+},
+{
+"pieces": [
+[
+3347
+],
+[
+284
+]
+],
+"count": 9349,
+"score": 9349,
+"kind": "frame",
+"pmi": 1.0172687447892022,
+"text": "She \u2026  to"
+},
+{
+"pieces": [
+[
+7454
+],
+[
+373
+]
+],
+"count": 9347,
+"score": 9347,
+"kind": "frame",
+"pmi": 2.210390101204093,
+"text": "Once \u2026  was"
+},
+{
+"pieces": [
+[
+640
+],
+[
+373
+]
+],
+"count": 8981,
+"score": 8981,
+"kind": "frame",
+"pmi": 1.938824513935726,
+"text": " time \u2026  was"
+},
+{
+"pieces": [
+[
+640
+],
+[
+612
+]
+],
+"count": 8847,
+"score": 8847,
+"kind": "frame",
+"pmi": 3.5424857481741805,
+"text": " time \u2026  there"
+},
+{
+"pieces": [
+[
+531,
+11,
+366,
+40
+]
+],
+"count": 2940,
+"score": 8820,
+"kind": "phrase",
+"text": " said, \"I"
+},
+{
+"pieces": [
+[
+257,
+1310
+]
+],
+"count": 8812,
+"score": 8812,
+"kind": "phrase",
+"text": " a little"
+},
+{
+"pieces": [
+[
+2402
+],
+[
+373
+]
+],
+"count": 8778,
+"score": 8778,
+"kind": "frame",
+"pmi": 2.1999573721867374,
+"text": " upon \u2026  was"
+},
+{
+"pieces": [
+[
+11
+],
+[
+526
+]
+],
+"count": 8294,
+"score": 8294,
+"kind": "frame",
+"pmi": 1.0581048168083327,
+"text": ", \u2026 .\""
+},
+{
+"pieces": [
+[
+11,
+257
+]
+],
+"count": 8215,
+"score": 8215,
+"kind": "phrase",
+"text": ", a"
+},
+{
+"pieces": [
+[
+373,
+845
+]
+],
+"count": 8164,
+"score": 8164,
+"kind": "phrase",
+"text": " was very"
+},
+{
+"pieces": [
+[
+3198
+],
+[
+262
+]
+],
+"count": 8067,
+"score": 8067,
+"kind": "frame",
+"pmi": 1.0189395960983134,
+"text": "One \u2026  the"
+},
+{
+"pieces": [
+[
+1
+],
+[
+11
+]
+],
+"count": 7868,
+"score": 7868,
+"kind": "frame",
+"pmi": 1.0359101870768896,
+"text": "\" \u2026 ,"
+},
+{
+"pieces": [
+[
+11,
+366,
+40
+]
+],
+"count": 3840,
+"score": 7680,
+"kind": "phrase",
+"text": ", \"I"
+},
+{
+"pieces": [
+[
+290,
+531
+]
+],
+"count": 7590,
+"score": 7590,
+"kind": "phrase",
+"text": " and said"
+},
+{
+"pieces": [
+[
+257,
+1310,
+2576,
+3706
+]
+],
+"count": 2505,
+"score": 7515,
+"kind": "phrase",
+"text": " a little girl named"
+},
+{
+"pieces": [
+[
+3347
+],
+[
+607
+]
+],
+"count": 7455,
+"score": 7455,
+"kind": "frame",
+"pmi": 2.1517746321644906,
+"text": "She \u2026  her"
+},
+{
+"pieces": [
+[
+1544
+],
+[
+465
+]
+],
+"count": 7447,
+"score": 7447,
+"kind": "frame",
+"pmi": 1.9531574769245157,
+"text": "He \u2026  his"
+},
+{
+"pieces": [
+[
+290,
+262
+]
+],
+"count": 7363,
+"score": 7363,
+"kind": "phrase",
+"text": " and the"
+},
+{
+"pieces": [
+[
+43,
+813
+]
+],
+"count": 7362,
+"score": 7362,
+"kind": "phrase",
+"text": "Lily"
+},
+{
+"pieces": [
+[
+373,
+257,
+1310
+]
+],
+"count": 3651,
+"score": 7302,
+"kind": "phrase",
+"text": " was a little"
+},
+{
+"pieces": [
+[
+2497,
+257
+]
+],
+"count": 7288,
+"score": 7288,
+"kind": "phrase",
+"text": " saw a"
+},
+{
+"pieces": [
+[
+11,
+262
+]
+],
+"count": 6929,
+"score": 6929,
+"kind": "phrase",
+"text": ", the"
+},
+{
+"pieces": [
+[
+366
+],
+[
+345
+]
+],
+"count": 6875,
+"score": 6875,
+"kind": "frame",
+"pmi": 2.3887179619430685,
+"text": " \" \u2026  you"
+},
+{
+"pieces": [
+[
+711,
+351
+]
+],
+"count": 6854,
+"score": 6854,
+"kind": "phrase",
+"text": " play with"
+},
+{
+"pieces": [
+[
+319,
+262
+]
+],
+"count": 6826,
+"score": 6826,
+"kind": "phrase",
+"text": " on the"
+},
+{
+"pieces": [
+[
+2497,
+257,
+1263
+]
+],
+"count": 3345,
+"score": 6690,
+"kind": "phrase",
+"text": " saw a big"
+},
+{
+"pieces": [
+[
+257
+],
+[
+2576
+]
+],
+"count": 6681,
+"score": 6681,
+"kind": "frame",
+"pmi": 1.8671911174268954,
+"text": " a \u2026  girl"
+},
+{
+"pieces": [
+[
+1110,
+11,
+257,
+1310
+]
+],
+"count": 2193,
+"score": 6579,
+"kind": "phrase",
+"text": " day, a little"
+},
+{
+"pieces": [
+[
+550,
+257
+]
+],
+"count": 6563,
+"score": 6563,
+"kind": "phrase",
+"text": " had a"
+},
+{
+"pieces": [
+[
+1310
+],
+[
+3706
+]
+],
+"count": 6332,
+"score": 6332,
+"kind": "frame",
+"pmi": 3.135234809475239,
+"text": " little \u2026  named"
+},
+{
+"pieces": [
+[
+7454
+],
+[
+3706
+]
+],
+"count": 6212,
+"score": 6212,
+"kind": "frame",
+"pmi": 3.438658687147059,
+"text": "Once \u2026  named"
+},
+{
+"pieces": [
+[
+1816
+],
+[
+262
+]
+],
+"count": 6207,
+"score": 6207,
+"kind": "frame",
+"pmi": 1.0877865648997136,
+"text": " went \u2026  the"
+},
+{
+"pieces": [
+[
+257,
+1310,
+2576
+]
+],
+"count": 3094,
+"score": 6188,
+"kind": "phrase",
+"text": " a little girl"
+},
+{
+"pieces": [
+[
+257,
+1310,
+2933,
+3706
+]
+],
+"count": 2059,
+"score": 6177,
+"kind": "phrase",
+"text": " a little boy named"
+},
+{
+"pieces": [
+[
+3198
+],
+[
+284
+]
+],
+"count": 6177,
+"score": 6177,
+"kind": "frame",
+"pmi": 1.0824145495638184,
+"text": "One \u2026  to"
+},
+{
+"pieces": [
+[
+2933,
+3706,
+5045
+]
+],
+"count": 3086,
+"score": 6172,
+"kind": "phrase",
+"text": " boy named Tim"
+},
+{
+"pieces": [
+[
+612
+],
+[
+3706
+]
+],
+"count": 6123,
+"score": 6123,
+"kind": "frame",
+"pmi": 3.212014308923377,
+"text": " there \u2026  named"
+},
+{
+"pieces": [
+[
+640
+],
+[
+3706
+]
+],
+"count": 6039,
+"score": 6039,
+"kind": "frame",
+"pmi": 3.178792831429649,
+"text": " time \u2026  named"
+},
+{
+"pieces": [
+[
+1310,
+2933,
+3706,
+5045
+]
+],
+"count": 2011,
+"score": 6033,
+"kind": "phrase",
+"text": " little boy named Tim"
+},
+{
+"pieces": [
+[
+2402
+],
+[
+3706
+]
+],
+"count": 6021,
+"score": 6021,
+"kind": "frame",
+"pmi": 3.4598032562599776,
+"text": " upon \u2026  named"
+},
+{
+"pieces": [
+[
+373
+],
+[
+3772
+]
+],
+"count": 6005,
+"score": 6005,
+"kind": "frame",
+"pmi": 1.3575961302873216,
+"text": " was \u2026  happy"
+},
+{
+"pieces": [
+[
+750,
+407
+]
+],
+"count": 5991,
+"score": 5991,
+"kind": "phrase",
+"text": " did not"
+},
+{
+"pieces": [
+[
+11,
+257,
+1310
+]
+],
+"count": 2994,
+"score": 5988,
+"kind": "phrase",
+"text": ", a little"
+},
+{
+"pieces": [
+[
+1816,
+284,
+262
+]
+],
+"count": 2957,
+"score": 5914,
+"kind": "phrase",
+"text": " went to the"
+},
+{
+"pieces": [
+[
+340,
+13
+]
+],
+"count": 5884,
+"score": 5884,
+"kind": "phrase",
+"text": " it."
+},
+{
+"pieces": [
+[
+257
+],
+[
+1310
+]
+],
+"count": 5883,
+"score": 5883,
+"kind": "frame",
+"pmi": 1.075338918060433,
+"text": " a \u2026  little"
+},
+{
+"pieces": [
+[
+257
+],
+[
+5045
+]
+],
+"count": 5741,
+"score": 5741,
+"kind": "frame",
+"pmi": 1.172455076742952,
+"text": " a \u2026  Tim"
+},
+{
+"pieces": [
+[
+373
+],
+[
+3706
+]
+],
+"count": 5723,
+"score": 5723,
+"kind": "frame",
+"pmi": 1.5257612294285068,
+"text": " was \u2026  named"
+},
+{
+"pieces": [
+[
+326,
+1110,
+319,
+11
+]
+],
+"count": 1903,
+"score": 5709,
+"kind": "phrase",
+"text": " that day on,"
+},
+{
+"pieces": [
+[
+1544
+],
+[
+340
+]
+],
+"count": 5679,
+"score": 5679,
+"kind": "frame",
+"pmi": 1.3805536648075531,
+"text": "He \u2026  it"
+},
+{
+"pieces": [
+[
+14967
+],
+[
+284
+]
+],
+"count": 5603,
+"score": 5603,
+"kind": "frame",
+"pmi": 1.0726608188276177,
+"text": "Tim \u2026  to"
+},
+{
+"pieces": [
+[
+340,
+373
+]
+],
+"count": 5587,
+"score": 5587,
+"kind": "phrase",
+"text": " it was"
+},
+{
+"pieces": [
+[
+1310,
+2576,
+3706
+]
+],
+"count": 2791,
+"score": 5582,
+"kind": "phrase",
+"text": " little girl named"
+},
+{
+"pieces": [
+[
+11,
+366,
+5297,
+11
+]
+],
+"count": 1841,
+"score": 5523,
+"kind": "phrase",
+"text": ", \"Yes,"
+},
+{
+"pieces": [
+[
+257
+],
+[
+2933
+]
+],
+"count": 5424,
+"score": 5424,
+"kind": "frame",
+"pmi": 1.7677659230225793,
+"text": " a \u2026  boy"
+},
+{
+"pieces": [
+[
+531
+],
+[
+345
+]
+],
+"count": 5379,
+"score": 5379,
+"kind": "frame",
+"pmi": 2.0939710809661647,
+"text": " said \u2026  you"
+},
+{
+"pieces": [
+[
+3772,
+13
+]
+],
+"count": 5287,
+"score": 5287,
+"kind": "phrase",
+"text": " happy."
+},
+{
+"pieces": [
+[
+290
+],
+[
+1978
+]
+],
+"count": 5258,
+"score": 5258,
+"kind": "frame",
+"pmi": 1.199102890843344,
+"text": " and \u2026  together"
+},
+{
+"pieces": [
+[
+531,
+11,
+366,
+5297
+]
+],
+"count": 1735,
+"score": 5205,
+"kind": "phrase",
+"text": " said, \"Yes"
+},
+{
+"pieces": [
+[
+11
+],
+[
+1701
+]
+],
+"count": 5163,
+"score": 5163,
+"kind": "frame",
+"pmi": 1.1771291094283254,
+"text": ", \u2026 ?\""
+},
+{
+"pieces": [
+[
+262,
+3952,
+13
+]
+],
+"count": 2575,
+"score": 5150,
+"kind": "phrase",
+"text": " the park."
+},
+{
+"pieces": [
+[
+13541,
+290,
+531,
+11
+]
+],
+"count": 1716,
+"score": 5148,
+"kind": "phrase",
+"text": " smiled and said,"
+},
+{
+"pieces": [
+[
+11
+],
+[
+460
+]
+],
+"count": 5143,
+"score": 5143,
+"kind": "frame",
+"pmi": 1.143712665076841,
+"text": ", \u2026  can"
+},
+{
+"pieces": [
+[
+1816,
+284
+]
+],
+"count": 5129,
+"score": 5129,
+"kind": "phrase",
+"text": " went to"
+},
+{
+"pieces": [
+[
+2460,
+13
+]
+],
+"count": 5124,
+"score": 5124,
+"kind": "phrase",
+"text": " friends."
+},
+{
+"pieces": [
+[
+262,
+3952
+]
+],
+"count": 5091,
+"score": 5091,
+"kind": "phrase",
+"text": " the park"
+},
+{
+"pieces": [
+[
+351,
+262
+]
+],
+"count": 5034,
+"score": 5034,
+"kind": "phrase",
+"text": " with the"
+},
+{
+"pieces": [
+[
+11
+],
+[
+314
+]
+],
+"count": 5019,
+"score": 5019,
+"kind": "frame",
+"pmi": 1.313284923274221,
+"text": ", \u2026  I"
+},
+{
+"pieces": [
+[
+373,
+845,
+3772
+]
+],
+"count": 2457,
+"score": 4914,
+"kind": "phrase",
+"text": " was very happy"
+},
+{
+"pieces": [
+[
+257,
+640,
+11,
+287
+]
+],
+"count": 1631,
+"score": 4893,
+"kind": "phrase",
+"text": " a time, in"
+},
+{
+"pieces": [
+[
+464
+],
+[
+366
+]
+],
+"count": 4811,
+"score": 4811,
+"kind": "frame",
+"pmi": 1.3141759385899063,
+"text": "The \u2026  \""
+},
+{
+"pieces": [
+[
+1026,
+373
+]
+],
+"count": 4809,
+"score": 4809,
+"kind": "phrase",
+"text": "It was"
+},
+{
+"pieces": [
+[
+1310,
+2576
+]
+],
+"count": 4807,
+"score": 4807,
+"kind": "phrase",
+"text": " little girl"
+},
+{
+"pieces": [
+[
+640,
+11,
+287,
+257
+]
+],
+"count": 1601,
+"score": 4803,
+"kind": "phrase",
+"text": " time, in a"
+},
+{
+"pieces": [
+[
+11
+],
+[
+2576
+]
+],
+"count": 4789,
+"score": 4789,
+"kind": "frame",
+"pmi": 1.0926592881059565,
+"text": ", \u2026  girl"
+},
+{
+"pieces": [
+[
+4863,
+326,
+1110,
+319
+]
+],
+"count": 1592,
+"score": 4776,
+"kind": "phrase",
+"text": "From that day on"
+},
+{
+"pieces": [
+[
+373
+],
+[
+1310
+]
+],
+"count": 4768,
+"score": 4768,
+"kind": "frame",
+"pmi": 1.2147044803625502,
+"text": " was \u2026  little"
+},
+{
+"pieces": [
+[
+257,
+1310,
+2933
+]
+],
+"count": 2359,
+"score": 4718,
+"kind": "phrase",
+"text": " a little boy"
+},
+{
+"pieces": [
+[
+286,
+262
+]
+],
+"count": 4708,
+"score": 4708,
+"kind": "phrase",
+"text": " of the"
+},
+{
+"pieces": [
+[
+11,
+339
+]
+],
+"count": 4674,
+"score": 4674,
+"kind": "phrase",
+"text": ", he"
+},
+{
+"pieces": [
+[
+2067,
+284
+]
+],
+"count": 4655,
+"score": 4655,
+"kind": "phrase",
+"text": " started to"
+},
+{
+"pieces": [
+[
+6151,
+284
+]
+],
+"count": 4648,
+"score": 4648,
+"kind": "phrase",
+"text": " loved to"
+},
+{
+"pieces": [
+[
+11,
+5045
+]
+],
+"count": 4612,
+"score": 4612,
+"kind": "phrase",
+"text": ", Tim"
+},
+{
+"pieces": [
+[
+373,
+523
+]
+],
+"count": 4587,
+"score": 4587,
+"kind": "phrase",
+"text": " was so"
+},
+{
+"pieces": [
+[
+11,
+475,
+339
+]
+],
+"count": 2286,
+"score": 4572,
+"kind": "phrase",
+"text": ", but he"
+},
+{
+"pieces": [
+[
+11,
+484
+]
+],
+"count": 4460,
+"score": 4460,
+"kind": "phrase",
+"text": ", they"
+},
+{
+"pieces": [
+[
+1310,
+2933,
+3706
+]
+],
+"count": 2229,
+"score": 4458,
+"kind": "phrase",
+"text": " little boy named"
+},
+{
+"pieces": [
+[
+11
+],
+[
+2933
+]
+],
+"count": 4447,
+"score": 4447,
+"kind": "frame",
+"pmi": 1.127576310174973,
+"text": ", \u2026  boy"
+},
+{
+"pieces": [
+[
+366
+],
+[
+2474
+]
+],
+"count": 4428,
+"score": 4428,
+"kind": "frame",
+"pmi": 2.399337234517929,
+"text": " \" \u2026 !\""
+},
+{
+"pieces": [
+[
+464
+],
+[
+531
+]
+],
+"count": 4410,
+"score": 4410,
+"kind": "frame",
+"pmi": 1.1777879446159703,
+"text": "The \u2026  said"
+},
+{
+"pieces": [
+[
+373,
+523,
+3772
+]
+],
+"count": 2195,
+"score": 4390,
+"kind": "phrase",
+"text": " was so happy"
+},
+{
+"pieces": [
+[
+2933,
+3706,
+5045,
+13
+]
+],
+"count": 1462,
+"score": 4386,
+"kind": "phrase",
+"text": " boy named Tim."
+},
+{
+"pieces": [
+[
+1544
+],
+[
+339
+]
+],
+"count": 4384,
+"score": 4384,
+"kind": "frame",
+"pmi": 1.5915722525991907,
+"text": "He \u2026  he"
+},
+{
+"pieces": [
+[
+373,
+257,
+1310,
+2576
+]
+],
+"count": 1451,
+"score": 4353,
+"kind": "phrase",
+"text": " was a little girl"
+},
+{
+"pieces": [
+[
+7454
+],
+[
+1310
+]
+],
+"count": 4351,
+"score": 4351,
+"kind": "frame",
+"pmi": 2.9540909501971218,
+"text": "Once \u2026  little"
+},
+{
+"pieces": [
+[
+43
+],
+[
+290
+]
+],
+"count": 4313,
+"score": 4313,
+"kind": "frame",
+"pmi": 1.097142157326488,
+"text": "L \u2026  and"
+},
+{
+"pieces": [
+[
+287,
+257
+]
+],
+"count": 4312,
+"score": 4312,
+"kind": "phrase",
+"text": " in a"
+},
+{
+"pieces": [
+[
+257,
+1263,
+11
+]
+],
+"count": 2155,
+"score": 4310,
+"kind": "phrase",
+"text": " a big,"
+},
+{
+"pieces": [
+[
+8288,
+284
+]
+],
+"count": 4266,
+"score": 4266,
+"kind": "phrase",
+"text": " liked to"
+},
+{
+"pieces": [
+[
+3347
+],
+[
+340
+]
+],
+"count": 4262,
+"score": 4262,
+"kind": "frame",
+"pmi": 1.3120012387381665,
+"text": "She \u2026  it"
+},
+{
+"pieces": [
+[
+11,
+290,
+484
+]
+],
+"count": 2113,
+"score": 4226,
+"kind": "phrase",
+"text": ", and they"
+},
+{
+"pieces": [
+[
+640
+],
+[
+1310
+]
+],
+"count": 4197,
+"score": 4197,
+"kind": "frame",
+"pmi": 2.686433845053299,
+"text": " time \u2026  little"
+},
+{
+"pieces": [
+[
+2402
+],
+[
+1310
+]
+],
+"count": 4163,
+"score": 4163,
+"kind": "frame",
+"pmi": 2.962295330588465,
+"text": " upon \u2026  little"
+},
+{
+"pieces": [
+[
+2990
+],
+[
+1978
+]
+],
+"count": 4132,
+"score": 4132,
+"kind": "frame",
+"pmi": 2.19919130636727,
+"text": "They \u2026  together"
+},
+{
+"pieces": [
+[
+612
+],
+[
+1310
+]
+],
+"count": 4130,
+"score": 4130,
+"kind": "frame",
+"pmi": 2.689749007998461,
+"text": " there \u2026  little"
+},
+{
+"pieces": [
+[
+3198
+],
+[
+3706
+]
+],
+"count": 4106,
+"score": 4106,
+"kind": "frame",
+"pmi": 2.6564618584492785,
+"text": "One \u2026  named"
+},
+{
+"pieces": [
+[
+1110
+],
+[
+3706
+]
+],
+"count": 4101,
+"score": 4101,
+"kind": "frame",
+"pmi": 2.10802851338877,
+"text": " day \u2026  named"
+},
+{
+"pieces": [
+[
+351,
+465
+]
+],
+"count": 4073,
+"score": 4073,
+"kind": "phrase",
+"text": " with his"
+},
+{
+"pieces": [
+[
+366
+],
+[
+526
+]
+],
+"count": 4064,
+"score": 4064,
+"kind": "frame",
+"pmi": 2.1393065859514633,
+"text": " \" \u2026 .\""
+},
+{
+"pieces": [
+[
+2990
+],
+[
+511
+]
+],
+"count": 4048,
+"score": 4048,
+"kind": "frame",
+"pmi": 2.3018631444867905,
+"text": "They \u2026  their"
+},
+{
+"pieces": [
+[
+2826
+],
+[
+262
+]
+],
+"count": 4045,
+"score": 4045,
+"kind": "frame",
+"pmi": 1.0363583854685634,
+"text": " played \u2026  the"
+},
+{
+"pieces": [
+[
+11,
+366,
+10449,
+345
+]
+],
+"count": 1344,
+"score": 4032,
+"kind": "phrase",
+"text": ", \"Thank you"
+},
+{
+"pieces": [
+[
+765,
+284
+]
+],
+"count": 4000,
+"score": 4000,
+"kind": "phrase",
+"text": " want to"
+},
+{
+"pieces": [
+[
+11
+],
+[
+1043
+]
+],
+"count": 3944,
+"score": 3944,
+"kind": "frame",
+"pmi": 1.0455520838089207,
+"text": ", \u2026  found"
+},
+{
+"pieces": [
+[
+366,
+40
+]
+],
+"count": 3933,
+"score": 3933,
+"kind": "phrase",
+"text": " \"I"
+},
+{
+"pieces": [
+[
+1223,
+10059,
+3022,
+13
+]
+],
+"count": 1311,
+"score": 3933,
+"kind": "phrase",
+"text": " something unexpected happened."
+},
+{
+"pieces": [
+[
+2497
+],
+[
+1263
+]
+],
+"count": 3933,
+"score": 3933,
+"kind": "frame",
+"pmi": 2.0975709289410185,
+"text": " saw \u2026  big"
+},
+{
+"pieces": [
+[
+845,
+3772,
+13
+]
+],
+"count": 1962,
+"score": 3924,
+"kind": "phrase",
+"text": " very happy."
+},
+{
+"pieces": [
+[
+284,
+262,
+3952
+]
+],
+"count": 1960,
+"score": 3920,
+"kind": "phrase",
+"text": " to the park"
+},
+{
+"pieces": [
+[
+11,
+366,
+5297
+]
+],
+"count": 1955,
+"score": 3910,
+"kind": "phrase",
+"text": ", \"Yes"
+},
+{
+"pieces": [
+[
+345
+],
+[
+1701
+]
+],
+"count": 3872,
+"score": 3872,
+"kind": "frame",
+"pmi": 2.9933978858187853,
+"text": " you \u2026 ?\""
+},
+{
+"pieces": [
+[
+845,
+3772
+]
+],
+"count": 3848,
+"score": 3848,
+"kind": "phrase",
+"text": " very happy"
+},
+{
+"pieces": [
+[
+6151,
+284,
+711
+]
+],
+"count": 1924,
+"score": 3848,
+"kind": "phrase",
+"text": " loved to play"
+},
+{
+"pieces": [
+[
+11,
+1223,
+10059,
+3022
+]
+],
+"count": 1281,
+"score": 3843,
+"kind": "phrase",
+"text": ", something unexpected happened"
+},
+{
+"pieces": [
+[
+326,
+1110,
+319
+]
+],
+"count": 1911,
+"score": 3822,
+"kind": "phrase",
+"text": " that day on"
+},
+{
+"pieces": [
+[
+2576,
+3706
+]
+],
+"count": 3810,
+"score": 3810,
+"kind": "phrase",
+"text": " girl named"
+},
+{
+"pieces": [
+[
+1110,
+319,
+11
+]
+],
+"count": 1903,
+"score": 3806,
+"kind": "phrase",
+"text": " day on,"
+},
+{
+"pieces": [
+[
+287,
+262,
+3952,
+13
+]
+],
+"count": 1268,
+"score": 3804,
+"kind": "phrase",
+"text": " in the park."
+},
+{
+"pieces": [
+[
+1043,
+257
+]
+],
+"count": 3799,
+"score": 3799,
+"kind": "phrase",
+"text": " found a"
+},
+{
+"pieces": [
+[
+284,
+1037
+]
+],
+"count": 3785,
+"score": 3785,
+"kind": "phrase",
+"text": " to help"
+},
+{
+"pieces": [
+[
+3198,
+1110,
+11,
+262
+]
+],
+"count": 1256,
+"score": 3768,
+"kind": "phrase",
+"text": "One day, the"
+},
+{
+"pieces": [
+[
+607,
+1995
+]
+],
+"count": 3736,
+"score": 3736,
+"kind": "phrase",
+"text": " her mom"
+},
+{
+"pieces": [
+[
+13541,
+290,
+531
+]
+],
+"count": 1867,
+"score": 3734,
+"kind": "phrase",
+"text": " smiled and said"
+},
+{
+"pieces": [
+[
+366,
+5297,
+11
+]
+],
+"count": 1865,
+"score": 3730,
+"kind": "phrase",
+"text": " \"Yes,"
+},
+{
+"pieces": [
+[
+531,
+11,
+366,
+10449
+]
+],
+"count": 1240,
+"score": 3720,
+"kind": "phrase",
+"text": " said, \"Thank"
+},
+{
+"pieces": [
+[
+2933,
+3706
+]
+],
+"count": 3693,
+"score": 3693,
+"kind": "phrase",
+"text": " boy named"
+},
+{
+"pieces": [
+[
+379,
+262
+]
+],
+"count": 3681,
+"score": 3681,
+"kind": "phrase",
+"text": " at the"
+},
+{
+"pieces": [
+[
+1978,
+13
+]
+],
+"count": 3675,
+"score": 3675,
+"kind": "phrase",
+"text": " together."
+},
+{
+"pieces": [
+[
+1110,
+13
+]
+],
+"count": 3673,
+"score": 3673,
+"kind": "phrase",
+"text": " day."
+},
+{
+"pieces": [
+[
+1
+],
+[
+2474
+]
+],
+"count": 3637,
+"score": 3637,
+"kind": "frame",
+"pmi": 2.8188437667096764,
+"text": "\" \u2026 !\""
+},
+{
+"pieces": [
+[
+531
+],
+[
+2474
+]
+],
+"count": 3623,
+"score": 3623,
+"kind": "frame",
+"pmi": 2.149333910869105,
+"text": " said \u2026 !\""
+},
+{
+"pieces": [
+[
+1816,
+284,
+262,
+3952
+]
+],
+"count": 1207,
+"score": 3621,
+"kind": "phrase",
+"text": " went to the park"
+},
+{
+"pieces": [
+[
+2990
+],
+[
+1257
+]
+],
+"count": 3612,
+"score": 3612,
+"kind": "frame",
+"pmi": 2.092939595190894,
+"text": "They \u2026  fun"
+},
+{
+"pieces": [
+[
+287,
+262,
+3952
+]
+],
+"count": 1805,
+"score": 3610,
+"kind": "phrase",
+"text": " in the park"
+},
+{
+"pieces": [
+[
+1544
+],
+[
+351
+]
+],
+"count": 3583,
+"score": 3583,
+"kind": "frame",
+"pmi": 1.107591162960502,
+"text": "He \u2026  with"
+},
+{
+"pieces": [
+[
+257
+],
+[
+3290
+]
+],
+"count": 3566,
+"score": 3566,
+"kind": "frame",
+"pmi": 1.18558946190092,
+"text": " a \u2026  dog"
+},
+{
+"pieces": [
+[
+366
+],
+[
+0
+]
+],
+"count": 3565,
+"score": 3565,
+"kind": "frame",
+"pmi": 2.144214373558799,
+"text": " \" \u2026 !"
+},
+{
+"pieces": [
+[
+1110
+],
+[
+5045
+]
+],
+"count": 3555,
+"score": 3555,
+"kind": "frame",
+"pmi": 1.9582117782113506,
+"text": " day \u2026  Tim"
+},
+{
+"pieces": [
+[
+3706,
+5045
+]
+],
+"count": 3550,
+"score": 3550,
+"kind": "phrase",
+"text": " named Tim"
+},
+{
+"pieces": [
+[
+284,
+307
+]
+],
+"count": 3544,
+"score": 3544,
+"kind": "phrase",
+"text": " to be"
+},
+{
+"pieces": [
+[
+1544,
+2227,
+284
+]
+],
+"count": 1769,
+"score": 3538,
+"kind": "phrase",
+"text": "He wanted to"
+},
+{
+"pieces": [
+[
+339
+],
+[
+465
+]
+],
+"count": 3522,
+"score": 3522,
+"kind": "frame",
+"pmi": 1.6442033962159706,
+"text": " he \u2026  his"
+},
+{
+"pieces": [
+[
+40
+],
+[
+526
+]
+],
+"count": 3512,
+"score": 3512,
+"kind": "frame",
+"pmi": 2.8225640976566315,
+"text": "I \u2026 .\""
+},
+{
+"pieces": [
+[
+3347,
+531,
+11,
+366
+]
+],
+"count": 1164,
+"score": 3492,
+"kind": "phrase",
+"text": "She said, \""
+},
+{
+"pieces": [
+[
+1110
+],
+[
+1816
+]
+],
+"count": 3485,
+"score": 3485,
+"kind": "frame",
+"pmi": 2.1021199955100807,
+"text": " day \u2026  went"
+},
+{
+"pieces": [
+[
+1026,
+373,
+257
+]
+],
+"count": 1737,
+"score": 3474,
+"kind": "phrase",
+"text": "It was a"
+},
+{
+"pieces": [
+[
+3706,
+5045,
+13
+]
+],
+"count": 1733,
+"score": 3466,
+"kind": "phrase",
+"text": " named Tim."
+},
+{
+"pieces": [
+[
+11,
+257,
+1310,
+2576
+]
+],
+"count": 1154,
+"score": 3462,
+"kind": "phrase",
+"text": ", a little girl"
+},
+{
+"pieces": [
+[
+373,
+845,
+3772,
+13
+]
+],
+"count": 1146,
+"score": 3438,
+"kind": "phrase",
+"text": " was very happy."
+},
+{
+"pieces": [
+[
+13541
+],
+[
+11
+]
+],
+"count": 3435,
+"score": 3435,
+"kind": "frame",
+"pmi": 1.2467323517100377,
+"text": " smiled \u2026 ,"
+},
+{
+"pieces": [
+[
+1995,
+531,
+11,
+366
+]
+],
+"count": 1139,
+"score": 3417,
+"kind": "phrase",
+"text": " mom said, \""
+},
+{
+"pieces": [
+[
+1110
+],
+[
+287
+]
+],
+"count": 3405,
+"score": 3405,
+"kind": "frame",
+"pmi": 1.3084784647452603,
+"text": " day \u2026  in"
+},
+{
+"pieces": [
+[
+290,
+484
+]
+],
+"count": 3396,
+"score": 3396,
+"kind": "phrase",
+"text": " and they"
+},
+{
+"pieces": [
+[
+366
+],
+[
+314
+]
+],
+"count": 3394,
+"score": 3394,
+"kind": "frame",
+"pmi": 2.7166298001045983,
+"text": " \" \u2026  I"
+},
+{
+"pieces": [
+[
+465,
+1995
+]
+],
+"count": 3361,
+"score": 3361,
+"kind": "phrase",
+"text": " his mom"
+},
+{
+"pieces": [
+[
+1110,
+11,
+262
+]
+],
+"count": 1680,
+"score": 3360,
+"kind": "phrase",
+"text": " day, the"
+},
+{
+"pieces": [
+[
+3114
+],
+[
+290
+]
+],
+"count": 3360,
+"score": 3360,
+"kind": "frame",
+"pmi": 1.0785387884802429,
+"text": " looked \u2026  and"
+},
+{
+"pieces": [
+[
+4863,
+326,
+1110
+]
+],
+"count": 1678,
+"score": 3356,
+"kind": "phrase",
+"text": "From that day"
+},
+{
+"pieces": [
+[
+40
+],
+[
+345
+]
+],
+"count": 3349,
+"score": 3349,
+"kind": "frame",
+"pmi": 2.4987276584109797,
+"text": "I \u2026  you"
+},
+{
+"pieces": [
+[
+531
+],
+[
+0
+]
+],
+"count": 3341,
+"score": 3341,
+"kind": "frame",
+"pmi": 2.029962762351785,
+"text": " said \u2026 !"
+},
+{
+"pieces": [
+[
+11,
+290,
+262
+]
+],
+"count": 1665,
+"score": 3330,
+"kind": "phrase",
+"text": ", and the"
+},
+{
+"pieces": [
+[
+14967
+],
+[
+465
+]
+],
+"count": 3321,
+"score": 3321,
+"kind": "frame",
+"pmi": 1.9314556449045468,
+"text": "Tim \u2026  his"
+},
+{
+"pieces": [
+[
+464
+],
+[
+3772
+]
+],
+"count": 3311,
+"score": 3311,
+"kind": "frame",
+"pmi": 1.357622761516823,
+"text": "The \u2026  happy"
+},
+{
+"pieces": [
+[
+2990
+],
+[
+484
+]
+],
+"count": 3311,
+"score": 3311,
+"kind": "frame",
+"pmi": 1.2547594719554525,
+"text": "They \u2026  they"
+},
+{
+"pieces": [
+[
+373,
+257,
+1263
+]
+],
+"count": 1655,
+"score": 3310,
+"kind": "phrase",
+"text": " was a big"
+},
+{
+"pieces": [
+[
+373,
+257,
+1310,
+2933
+]
+],
+"count": 1103,
+"score": 3309,
+"kind": "phrase",
+"text": " was a little boy"
+},
+{
+"pieces": [
+[
+1110
+],
+[
+1263
+]
+],
+"count": 3307,
+"score": 3307,
+"kind": "frame",
+"pmi": 1.3717207227873416,
+"text": " day \u2026  big"
+},
+{
+"pieces": [
+[
+257,
+1402
+]
+],
+"count": 3305,
+"score": 3305,
+"kind": "phrase",
+"text": " a small"
+},
+{
+"pieces": [
+[
+1544,
+373
+]
+],
+"count": 3301,
+"score": 3301,
+"kind": "phrase",
+"text": "He was"
+},
+{
+"pieces": [
+[
+640,
+11,
+287
+]
+],
+"count": 1631,
+"score": 3262,
+"kind": "phrase",
+"text": " time, in"
+},
+{
+"pieces": [
+[
+612,
+373,
+257,
+1263
+]
+],
+"count": 1087,
+"score": 3261,
+"kind": "phrase",
+"text": " there was a big"
+},
+{
+"pieces": [
+[
+2227,
+284,
+711
+]
+],
+"count": 1630,
+"score": 3260,
+"kind": "phrase",
+"text": " wanted to play"
+},
+{
+"pieces": [
+[
+3772,
+290
+]
+],
+"count": 3250,
+"score": 3250,
+"kind": "phrase",
+"text": " happy and"
+},
+{
+"pieces": [
+[
+373,
+3772
+]
+],
+"count": 3244,
+"score": 3244,
+"kind": "phrase",
+"text": " was happy"
+},
+{
+"pieces": [
+[
+11,
+287,
+257
+]
+],
+"count": 1615,
+"score": 3230,
+"kind": "phrase",
+"text": ", in a"
+},
+{
+"pieces": [
+[
+531
+],
+[
+526
+]
+],
+"count": 3214,
+"score": 3214,
+"kind": "frame",
+"pmi": 1.8552974222752292,
+"text": " said \u2026 .\""
+},
+{
+"pieces": [
+[
+531
+],
+[
+40
+]
+],
+"count": 3203,
+"score": 3203,
+"kind": "frame",
+"pmi": 2.095347022328057,
+"text": " said \u2026 I"
+},
+{
+"pieces": [
+[
+11
+],
+[
+1625
+]
+],
+"count": 3202,
+"score": 3202,
+"kind": "frame",
+"pmi": 1.0503300850854471,
+"text": ", \u2026  came"
+},
+{
+"pieces": [
+[
+2990,
+547
+]
+],
+"count": 3169,
+"score": 3169,
+"kind": "phrase",
+"text": "They were"
+},
+{
+"pieces": [
+[
+345
+],
+[
+526
+]
+],
+"count": 3167,
+"score": 3167,
+"kind": "frame",
+"pmi": 2.1993726354142873,
+"text": " you \u2026 .\""
+},
+{
+"pieces": [
+[
+257
+],
+[
+5509
+]
+],
+"count": 3164,
+"score": 3164,
+"kind": "frame",
+"pmi": 1.2157264035340587,
+"text": " a \u2026  tree"
+},
+{
+"pieces": [
+[
+373
+],
+[
+0
+]
+],
+"count": 3156,
+"score": 3156,
+"kind": "frame",
+"pmi": 1.0188805441444868,
+"text": " was \u2026 !"
+},
+{
+"pieces": [
+[
+1310,
+2933
+]
+],
+"count": 3152,
+"score": 3152,
+"kind": "phrase",
+"text": " little boy"
+}
+]
+}

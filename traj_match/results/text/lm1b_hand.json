@@ -1,0 +1,1513 @@
+{
+"meta": {
+"source": "hand",
+"rules": 61,
+"rules_with_any_variant": 46,
+"kept": 82,
+"kept_frames": 49,
+"per_rule": [
+{
+"rule": "if \u2026 ,",
+"variants_kept": 4,
+"count": 2100
+},
+{
+"rule": "if \u2026 then",
+"variants_kept": 2,
+"count": 120
+},
+{
+"rule": "when \u2026 ,",
+"variants_kept": 4,
+"count": 2151
+},
+{
+"rule": "because \u2026 ,",
+"variants_kept": 3,
+"count": 873
+},
+{
+"rule": "although \u2026 ,",
+"variants_kept": 2,
+"count": 358
+},
+{
+"rule": "while \u2026 ,",
+"variants_kept": 4,
+"count": 1039
+},
+{
+"rule": "after \u2026 ,",
+"variants_kept": 5,
+"count": 2364
+},
+{
+"rule": "before \u2026 ,",
+"variants_kept": 2,
+"count": 822
+},
+{
+"rule": "unless \u2026 ,",
+"variants_kept": 1,
+"count": 51
+},
+{
+"rule": "as soon as \u2026 ,",
+"variants_kept": 1,
+"count": 20
+},
+{
+"rule": "either \u2026 or",
+"variants_kept": 1,
+"count": 181
+},
+{
+"rule": "neither \u2026 nor",
+"variants_kept": 2,
+"count": 60
+},
+{
+"rule": "both \u2026 and",
+"variants_kept": 2,
+"count": 719
+},
+{
+"rule": "not only \u2026 but also",
+"variants_kept": 1,
+"count": 47
+},
+{
+"rule": "whether \u2026 or",
+"variants_kept": 2,
+"count": 225
+},
+{
+"rule": "as \u2026 as",
+"variants_kept": 4,
+"count": 2108
+},
+{
+"rule": "more \u2026 than",
+"variants_kept": 1,
+"count": 715
+},
+{
+"rule": "so \u2026 that",
+"variants_kept": 2,
+"count": 481
+},
+{
+"rule": "such \u2026 that",
+"variants_kept": 1,
+"count": 110
+},
+{
+"rule": "too \u2026 to",
+"variants_kept": 1,
+"count": 329
+},
+{
+"rule": "\" \u2026 \"",
+"variants_kept": 2,
+"count": 12749
+},
+{
+"rule": "( \u2026 )",
+"variants_kept": 2,
+"count": 6480
+},
+{
+"rule": "\" \u2026 ,\" said",
+"variants_kept": 0,
+"count": 0
+},
+{
+"rule": "\" \u2026 ,\" he said",
+"variants_kept": 0,
+"count": 0
+},
+{
+"rule": "\" \u2026 ,\" she said",
+"variants_kept": 0,
+"count": 0
+},
+{
+"rule": "\" \u2026 !\" said",
+"variants_kept": 0,
+"count": 0
+},
+{
+"rule": "\" \u2026 ?\" asked",
+"variants_kept": 0,
+"count": 0
+},
+{
+"rule": "once upon a time",
+"variants_kept": 0,
+"count": 0
+},
+{
+"rule": "there was a",
+"variants_kept": 2,
+"count": 117
+},
+{
+"rule": "there was once",
+"variants_kept": 0,
+"count": 0
+},
+{
+"rule": "one day ,",
+"variants_kept": 0,
+"count": 0
+},
+{
+"rule": "a lot of",
+"variants_kept": 1,
+"count": 252
+},
+{
+"rule": "in front of",
+"variants_kept": 1,
+"count": 120
+},
+{
+"rule": "at the end of",
+"variants_kept": 1,
+"count": 162
+},
+{
+"rule": "in the middle of",
+"variants_kept": 1,
+"count": 53
+},
+{
+"rule": "all of a sudden",
+"variants_kept": 0,
+"count": 0
+},
+{
+"rule": "for the first time",
+"variants_kept": 1,
+"count": 220
+},
+{
+"rule": "each other",
+"variants_kept": 1,
+"count": 131
+},
+{
+"rule": "as well as",
+"variants_kept": 2,
+"count": 471
+},
+{
+"rule": "in order to",
+"variants_kept": 1,
+"count": 117
+},
+{
+"rule": "at the same time",
+"variants_kept": 2,
+"count": 103
+},
+{
+"rule": "from then on",
+"variants_kept": 0,
+"count": 0
+},
+{
+"rule": "the next day",
+"variants_kept": 0,
+"count": 0
+},
+{
+"rule": "every day",
+"variants_kept": 1,
+"count": 54
+},
+{
+"rule": "very happy",
+"variants_kept": 0,
+"count": 0
+},
+{
+"rule": "had an idea",
+"variants_kept": 0,
+"count": 0
+},
+{
+"rule": "wanted to play",
+"variants_kept": 0,
+"count": 0
+},
+{
+"rule": "lived happily ever after",
+"variants_kept": 0,
+"count": 0
+},
+{
+"rule": "according to",
+"variants_kept": 2,
+"count": 1109
+},
+{
+"rule": "per cent",
+"variants_kept": 1,
+"count": 765
+},
+{
+"rule": "in addition to",
+"variants_kept": 2,
+"count": 100
+},
+{
+"rule": "as a result of",
+"variants_kept": 1,
+"count": 86
+},
+{
+"rule": "on the other hand",
+"variants_kept": 1,
+"count": 22
+},
+{
+"rule": "the United States",
+"variants_kept": 2,
+"count": 770
+},
+{
+"rule": "more than",
+"variants_kept": 2,
+"count": 1836
+},
+{
+"rule": "less than",
+"variants_kept": 1,
+"count": 260
+},
+{
+"rule": "at least",
+"variants_kept": 2,
+"count": 711
+},
+{
+"rule": "for example",
+"variants_kept": 2,
+"count": 189
+},
+{
+"rule": "such as",
+"variants_kept": 1,
+"count": 721
+},
+{
+"rule": "said in a statement",
+"variants_kept": 1,
+"count": 172
+},
+{
+"rule": "said on",
+"variants_kept": 1,
+"count": 229
+}
+]
+},
+"templates": [
+{
+"pieces": [
+[
+366
+],
+[
+366
+]
+],
+"count": 10560,
+"score": 10560,
+"kind": "frame",
+"rule": "\" \u2026 \"",
+"text": " \" \u2026  \""
+},
+{
+"pieces": [
+[
+357
+],
+[
+1267
+]
+],
+"count": 5969,
+"score": 5969,
+"kind": "frame",
+"rule": "( \u2026 )",
+"text": " ( \u2026  )"
+},
+{
+"pieces": [
+[
+1
+],
+[
+366
+]
+],
+"count": 2189,
+"score": 2189,
+"kind": "frame",
+"rule": "\" \u2026 \"",
+"text": "\" \u2026  \""
+},
+{
+"pieces": [
+[
+355
+],
+[
+355
+]
+],
+"count": 1936,
+"score": 1936,
+"kind": "frame",
+"rule": "as \u2026 as",
+"text": " as \u2026  as"
+},
+{
+"pieces": [
+[
+517,
+621
+]
+],
+"count": 1670,
+"score": 1670,
+"kind": "phrase",
+"rule": "more than",
+"text": " more than"
+},
+{
+"pieces": [
+[
+706
+],
+[
+837
+]
+],
+"count": 1647,
+"score": 1647,
+"kind": "frame",
+"rule": "after \u2026 ,",
+"text": " after \u2026  ,"
+},
+{
+"pieces": [
+[
+618
+],
+[
+837
+]
+],
+"count": 1425,
+"score": 1425,
+"kind": "frame",
+"rule": "when \u2026 ,",
+"text": " when \u2026  ,"
+},
+{
+"pieces": [
+[
+262,
+1578,
+1829
+]
+],
+"count": 711,
+"score": 1422,
+"kind": "phrase",
+"rule": "the United States",
+"text": " the United States"
+},
+{
+"pieces": [
+[
+611
+],
+[
+837
+]
+],
+"count": 1073,
+"score": 1073,
+"kind": "frame",
+"rule": "if \u2026 ,",
+"text": " if \u2026  ,"
+},
+{
+"pieces": [
+[
+1864,
+284
+]
+],
+"count": 901,
+"score": 901,
+"kind": "phrase",
+"rule": "according to",
+"text": " according to"
+},
+{
+"pieces": [
+[
+355,
+880,
+355
+]
+],
+"count": 447,
+"score": 894,
+"kind": "phrase",
+"rule": "as well as",
+"text": " as well as"
+},
+{
+"pieces": [
+[
+583,
+1247
+]
+],
+"count": 765,
+"score": 765,
+"kind": "phrase",
+"rule": "per cent",
+"text": " per cent"
+},
+{
+"pieces": [
+[
+780
+],
+[
+837
+]
+],
+"count": 751,
+"score": 751,
+"kind": "frame",
+"rule": "because \u2026 ,",
+"text": " because \u2026  ,"
+},
+{
+"pieces": [
+[
+1532
+],
+[
+837
+]
+],
+"count": 740,
+"score": 740,
+"kind": "frame",
+"rule": "if \u2026 ,",
+"text": "If \u2026  ,"
+},
+{
+"pieces": [
+[
+884,
+355
+]
+],
+"count": 721,
+"score": 721,
+"kind": "phrase",
+"rule": "such as",
+"text": " such as"
+},
+{
+"pieces": [
+[
+878
+],
+[
+837
+]
+],
+"count": 715,
+"score": 715,
+"kind": "frame",
+"rule": "before \u2026 ,",
+"text": " before \u2026  ,"
+},
+{
+"pieces": [
+[
+517
+],
+[
+621
+]
+],
+"count": 715,
+"score": 715,
+"kind": "frame",
+"rule": "more \u2026 than",
+"text": " more \u2026  than"
+},
+{
+"pieces": [
+[
+981
+],
+[
+837
+]
+],
+"count": 674,
+"score": 674,
+"kind": "frame",
+"rule": "while \u2026 ,",
+"text": " while \u2026  ,"
+},
+{
+"pieces": [
+[
+329,
+262,
+717,
+640
+]
+],
+"count": 220,
+"score": 660,
+"kind": "phrase",
+"rule": "for the first time",
+"text": " for the first time"
+},
+{
+"pieces": [
+[
+379,
+1551
+]
+],
+"count": 623,
+"score": 623,
+"kind": "phrase",
+"rule": "at least",
+"text": " at least"
+},
+{
+"pieces": [
+[
+1111
+],
+[
+290
+]
+],
+"count": 616,
+"score": 616,
+"kind": "frame",
+"rule": "both \u2026 and",
+"text": " both \u2026  and"
+},
+{
+"pieces": [
+[
+3260
+],
+[
+837
+]
+],
+"count": 596,
+"score": 596,
+"kind": "frame",
+"rule": "after \u2026 ,",
+"text": "After \u2026  ,"
+},
+{
+"pieces": [
+[
+2215
+],
+[
+837
+]
+],
+"count": 574,
+"score": 574,
+"kind": "frame",
+"rule": "when \u2026 ,",
+"text": "When \u2026  ,"
+},
+{
+"pieces": [
+[
+531,
+287,
+257,
+2643
+]
+],
+"count": 172,
+"score": 516,
+"kind": "phrase",
+"rule": "said in a statement",
+"text": " said in a statement"
+},
+{
+"pieces": [
+[
+7
+],
+[
+1267
+]
+],
+"count": 511,
+"score": 511,
+"kind": "frame",
+"rule": "( \u2026 )",
+"text": "( \u2026  )"
+},
+{
+"pieces": [
+[
+257,
+1256,
+286
+]
+],
+"count": 252,
+"score": 504,
+"kind": "phrase",
+"rule": "a lot of",
+"text": " a lot of"
+},
+{
+"pieces": [
+[
+379,
+262,
+886,
+286
+]
+],
+"count": 162,
+"score": 486,
+"kind": "phrase",
+"rule": "at the end of",
+"text": " at the end of"
+},
+{
+"pieces": [
+[
+523
+],
+[
+326
+]
+],
+"count": 420,
+"score": 420,
+"kind": "frame",
+"rule": "so \u2026 that",
+"text": " so \u2026  that"
+},
+{
+"pieces": [
+[
+1165
+],
+[
+284
+]
+],
+"count": 329,
+"score": 329,
+"kind": "frame",
+"rule": "too \u2026 to",
+"text": " too \u2026  to"
+},
+{
+"pieces": [
+[
+3633
+],
+[
+837
+]
+],
+"count": 296,
+"score": 296,
+"kind": "frame",
+"rule": "while \u2026 ,",
+"text": "While \u2026  ,"
+},
+{
+"pieces": [
+[
+1342,
+621
+]
+],
+"count": 260,
+"score": 260,
+"kind": "phrase",
+"rule": "less than",
+"text": " less than"
+},
+{
+"pieces": [
+[
+355,
+257,
+1255,
+286
+]
+],
+"count": 86,
+"score": 258,
+"kind": "phrase",
+"rule": "as a result of",
+"text": " as a result of"
+},
+{
+"pieces": [
+[
+287,
+2166,
+286
+]
+],
+"count": 120,
+"score": 240,
+"kind": "phrase",
+"rule": "in front of",
+"text": " in front of"
+},
+{
+"pieces": [
+[
+287,
+1502,
+284
+]
+],
+"count": 117,
+"score": 234,
+"kind": "phrase",
+"rule": "in order to",
+"text": " in order to"
+},
+{
+"pieces": [
+[
+531,
+319
+]
+],
+"count": 229,
+"score": 229,
+"kind": "phrase",
+"rule": "said on",
+"text": " said on"
+},
+{
+"pieces": [
+[
+7003
+],
+[
+837
+]
+],
+"count": 213,
+"score": 213,
+"kind": "frame",
+"rule": "although \u2026 ,",
+"text": "Although \u2026  ,"
+},
+{
+"pieces": [
+[
+4821,
+284
+]
+],
+"count": 208,
+"score": 208,
+"kind": "phrase",
+"rule": "according to",
+"text": "According to"
+},
+{
+"pieces": [
+[
+1771
+],
+[
+393
+]
+],
+"count": 198,
+"score": 198,
+"kind": "frame",
+"rule": "whether \u2026 or",
+"text": " whether \u2026  or"
+},
+{
+"pieces": [
+[
+612,
+373,
+257
+]
+],
+"count": 92,
+"score": 184,
+"kind": "phrase",
+"rule": "there was a",
+"text": " there was a"
+},
+{
+"pieces": [
+[
+1002
+],
+[
+837
+]
+],
+"count": 183,
+"score": 183,
+"kind": "frame",
+"rule": "if \u2026 ,",
+"text": " If \u2026  ,"
+},
+{
+"pieces": [
+[
+2035
+],
+[
+393
+]
+],
+"count": 181,
+"score": 181,
+"kind": "frame",
+"rule": "either \u2026 or",
+"text": " either \u2026  or"
+},
+{
+"pieces": [
+[
+379,
+262,
+976,
+640
+]
+],
+"count": 59,
+"score": 177,
+"kind": "phrase",
+"rule": "at the same time",
+"text": " at the same time"
+},
+{
+"pieces": [
+[
+5167,
+621
+]
+],
+"count": 166,
+"score": 166,
+"kind": "phrase",
+"rule": "more than",
+"text": "More than"
+},
+{
+"pieces": [
+[
+287,
+262,
+3504,
+286
+]
+],
+"count": 53,
+"score": 159,
+"kind": "phrase",
+"rule": "in the middle of",
+"text": " in the middle of"
+},
+{
+"pieces": [
+[
+3584
+],
+[
+837
+]
+],
+"count": 145,
+"score": 145,
+"kind": "frame",
+"rule": "although \u2026 ,",
+"text": " although \u2026  ,"
+},
+{
+"pieces": [
+[
+407,
+691
+],
+[
+475,
+635
+]
+],
+"count": 47,
+"score": 141,
+"kind": "frame",
+"rule": "not only \u2026 but also",
+"text": " not only \u2026  but also"
+},
+{
+"pieces": [
+[
+329,
+1672
+]
+],
+"count": 137,
+"score": 137,
+"kind": "phrase",
+"rule": "for example",
+"text": " for example"
+},
+{
+"pieces": [
+[
+2953,
+262,
+976,
+640
+]
+],
+"count": 44,
+"score": 132,
+"kind": "phrase",
+"rule": "at the same time",
+"text": "At the same time"
+},
+{
+"pieces": [
+[
+1123,
+584
+]
+],
+"count": 131,
+"score": 131,
+"kind": "phrase",
+"rule": "each other",
+"text": " each other"
+},
+{
+"pieces": [
+[
+818,
+3090,
+284
+]
+],
+"count": 65,
+"score": 130,
+"kind": "phrase",
+"rule": "in addition to",
+"text": "In addition to"
+},
+{
+"pieces": [
+[
+1649
+],
+[
+837
+]
+],
+"count": 122,
+"score": 122,
+"kind": "frame",
+"rule": "when \u2026 ,",
+"text": " When \u2026  ,"
+},
+{
+"pieces": [
+[
+464,
+1578,
+1829
+]
+],
+"count": 59,
+"score": 118,
+"kind": "phrase",
+"rule": "the United States",
+"text": "The United States"
+},
+{
+"pieces": [
+[
+884
+],
+[
+326
+]
+],
+"count": 110,
+"score": 110,
+"kind": "frame",
+"rule": "such \u2026 that",
+"text": " such \u2026  that"
+},
+{
+"pieces": [
+[
+1722
+],
+[
+355
+]
+],
+"count": 109,
+"score": 109,
+"kind": "frame",
+"rule": "as \u2026 as",
+"text": "As \u2026  as"
+},
+{
+"pieces": [
+[
+8421
+],
+[
+837
+]
+],
+"count": 107,
+"score": 107,
+"kind": "frame",
+"rule": "before \u2026 ,",
+"text": "Before \u2026  ,"
+},
+{
+"pieces": [
+[
+361
+],
+[
+837
+]
+],
+"count": 104,
+"score": 104,
+"kind": "frame",
+"rule": "if \u2026 ,",
+"text": "if \u2026  ,"
+},
+{
+"pieces": [
+[
+10265
+],
+[
+290
+]
+],
+"count": 103,
+"score": 103,
+"kind": "frame",
+"rule": "both \u2026 and",
+"text": "Both \u2026  and"
+},
+{
+"pieces": [
+[
+8128
+],
+[
+837
+]
+],
+"count": 90,
+"score": 90,
+"kind": "frame",
+"rule": "because \u2026 ,",
+"text": "Because \u2026  ,"
+},
+{
+"pieces": [
+[
+2953,
+1551
+]
+],
+"count": 88,
+"score": 88,
+"kind": "phrase",
+"rule": "at least",
+"text": "At least"
+},
+{
+"pieces": [
+[
+1532
+],
+[
+788
+]
+],
+"count": 72,
+"score": 72,
+"kind": "frame",
+"rule": "if \u2026 then",
+"text": "If \u2026  then"
+},
+{
+"pieces": [
+[
+287,
+3090,
+284
+]
+],
+"count": 35,
+"score": 70,
+"kind": "phrase",
+"rule": "in addition to",
+"text": " in addition to"
+},
+{
+"pieces": [
+[
+319,
+262,
+584,
+1021
+]
+],
+"count": 22,
+"score": 66,
+"kind": "phrase",
+"rule": "on the other hand",
+"text": " on the other hand"
+},
+{
+"pieces": [
+[
+2396
+],
+[
+326
+]
+],
+"count": 61,
+"score": 61,
+"kind": "frame",
+"rule": "so \u2026 that",
+"text": "So \u2026  that"
+},
+{
+"pieces": [
+[
+355,
+2582,
+355
+],
+[
+837
+]
+],
+"count": 20,
+"score": 60,
+"kind": "frame",
+"rule": "as soon as \u2026 ,",
+"text": " as soon as \u2026  ,"
+},
+{
+"pieces": [
+[
+790,
+1110
+]
+],
+"count": 54,
+"score": 54,
+"kind": "phrase",
+"rule": "every day",
+"text": " every day"
+},
+{
+"pieces": [
+[
+2293
+],
+[
+837
+]
+],
+"count": 52,
+"score": 52,
+"kind": "frame",
+"rule": "after \u2026 ,",
+"text": " After \u2026  ,"
+},
+{
+"pieces": [
+[
+1890,
+1672
+]
+],
+"count": 52,
+"score": 52,
+"kind": "phrase",
+"rule": "for example",
+"text": "For example"
+},
+{
+"pieces": [
+[
+4556
+],
+[
+837
+]
+],
+"count": 51,
+"score": 51,
+"kind": "frame",
+"rule": "unless \u2026 ,",
+"text": " unless \u2026  ,"
+},
+{
+"pieces": [
+[
+1858,
+373,
+257
+]
+],
+"count": 25,
+"score": 50,
+"kind": "phrase",
+"rule": "there was a",
+"text": "There was a"
+},
+{
+"pieces": [
+[
+706
+],
+[
+11
+]
+],
+"count": 49,
+"score": 49,
+"kind": "frame",
+"rule": "after \u2026 ,",
+"text": " after \u2026 ,"
+},
+{
+"pieces": [
+[
+611
+],
+[
+788
+]
+],
+"count": 48,
+"score": 48,
+"kind": "frame",
+"rule": "if \u2026 then",
+"text": " if \u2026  then"
+},
+{
+"pieces": [
+[
+1722,
+880,
+355
+]
+],
+"count": 24,
+"score": 48,
+"kind": "phrase",
+"rule": "as well as",
+"text": "As well as"
+},
+{
+"pieces": [
+[
+981
+],
+[
+11
+]
+],
+"count": 39,
+"score": 39,
+"kind": "frame",
+"rule": "while \u2026 ,",
+"text": " while \u2026 ,"
+},
+{
+"pieces": [
+[
+292
+],
+[
+355
+]
+],
+"count": 38,
+"score": 38,
+"kind": "frame",
+"rule": "as \u2026 as",
+"text": "as \u2026  as"
+},
+{
+"pieces": [
+[
+6159
+],
+[
+4249
+]
+],
+"count": 37,
+"score": 37,
+"kind": "frame",
+"rule": "neither \u2026 nor",
+"text": " neither \u2026  nor"
+},
+{
+"pieces": [
+[
+4362
+],
+[
+837
+]
+],
+"count": 32,
+"score": 32,
+"kind": "frame",
+"rule": "because \u2026 ,",
+"text": " Because \u2026  ,"
+},
+{
+"pieces": [
+[
+618
+],
+[
+11
+]
+],
+"count": 30,
+"score": 30,
+"kind": "frame",
+"rule": "when \u2026 ,",
+"text": " when \u2026 ,"
+},
+{
+"pieces": [
+[
+2893
+],
+[
+837
+]
+],
+"count": 30,
+"score": 30,
+"kind": "frame",
+"rule": "while \u2026 ,",
+"text": " While \u2026  ,"
+},
+{
+"pieces": [
+[
+15354
+],
+[
+393
+]
+],
+"count": 27,
+"score": 27,
+"kind": "frame",
+"rule": "whether \u2026 or",
+"text": "Whether \u2026  or"
+},
+{
+"pieces": [
+[
+1081
+],
+[
+355
+]
+],
+"count": 25,
+"score": 25,
+"kind": "frame",
+"rule": "as \u2026 as",
+"text": " As \u2026  as"
+},
+{
+"pieces": [
+[
+27270
+],
+[
+4249
+]
+],
+"count": 23,
+"score": 23,
+"kind": "frame",
+"rule": "neither \u2026 nor",
+"text": "Neither \u2026  nor"
+},
+{
+"pieces": [
+[
+8499
+],
+[
+837
+]
+],
+"count": 20,
+"score": 20,
+"kind": "frame",
+"rule": "after \u2026 ,",
+"text": "after \u2026  ,"
+}
+]
+}

@@ -2551,3 +2551,181 @@ metrics inside the noise band, buying only a mechanistically-predicted scaffold 
 the gap it was aimed at. Four independent attempts to make vocabulary *content* matter have returned nothing
 above noise. That is a result, and it is the honest form of the answer to "do hand-driven vocabularies beat
 leaning on the trajectory-matching machinery": no, and we now know several specific ways in which they do not.
+
+---
+
+# 7. Text transfer: does Idea 2 make sentence generation more efficient? (opened 2026-11-29)
+
+## 7a. The question, the user's decisions, and what is carried over from the molecule work
+
+**User request (2026-11-29, verbatim):** "Does building out a sentence instead of a molecule perform as well? Can
+an LLM create better rules (like condition for certian phrases like "if" etc) than hand written rules? Can we make
+longer sentence writing more efficient by combining actions in idea 2? I essentially want you to transfer Idea 2
+and parts of Idea 1 (although we should probably only provide iterative feedback in the prompt to dictate what we
+want to merge/what performed well)".
+
+**D36 -- datasets: both TinyStories and LM1B.** Proposed: TinyStories (reusable structure, so discovery has something
+to find; small models train in hours) with LM1B as the alternative (published diffusion-LM numbers, less reusable
+structure). User: **"Can you do both?"** -- both, sentence-level, same pipeline.
+
+**D37 -- the primary claim is efficiency.** Steps (forward passes) and wall-clock to reach a given quality; rule
+quality from the LLM is the secondary question. User: **"I also agree with the efficiency story."**
+
+**D38 -- Idea 1 on text uses in-prompt iterative feedback, not GRPO.** From the user's request. Gated: the LLM loop
+runs only if a proxy-discrimination check (the X6 design, on the two most different rule sets) separates rule sets.
+That is the lesson of §6t/§6u, where the proxy could not tell vocabularies apart and so feedback would have been
+noise. In-prompt feedback is also the regime most prone to anchoring, which §6s showed even without feedback.
+
+### Action spaces (the mapping)
+
+| molecule | text | what an action does |
+|---|---|---|
+| AtomGrow | **TokenInsert** | insert one token into one gap |
+| FragGrow (hand ring systems) | **RuleInsert-hand** | insert a hand-written unit: a contiguous phrase or a *frame* such as `if … ,` or `" … "` |
+| CompoGrow (discovered) | **CompoInsert** | insert a unit mined from trajectories, same schema as the hand rules |
+| Idea 1 | **RuleInsert-LLM** | same schema, rules written by Qwen2.5-Coder-7B with in-prompt feedback |
+
+**One schema for all rule sources** is deliberate: a hand rule, a mined template and an LLM rule are all a list of
+token pieces with holes between them, so the three are compared on identical machinery and the only variable is who
+wrote the list.
+
+### Design commitments carried over from Part 6, stated before any text number exists
+
+1. **Non-contiguous composites are the point, not an option.** A contiguous-only CompoInsert is close to BPE, which is
+   already frequency-based merging of adjacent units; a reviewer would call it a tokenizer with extra steps. Frames
+   (`if … then`, paired quotes) are what a tokenizer cannot express. This is also the text image of §6x/§6z: the
+   non-tree structure (rings) was only used once the decomposer *committed* to it, so frame occurrences in a target
+   are taken by the decomposer, not merely offered.
+2. **The efficiency control is parallel single-token insertion, not one-token-per-step.** The Edit Flows sampler
+   already fires every gap independently each step. The hypothesis under test is specific: at low step counts,
+   independent per-gap insertion makes uncoordinated simultaneous choices, and a composite action makes one joint
+   choice. A win must be shown against TokenInsert *with* that parallel sampler.
+3. **Wall-clock is reported beside step count.** §6z: X7b took 23% fewer actions and sampled 25% slower.
+4. **Round-trip validation before any GPU time.** Every trajectory is replayed and must rebuild its sentence exactly
+   (the `ring_validate.py` contract).
+5. **The prior.** The molecule result predicts that *having* composites matters more than *which* composites. The
+   design must make that null informative: the hand/mined/LLM comparison is a within-composite comparison, and its
+   null is reportable.
+
+## 7b. Baseline fidelity: Edit Flows has no official code (2026-11-29)
+
+TokenInsert is the insertion-only case of Edit Flows (Havasi, Karrer, Gat, Chen; arXiv 2506.09018, NeurIPS 2025).
+**No official code release was found**; the only implementation located is an unofficial educational repository,
+which per the baseline-fidelity rule is not used as the reference. TokenInsert is therefore a **paper
+reimplementation**, matching the paper on the method:
+
+- rate per gap factorised as `u(ins(x,i,a)|x) = lambda_i(x) Q_i(a|x)` (Eq. 13), softplus lambda, softmax Q;
+- loss Eq. 23: all output rates minus `kappa_dot/(1-kappa)`-weighted log-rates of the missing target tokens;
+- scheduler `kappa_t = t^3` ("We use a cubic scheduler kappa_t = t^3 for Edit Flows and Mask DFM");
+- source `X0 = empty` (insert-only), each target token revealed independently with probability kappa_t;
+- sampler: every gap fires independently with probability `h * lambda_i`, all edits applied simultaneously.
+
+**What cannot be matched, and why it changes nothing about fidelity of the method:** the paper's text experiments are a
+1.3B Llama-architecture model on DCLM at 1024 tokens, scored by zero-shot benchmark accuracy (HellaSwag, ARC, PIQA,
+OBQA, WinoGrande). That is a likelihood benchmark at a scale three orders above ours and measures nothing about
+generation. **The evaluation protocol is therefore taken from the diffusion-LM generation literature instead:**
+generative perplexity under GPT-2 large, with unigram entropy reported beside it (perplexity alone rewards
+repetitive, low-entropy text), plus distinct-n, and steps/wall-clock for the efficiency axis.
+
+**How the shared trainer reduces to Edit Flows exactly.** The molecule trainer's target is: draw
+`k ~ Binomial(M, kappa_t)` actions in random admissible order, and give each frontier action rate
+`(kappa_dot/(1-kappa)) * (M-k)/|F|`. For TokenInsert there are no prerequisites, so the admissible order is a
+uniform random subset, the frontier is every missing token, `(M-k)/|F| = 1`, and the target is exactly Eq. 23's
+per-token weight. Composite spaces then differ from it **only** in the action set, which is the comparison D37 needs.
+
+## 7c. Build, three pipeline defects caught by the smoke tests, and the pre-registered gate (2026-11-29)
+
+### What was built (all under `text/`, additive; nothing in `tm/`, `eval/` or `scripts/` is modified)
+
+| file | role |
+|---|---|
+| `space.py` | action spaces: TokenInsert (empty library) and template spaces (phrases + frames), laminar commit-mode decomposer, prerequisite DAG |
+| `traj.py` | intermediate-state sampler, kappa = t^3, the port of `tm/actions.py:sample_intermediate` |
+| `test_space.py` | round-trip contract, port of `tm/ring_validate.py` |
+| `build_lib.py` | one builder for hand / mined / LLM libraries (one JSON schema) |
+| `rules_hand.txt` | 61 hand-written rules, written once before any result, both datasets, never tuned |
+| `train_text.py`, `eval_text.py` | model, Eq. 23 loss, Edit Flows parallel sampler; GPT-2-large judge |
+| `data_prep.py`, `podenv_text.sh`, `sub_text.sh` | data; pod env; submitter (always `jacobrg-preemptible`, unlike `scripts/sub.sh`'s default) |
+
+**Round trip: 0 failures over 3000 synthetic sentences x 2 spaces**, deliberately dense in nested and crossing
+frames. **The test was mutation-checked**: disabling the laminar check fails immediately; dropping the prerequisite
+DAG fails 546/1500 sentences. The zero is evidence, not a test that cannot fail.
+
+**Data.** GPT-2 BPE, 4..64 tokens. TinyStories: 6,818,152 sentences kept from the first 300 MB of the train file,
+mean 10.9 tokens (p95 19); test = the official valid file (486,744). LM1B: 3,300,284 kept from shard 0 of 9, mean
+27.4 (p95 50); test 300,563. `iter` = 50,000 held out of each pool for search/proxy scoring. **Train = the whole rest
+of the pool** (changed from 1M after the smoke tests showed 200k steps x 256 would otherwise be 51 passes over the
+same sentences); the split is a prefix, so libraries mined from the first 300k train sentences stay exactly valid.
+**LM1B is the dataset that tests "longer sentences"**; TinyStories sentences are short.
+
+**Libraries** (score = count x (ntok-1), frames need PMI >= 1 nat, min count 20, capacity 256):
+
+| library | templates | frames | decomposition on 500 train sentences |
+|---|---|---|---|
+| ts_mined | 256 | 105 | 11.03 -> 9.22 actions/sentence (-16%); 15.7% template actions, 5.9% frames |
+| ts_hand | 41 | 21 | 11.03 -> 10.50 (-5%); 1.8% template actions, 0.4% frames |
+| lm1b_mined | 256 | 65 | 27.31 -> 24.83 actions/sentence (-9%); 9.7% template actions, 1.8% frames |
+| lm1b_hand | 82 | 49 | 27.41 -> 27.03 (-1.4%); 1.3% template actions, 1.0% frames |
+
+The library sizes differ (41/82 hand vs 256 mined), as FragGrow's and CompoGrow's did; reported, not equalised.
+
+**A finding about hand rules, before any training: half of what a person writes from intuition does not occur.**
+31 of 61 hand rules match nothing (>= 20 times in 100k sentences) on TinyStories and 15 of 61 on LM1B -- children's
+prose has no `neither … nor` or `according to`, news has no `once upon a time`. One miss was my notation, not
+linguistics: rules were written in LM1B's pre-tokenised style (`one day ,`) and TinyStories writes `One day,`. The
+*expander* was fixed to try both punctuation-spacing conventions (identically for hand and LLM rules); the rule list
+itself was not touched. This is the concrete opening for Idea 1: an LLM that is *shown the data* can avoid writing
+rules that never fire.
+
+### Three defects the smoke tests caught (none would have been visible in a training curve)
+
+1. **The judge loaded nothing.** The `openai-community/gpt2-large` checkpoint stores transformer keys without the
+   `transformer.` prefix. An assertion on missing keys fired instead of silently scoring with a random GPT-2.
+2. **The EMA trap from §6u, again.** Smoke test 2 sampled `attendance attendance attendance ...` for every sentence:
+   at decay 0.9999 and 6,000 steps, 0.9999^6000 = 55% of the averaged weights are still random init. Full runs are
+   unaffected (2e-9 at 200k), but **any short run -- including Idea 1's proxy -- must match decay to length**. The
+   trainer now prints the init fraction and refuses to sample an EMA holding > 5% init.
+3. **Saturated initial softmax.** PyTorch's N(0,1) embedding, tied to the output head, gives initial logits with sd
+   ~ sqrt(512) ~ 22. Fixed to the GPT-2 init (std 0.02).
+
+After the fixes (6k steps, TokenInsert, TinyStories): sampled lengths 8.2 / 10.6 / 11.5 tokens at NFE 8 / 32 / 128
+against 11.0 real; entropy 2.29 vs reference 2.26 nats (not degenerate); gen-PPL ~1300 vs 49 real (undertrained, as
+expected at 6k steps). Throughput 27 it/s on an A100 at batch 256.
+
+### D39 -- run protocol
+
+200k steps, batch 256, AdamW 3e-4 (0.9, 0.95), warmup 2000, cosine, EMA 0.9999, d=512 x 8 layers (52.6M params),
+3 seeds, spaces {TokenInsert, RuleInsert-hand, CompoInsert-mined}, both datasets: 18 runs. **Training jobs do not
+sample.** One dedicated job per dataset samples every run at NFE {4, 8, 16, 32, 64, 128, 256}, 2000 sentences each,
+on **one A100**, so wall-clock is comparable across spaces (training runs on mixed GPU types).
+
+### Pre-registered gate (written before any full-length run, applied by `text/text_gate.py`)
+
+**Primary (D37, efficiency): CompoInsert-mined vs TokenInsert, per dataset.**
+Metric: log gen-PPL under GPT-2 large (lower better), mean over 3 seeds; `d = mean_token - mean_compo`,
+`s` = pooled within-group sd (df 4). Per NFE: WIN d >= 2s, NULL |d| < 2s, LOSS d <= -2s -- the X6/X7b rule.
+**Dataset verdict:** EFFICIENCY WIN iff WIN at >= 2 of NFE {8, 16, 32} *and* no LOSS at any NFE.
+**Guards, checked first:** VOID if CompoInsert's sampling-time template share < 1% (the library does not fire);
+DEGENERATE if its mean entropy is more than 0.15 nats below the reference test entropy (perplexity rewards
+repetition). Wall-clock (ms/sentence, same A100) reported beside every NFE: §6z showed fewer actions can still be
+slower.
+**Secondary:** the same rule for RuleInsert-hand vs TokenInsert and CompoInsert-mined vs RuleInsert-hand; plus the
+adjacent-repeat rate, the direct signature of uncoordinated parallel insertion that the hypothesis is about.
+**The prior, stated now:** the molecule work predicts *having* composites matters more than *which*; so
+hand-vs-mined is expected NULL and that null will be reported as a finding, not a failure.
+
+### Launch notes (2026-11-29)
+
+* **Loss speed-up, verified exact.** LM1B ran at 7.1 it/s on an A5000 (200k steps = 7.8 h, past the 440-minute job
+  limit) because the loss built a 50k-vocabulary row per *target*, and LM1B states carry ~20 missing tokens per
+  sample, many sharing a gap. The normaliser is now computed once per *distinct* target gap. `test_loss_equiv.py`
+  compares the two on real batches for all six (dataset, space) pairs: **relative difference exactly 0**. LM1B now
+  runs at 11.4-12.0 it/s (~4.7 h). The running LM1B TokenInsert job was restarted from its step-2000 checkpoint;
+  the loss is mathematically unchanged, so the resume is valid. TinyStories runs kept the old (equal) code.
+* **Preemption works as designed:** `ts-tok-s1` and `ts-mined-s1` were preempted on node8; kai recreated the pods,
+  which resume from checkpoint when an A100 frees. No resubmission needed.
+* **Scheduling:** node1 ran out of CPU cores (my own runs at 12 cores each), so LM1B runs were moved to node2 at 8
+  cores / 32 Gi; neither landed on the bus-D6 GPU. LM1B seeds are staggered rather than all launched at once.
+* **Hand rules barely fire on either dataset** (1.3-2.1% of actions) against the mined library's 9.7-15.7%. So the
+  hand-vs-mined comparison is partly a comparison of how much composite action there is at all -- which is the
+  molecule prior's variable, and will be read that way.

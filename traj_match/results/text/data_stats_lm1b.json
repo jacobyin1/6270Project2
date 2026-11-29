@@ -1,0 +1,20 @@
+{
+ "pool_raw": 3366781,
+ "test_raw": 306688,
+ "pool_kept": 3300284,
+ "test_kept": 300563,
+ "train": 3250284,
+ "iter": 50000,
+ "test": 300563,
+ "mean_len": 27.410951166113485,
+ "p50": 26,
+ "p95": 50,
+ "frac_dropped_long": null,
+ "examples": [
+  "Meanwhile , the judge kept Hamdan 's case on track to be the first of the Pentagon 's terrorism prosecutions at Guantanamo , scheduling the trial to begin on June 2 with or without the detainee 's participation .",
+  "Wu Xiaoling , a former deputy governor of China 's central bank , said that on the one hand , Beijing may need to raise interest rates or appreciate the currency to meet its target of keeping inflation below 3 per cent this year .",
+  "Almost any other fighter in the world would have succumbed to the two jolting right hands which jerked Hatton 's head back in the seventh , or the accurate assault in round eight which had him in trouble against the ropes .",
+  "The poet 's death was like a great tree falling in the forest ; the prize a sudden gale of public exposure : these two events , so unconnected , have combined to leave Heaney isolated , reflective , and facing up to the inevitability of the endgame .",
+  "But he faces obstacles in some of those escalating spending battles , including one over bill to expand a popular children 's health program , which he has vetoed ."
+ ]
+}

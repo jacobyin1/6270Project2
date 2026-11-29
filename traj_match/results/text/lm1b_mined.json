@@ -1,0 +1,3359 @@
+{
+"meta": {
+"source": "mined",
+"n_sentences": 300000,
+"candidates": 108194,
+"frames_before_pmi_filter": 423477,
+"kept": 256,
+"kept_phrases": 191,
+"kept_frames": 65
+},
+"templates": [
+{
+"pieces": [
+[
+705,
+82
+]
+],
+"count": 65691,
+"score": 65691,
+"kind": "phrase",
+"text": " 's"
+},
+{
+"pieces": [
+[
+286,
+262
+]
+],
+"count": 39094,
+"score": 39094,
+"kind": "phrase",
+"text": " of the"
+},
+{
+"pieces": [
+[
+287,
+262
+]
+],
+"count": 34571,
+"score": 34571,
+"kind": "phrase",
+"text": " in the"
+},
+{
+"pieces": [
+[
+366
+],
+[
+366
+]
+],
+"count": 31437,
+"score": 31437,
+"kind": "frame",
+"pmi": 1.7441341301737017,
+"text": " \" \u2026  \""
+},
+{
+"pieces": [
+[
+13
+],
+[
+13
+]
+],
+"count": 27667,
+"score": 27667,
+"kind": "frame",
+"pmi": 1.9857349620493716,
+"text": ". \u2026 ."
+},
+{
+"pieces": [
+[
+12
+],
+[
+12
+]
+],
+"count": 24078,
+"score": 24078,
+"kind": "frame",
+"pmi": 1.0252571926718361,
+"text": "- \u2026 -"
+},
+{
+"pieces": [
+[
+837,
+262
+]
+],
+"count": 22398,
+"score": 22398,
+"kind": "phrase",
+"text": " , the"
+},
+{
+"pieces": [
+[
+837,
+366
+]
+],
+"count": 21080,
+"score": 21080,
+"kind": "phrase",
+"text": " , \""
+},
+{
+"pieces": [
+[
+837,
+290
+]
+],
+"count": 17851,
+"score": 17851,
+"kind": "phrase",
+"text": " , and"
+},
+{
+"pieces": [
+[
+357
+],
+[
+1267
+]
+],
+"count": 17793,
+"score": 17793,
+"kind": "frame",
+"pmi": 3.7545254794910403,
+"text": " ( \u2026  )"
+},
+{
+"pieces": [
+[
+471,
+13,
+50,
+13
+]
+],
+"count": 5697,
+"score": 17091,
+"kind": "phrase",
+"text": " U.S."
+},
+{
+"pieces": [
+[
+284,
+262
+]
+],
+"count": 15948,
+"score": 15948,
+"kind": "phrase",
+"text": " to the"
+},
+{
+"pieces": [
+[
+319,
+262
+]
+],
+"count": 13164,
+"score": 13164,
+"kind": "phrase",
+"text": " on the"
+},
+{
+"pieces": [
+[
+329,
+262
+]
+],
+"count": 12736,
+"score": 12736,
+"kind": "phrase",
+"text": " for the"
+},
+{
+"pieces": [
+[
+13,
+50,
+13
+]
+],
+"count": 6181,
+"score": 12362,
+"kind": "phrase",
+"text": ".S."
+},
+{
+"pieces": [
+[
+471,
+13,
+50
+]
+],
+"count": 5986,
+"score": 11972,
+"kind": "phrase",
+"text": " U.S"
+},
+{
+"pieces": [
+[
+705,
+83
+]
+],
+"count": 11434,
+"score": 11434,
+"kind": "phrase",
+"text": " 't"
+},
+{
+"pieces": [
+[
+531,
+764
+]
+],
+"count": 11058,
+"score": 11058,
+"kind": "phrase",
+"text": " said ."
+},
+{
+"pieces": [
+[
+837,
+257
+]
+],
+"count": 10587,
+"score": 10587,
+"kind": "phrase",
+"text": " , a"
+},
+{
+"pieces": [
+[
+837,
+475
+]
+],
+"count": 10377,
+"score": 10377,
+"kind": "phrase",
+"text": " , but"
+},
+{
+"pieces": [
+[
+818
+],
+[
+837
+]
+],
+"count": 10169,
+"score": 10169,
+"kind": "frame",
+"pmi": 1.040660850882282,
+"text": "In \u2026  ,"
+},
+{
+"pieces": [
+[
+379,
+262
+]
+],
+"count": 10107,
+"score": 10107,
+"kind": "phrase",
+"text": " at the"
+},
+{
+"pieces": [
+[
+290,
+262
+]
+],
+"count": 9582,
+"score": 9582,
+"kind": "phrase",
+"text": " and the"
+},
+{
+"pieces": [
+[
+837,
+543
+]
+],
+"count": 9318,
+"score": 9318,
+"kind": "phrase",
+"text": " , which"
+},
+{
+"pieces": [
+[
+287,
+257
+]
+],
+"count": 9191,
+"score": 9191,
+"kind": "phrase",
+"text": " in a"
+},
+{
+"pieces": [
+[
+284,
+307
+]
+],
+"count": 9189,
+"score": 9189,
+"kind": "phrase",
+"text": " to be"
+},
+{
+"pieces": [
+[
+12,
+1941,
+12,
+727
+]
+],
+"count": 3018,
+"score": 9054,
+"kind": "phrase",
+"text": "-year-old"
+},
+{
+"pieces": [
+[
+837,
+508
+]
+],
+"count": 7848,
+"score": 7848,
+"kind": "phrase",
+"text": " , who"
+},
+{
+"pieces": [
+[
+471
+],
+[
+13
+]
+],
+"count": 7732,
+"score": 7732,
+"kind": "frame",
+"pmi": 2.5174650601102297,
+"text": " U \u2026 ."
+},
+{
+"pieces": [
+[
+837,
+366,
+339,
+531
+]
+],
+"count": 2529,
+"score": 7587,
+"kind": "phrase",
+"text": " , \" he said"
+},
+{
+"pieces": [
+[
+351,
+262
+]
+],
+"count": 7569,
+"score": 7569,
+"kind": "phrase",
+"text": " with the"
+},
+{
+"pieces": [
+[
+422,
+262
+]
+],
+"count": 7538,
+"score": 7538,
+"kind": "phrase",
+"text": " from the"
+},
+{
+"pieces": [
+[
+326,
+262
+]
+],
+"count": 7335,
+"score": 7335,
+"kind": "phrase",
+"text": " that the"
+},
+{
+"pieces": [
+[
+286,
+257
+]
+],
+"count": 7319,
+"score": 7319,
+"kind": "phrase",
+"text": " of a"
+},
+{
+"pieces": [
+[
+837,
+366,
+339
+]
+],
+"count": 3609,
+"score": 7218,
+"kind": "phrase",
+"text": " , \" he"
+},
+{
+"pieces": [
+[
+416,
+262
+]
+],
+"count": 6935,
+"score": 6935,
+"kind": "phrase",
+"text": " by the"
+},
+{
+"pieces": [
+[
+11,
+830
+]
+],
+"count": 6874,
+"score": 6874,
+"kind": "phrase",
+"text": ",000"
+},
+{
+"pieces": [
+[
+837,
+366,
+531
+]
+],
+"count": 3433,
+"score": 6866,
+"kind": "phrase",
+"text": " , \" said"
+},
+{
+"pieces": [
+[
+471,
+13
+]
+],
+"count": 6628,
+"score": 6628,
+"kind": "phrase",
+"text": " U."
+},
+{
+"pieces": [
+[
+1
+],
+[
+705
+]
+],
+"count": 6575,
+"score": 6575,
+"kind": "frame",
+"pmi": 1.0116780114760116,
+"text": "\" \u2026  '"
+},
+{
+"pieces": [
+[
+366,
+339,
+531,
+764
+]
+],
+"count": 2191,
+"score": 6573,
+"kind": "phrase",
+"text": " \" he said ."
+},
+{
+"pieces": [
+[
+1
+],
+[
+366
+]
+],
+"count": 6564,
+"score": 6564,
+"kind": "frame",
+"pmi": 1.3883047858073696,
+"text": "\" \u2026  \""
+},
+{
+"pieces": [
+[
+13,
+50
+]
+],
+"count": 6483,
+"score": 6483,
+"kind": "phrase",
+"text": ".S"
+},
+{
+"pieces": [
+[
+471
+],
+[
+50
+]
+],
+"count": 6402,
+"score": 6402,
+"kind": "frame",
+"pmi": 4.187402353070104,
+"text": " U \u2026 S"
+},
+{
+"pieces": [
+[
+12,
+1941,
+12
+]
+],
+"count": 3132,
+"score": 6264,
+"kind": "phrase",
+"text": "-year-"
+},
+{
+"pieces": [
+[
+50,
+13
+]
+],
+"count": 6201,
+"score": 6201,
+"kind": "phrase",
+"text": "S."
+},
+{
+"pieces": [
+[
+262,
+471,
+13,
+50
+]
+],
+"count": 2057,
+"score": 6171,
+"kind": "phrase",
+"text": " the U.S"
+},
+{
+"pieces": [
+[
+1941,
+12,
+727
+]
+],
+"count": 3020,
+"score": 6040,
+"kind": "phrase",
+"text": "year-old"
+},
+{
+"pieces": [
+[
+355
+],
+[
+355
+]
+],
+"count": 5783,
+"score": 5783,
+"kind": "frame",
+"pmi": 1.2638436434662024,
+"text": " as \u2026  as"
+},
+{
+"pieces": [
+[
+720
+],
+[
+13
+]
+],
+"count": 5763,
+"score": 5763,
+"kind": "frame",
+"pmi": 1.981303329055924,
+"text": " $ \u2026 ."
+},
+{
+"pieces": [
+[
+373
+],
+[
+416
+]
+],
+"count": 5597,
+"score": 5597,
+"kind": "frame",
+"pmi": 1.064441980408175,
+"text": " was \u2026  by"
+},
+{
+"pieces": [
+[
+351,
+257
+]
+],
+"count": 5585,
+"score": 5585,
+"kind": "phrase",
+"text": " with a"
+},
+{
+"pieces": [
+[
+468,
+587
+]
+],
+"count": 5578,
+"score": 5578,
+"kind": "phrase",
+"text": " has been"
+},
+{
+"pieces": [
+[
+340,
+705,
+82
+]
+],
+"count": 2771,
+"score": 5542,
+"kind": "phrase",
+"text": " it 's"
+},
+{
+"pieces": [
+[
+339,
+531,
+764
+]
+],
+"count": 2745,
+"score": 5490,
+"kind": "phrase",
+"text": " he said ."
+},
+{
+"pieces": [
+[
+764,
+366
+]
+],
+"count": 5409,
+"score": 5409,
+"kind": "phrase",
+"text": " . \""
+},
+{
+"pieces": [
+[
+329,
+257
+]
+],
+"count": 5328,
+"score": 5328,
+"kind": "phrase",
+"text": " for a"
+},
+{
+"pieces": [
+[
+836,
+705,
+83
+]
+],
+"count": 2662,
+"score": 5324,
+"kind": "phrase",
+"text": " don 't"
+},
+{
+"pieces": [
+[
+355,
+257
+]
+],
+"count": 5286,
+"score": 5286,
+"kind": "phrase",
+"text": " as a"
+},
+{
+"pieces": [
+[
+481,
+307
+]
+],
+"count": 5217,
+"score": 5217,
+"kind": "phrase",
+"text": " will be"
+},
+{
+"pieces": [
+[
+366,
+339,
+531
+]
+],
+"count": 2584,
+"score": 5168,
+"kind": "phrase",
+"text": " \" he said"
+},
+{
+"pieces": [
+[
+423,
+587
+]
+],
+"count": 5140,
+"score": 5140,
+"kind": "phrase",
+"text": " have been"
+},
+{
+"pieces": [
+[
+517,
+621
+]
+],
+"count": 5120,
+"score": 5120,
+"kind": "phrase",
+"text": " more than"
+},
+{
+"pieces": [
+[
+837,
+531
+]
+],
+"count": 4996,
+"score": 4996,
+"kind": "phrase",
+"text": " , said"
+},
+{
+"pieces": [
+[
+262,
+717
+]
+],
+"count": 4891,
+"score": 4891,
+"kind": "phrase",
+"text": " the first"
+},
+{
+"pieces": [
+[
+284,
+257
+]
+],
+"count": 4834,
+"score": 4834,
+"kind": "phrase",
+"text": " to a"
+},
+{
+"pieces": [
+[
+318,
+257
+]
+],
+"count": 4822,
+"score": 4822,
+"kind": "phrase",
+"text": " is a"
+},
+{
+"pieces": [
+[
+530,
+286,
+262
+]
+],
+"count": 2359,
+"score": 4718,
+"kind": "phrase",
+"text": " one of the"
+},
+{
+"pieces": [
+[
+339
+],
+[
+465
+]
+],
+"count": 4708,
+"score": 4708,
+"kind": "frame",
+"pmi": 1.4863946342804397,
+"text": " he \u2026  his"
+},
+{
+"pieces": [
+[
+12,
+1941
+]
+],
+"count": 4634,
+"score": 4634,
+"kind": "phrase",
+"text": "-year"
+},
+{
+"pieces": [
+[
+837,
+1864,
+284
+]
+],
+"count": 2316,
+"score": 4632,
+"kind": "phrase",
+"text": " , according to"
+},
+{
+"pieces": [
+[
+262,
+471,
+13
+]
+],
+"count": 2306,
+"score": 4612,
+"kind": "phrase",
+"text": " the U."
+},
+{
+"pieces": [
+[
+837,
+339
+]
+],
+"count": 4367,
+"score": 4367,
+"kind": "phrase",
+"text": " , he"
+},
+{
+"pieces": [
+[
+357,
+3486,
+1267,
+532
+]
+],
+"count": 1451,
+"score": 4353,
+"kind": "phrase",
+"text": " ( AP ) -"
+},
+{
+"pieces": [
+[
+531,
+262
+]
+],
+"count": 4308,
+"score": 4308,
+"kind": "phrase",
+"text": " said the"
+},
+{
+"pieces": [
+[
+262,
+1578,
+1829
+]
+],
+"count": 2143,
+"score": 4286,
+"kind": "phrase",
+"text": " the United States"
+},
+{
+"pieces": [
+[
+1
+],
+[
+318
+]
+],
+"count": 4270,
+"score": 4270,
+"kind": "frame",
+"pmi": 1.1378230933428997,
+"text": "\" \u2026  is"
+},
+{
+"pieces": [
+[
+357
+],
+[
+13
+]
+],
+"count": 4174,
+"score": 4174,
+"kind": "frame",
+"pmi": 1.2487407061439324,
+"text": " ( \u2026 ."
+},
+{
+"pieces": [
+[
+530,
+286
+]
+],
+"count": 4162,
+"score": 4162,
+"kind": "phrase",
+"text": " one of"
+},
+{
+"pieces": [
+[
+357,
+471,
+11901,
+1267
+]
+],
+"count": 1368,
+"score": 4104,
+"kind": "phrase",
+"text": " ( UPI )"
+},
+{
+"pieces": [
+[
+471,
+11901,
+1267,
+1377
+]
+],
+"count": 1368,
+"score": 4104,
+"kind": "phrase",
+"text": " UPI ) --"
+},
+{
+"pieces": [
+[
+290,
+257
+]
+],
+"count": 4056,
+"score": 4056,
+"kind": "phrase",
+"text": " and a"
+},
+{
+"pieces": [
+[
+355,
+262
+]
+],
+"count": 3984,
+"score": 3984,
+"kind": "phrase",
+"text": " as the"
+},
+{
+"pieces": [
+[
+837,
+351
+]
+],
+"count": 3972,
+"score": 3972,
+"kind": "phrase",
+"text": " , with"
+},
+{
+"pieces": [
+[
+339,
+531
+]
+],
+"count": 3965,
+"score": 3965,
+"kind": "phrase",
+"text": " he said"
+},
+{
+"pieces": [
+[
+13
+],
+[
+1411
+]
+],
+"count": 3943,
+"score": 3943,
+"kind": "frame",
+"pmi": 2.1177081501684936,
+"text": ". \u2026  percent"
+},
+{
+"pieces": [
+[
+1022
+],
+[
+290
+]
+],
+"count": 3912,
+"score": 3912,
+"kind": "frame",
+"pmi": 1.5773565943783785,
+"text": " between \u2026  and"
+},
+{
+"pieces": [
+[
+326
+],
+[
+561
+]
+],
+"count": 3908,
+"score": 3908,
+"kind": "frame",
+"pmi": 1.152466901043798,
+"text": " that \u2026  would"
+},
+{
+"pieces": [
+[
+837,
+340
+]
+],
+"count": 3880,
+"score": 3880,
+"kind": "phrase",
+"text": " , it"
+},
+{
+"pieces": [
+[
+3486,
+1267,
+532
+]
+],
+"count": 1917,
+"score": 3834,
+"kind": "phrase",
+"text": " AP ) -"
+},
+{
+"pieces": [
+[
+1377
+],
+[
+1377
+]
+],
+"count": 3787,
+"score": 3787,
+"kind": "frame",
+"pmi": 2.2838222383833306,
+"text": " -- \u2026  --"
+},
+{
+"pieces": [
+[
+366,
+339
+]
+],
+"count": 3777,
+"score": 3777,
+"kind": "phrase",
+"text": " \" he"
+},
+{
+"pieces": [
+[
+837,
+287
+]
+],
+"count": 3603,
+"score": 3603,
+"kind": "phrase",
+"text": " , in"
+},
+{
+"pieces": [
+[
+837,
+290,
+262
+]
+],
+"count": 1789,
+"score": 3578,
+"kind": "phrase",
+"text": " , and the"
+},
+{
+"pieces": [
+[
+319,
+257
+]
+],
+"count": 3577,
+"score": 3577,
+"kind": "phrase",
+"text": " on a"
+},
+{
+"pieces": [
+[
+339
+],
+[
+339
+]
+],
+"count": 3563,
+"score": 3563,
+"kind": "frame",
+"pmi": 1.1438747046512119,
+"text": " he \u2026  he"
+},
+{
+"pieces": [
+[
+12
+],
+[
+727
+]
+],
+"count": 3549,
+"score": 3549,
+"kind": "frame",
+"pmi": 2.284383132379283,
+"text": "- \u2026 old"
+},
+{
+"pieces": [
+[
+465
+],
+[
+465
+]
+],
+"count": 3521,
+"score": 3521,
+"kind": "frame",
+"pmi": 1.2597361119102215,
+"text": " his \u2026  his"
+},
+{
+"pieces": [
+[
+531
+],
+[
+550
+]
+],
+"count": 3517,
+"score": 3517,
+"kind": "frame",
+"pmi": 1.178468280358811,
+"text": " said \u2026  had"
+},
+{
+"pieces": [
+[
+366,
+531
+]
+],
+"count": 3494,
+"score": 3494,
+"kind": "phrase",
+"text": " \" said"
+},
+{
+"pieces": [
+[
+357,
+3486,
+1267
+]
+],
+"count": 1746,
+"score": 3492,
+"kind": "phrase",
+"text": " ( AP )"
+},
+{
+"pieces": [
+[
+340,
+373
+]
+],
+"count": 3461,
+"score": 3461,
+"kind": "phrase",
+"text": " it was"
+},
+{
+"pieces": [
+[
+318,
+262
+]
+],
+"count": 3427,
+"score": 3427,
+"kind": "phrase",
+"text": " is the"
+},
+{
+"pieces": [
+[
+837,
+355
+]
+],
+"count": 3390,
+"score": 3390,
+"kind": "phrase",
+"text": " , as"
+},
+{
+"pieces": [
+[
+339,
+373
+]
+],
+"count": 3364,
+"score": 3364,
+"kind": "phrase",
+"text": " he was"
+},
+{
+"pieces": [
+[
+561,
+307
+]
+],
+"count": 3317,
+"score": 3317,
+"kind": "phrase",
+"text": " would be"
+},
+{
+"pieces": [
+[
+720
+],
+[
+1510
+]
+],
+"count": 3266,
+"score": 3266,
+"kind": "frame",
+"pmi": 3.6569055139735904,
+"text": " $ \u2026  million"
+},
+{
+"pieces": [
+[
+625,
+262
+]
+],
+"count": 3264,
+"score": 3264,
+"kind": "phrase",
+"text": " over the"
+},
+{
+"pieces": [
+[
+12,
+727
+]
+],
+"count": 3261,
+"score": 3261,
+"kind": "phrase",
+"text": "-old"
+},
+{
+"pieces": [
+[
+262
+],
+[
+1829
+]
+],
+"count": 3250,
+"score": 3250,
+"kind": "frame",
+"pmi": 1.0290535672712822,
+"text": " the \u2026  States"
+},
+{
+"pieces": [
+[
+314
+],
+[
+314
+]
+],
+"count": 3187,
+"score": 3187,
+"kind": "frame",
+"pmi": 2.343440425650414,
+"text": " I \u2026  I"
+},
+{
+"pieces": [
+[
+262,
+995,
+705,
+82
+]
+],
+"count": 1053,
+"score": 3159,
+"kind": "phrase",
+"text": " the world 's"
+},
+{
+"pieces": [
+[
+1026,
+705,
+82
+]
+],
+"count": 1576,
+"score": 3152,
+"kind": "phrase",
+"text": "It 's"
+},
+{
+"pieces": [
+[
+1422,
+705,
+83
+]
+],
+"count": 1569,
+"score": 3138,
+"kind": "phrase",
+"text": " didn 't"
+},
+{
+"pieces": [
+[
+1941,
+12
+]
+],
+"count": 3134,
+"score": 3134,
+"kind": "phrase",
+"text": "year-"
+},
+{
+"pieces": [
+[
+550,
+587
+]
+],
+"count": 3128,
+"score": 3128,
+"kind": "phrase",
+"text": " had been"
+},
+{
+"pieces": [
+[
+1941
+],
+[
+727
+]
+],
+"count": 3113,
+"score": 3113,
+"kind": "frame",
+"pmi": 5.0172001179010115,
+"text": "year \u2026 old"
+},
+{
+"pieces": [
+[
+1267,
+532
+]
+],
+"count": 3080,
+"score": 3080,
+"kind": "phrase",
+"text": " ) -"
+},
+{
+"pieces": [
+[
+262,
+995
+]
+],
+"count": 3064,
+"score": 3064,
+"kind": "phrase",
+"text": " the world"
+},
+{
+"pieces": [
+[
+837,
+318
+]
+],
+"count": 3061,
+"score": 3061,
+"kind": "phrase",
+"text": " , is"
+},
+{
+"pieces": [
+[
+340,
+318
+]
+],
+"count": 3050,
+"score": 3050,
+"kind": "phrase",
+"text": " it is"
+},
+{
+"pieces": [
+[
+465
+],
+[
+339
+]
+],
+"count": 3032,
+"score": 3032,
+"kind": "frame",
+"pmi": 1.0463539126625347,
+"text": " his \u2026  he"
+},
+{
+"pieces": [
+[
+656,
+262
+]
+],
+"count": 2992,
+"score": 2992,
+"kind": "phrase",
+"text": " into the"
+},
+{
+"pieces": [
+[
+531
+],
+[
+561
+]
+],
+"count": 2982,
+"score": 2982,
+"kind": "frame",
+"pmi": 1.274502136171174,
+"text": " said \u2026  would"
+},
+{
+"pieces": [
+[
+1058
+],
+[
+13
+]
+],
+"count": 2976,
+"score": 2976,
+"kind": "frame",
+"pmi": 1.2720800893230857,
+"text": " : \u2026 ."
+},
+{
+"pieces": [
+[
+357,
+8428,
+1267,
+532
+]
+],
+"count": 985,
+"score": 2955,
+"kind": "phrase",
+"text": " ( Reuters ) -"
+},
+{
+"pieces": [
+[
+286,
+465
+]
+],
+"count": 2929,
+"score": 2929,
+"kind": "phrase",
+"text": " of his"
+},
+{
+"pieces": [
+[
+503,
+286
+]
+],
+"count": 2880,
+"score": 2880,
+"kind": "phrase",
+"text": " out of"
+},
+{
+"pieces": [
+[
+837,
+1390
+]
+],
+"count": 2867,
+"score": 2867,
+"kind": "phrase",
+"text": " , including"
+},
+{
+"pieces": [
+[
+373,
+257
+]
+],
+"count": 2859,
+"score": 2859,
+"kind": "phrase",
+"text": " was a"
+},
+{
+"pieces": [
+[
+13
+],
+[
+1510
+]
+],
+"count": 2824,
+"score": 2824,
+"kind": "frame",
+"pmi": 1.9471432772556094,
+"text": ". \u2026  million"
+},
+{
+"pieces": [
+[
+262,
+886,
+286
+]
+],
+"count": 1411,
+"score": 2822,
+"kind": "phrase",
+"text": " the end of"
+},
+{
+"pieces": [
+[
+836
+],
+[
+83
+]
+],
+"count": 2816,
+"score": 2816,
+"kind": "frame",
+"pmi": 4.131018226604713,
+"text": " don \u2026 t"
+},
+{
+"pieces": [
+[
+340,
+705
+]
+],
+"count": 2813,
+"score": 2813,
+"kind": "phrase",
+"text": " it '"
+},
+{
+"pieces": [
+[
+837,
+373
+]
+],
+"count": 2813,
+"score": 2813,
+"kind": "phrase",
+"text": " , was"
+},
+{
+"pieces": [
+[
+705,
+82,
+257
+]
+],
+"count": 1398,
+"score": 2796,
+"kind": "phrase",
+"text": " 's a"
+},
+{
+"pieces": [
+[
+968,
+1971
+]
+],
+"count": 2788,
+"score": 2788,
+"kind": "phrase",
+"text": " New York"
+},
+{
+"pieces": [
+[
+326,
+339
+]
+],
+"count": 2741,
+"score": 2741,
+"kind": "phrase",
+"text": " that he"
+},
+{
+"pieces": [
+[
+379,
+257
+]
+],
+"count": 2741,
+"score": 2741,
+"kind": "phrase",
+"text": " at a"
+},
+{
+"pieces": [
+[
+357,
+471,
+11901
+]
+],
+"count": 1368,
+"score": 2736,
+"kind": "phrase",
+"text": " ( UPI"
+},
+{
+"pieces": [
+[
+471,
+11901,
+1267
+]
+],
+"count": 1368,
+"score": 2736,
+"kind": "phrase",
+"text": " UPI )"
+},
+{
+"pieces": [
+[
+11901,
+1267,
+1377
+]
+],
+"count": 1368,
+"score": 2736,
+"kind": "phrase",
+"text": "PI ) --"
+},
+{
+"pieces": [
+[
+357
+],
+[
+532
+]
+],
+"count": 2729,
+"score": 2729,
+"kind": "frame",
+"pmi": 2.577158696834463,
+"text": " ( \u2026  -"
+},
+{
+"pieces": [
+[
+531,
+1058,
+366
+]
+],
+"count": 1359,
+"score": 2718,
+"kind": "phrase",
+"text": " said : \""
+},
+{
+"pieces": [
+[
+546,
+262
+]
+],
+"count": 2676,
+"score": 2676,
+"kind": "phrase",
+"text": " about the"
+},
+{
+"pieces": [
+[
+720
+],
+[
+2997
+]
+],
+"count": 2671,
+"score": 2671,
+"kind": "frame",
+"pmi": 3.9820326407203184,
+"text": " $ \u2026  billion"
+},
+{
+"pieces": [
+[
+836,
+705
+]
+],
+"count": 2666,
+"score": 2666,
+"kind": "phrase",
+"text": " don '"
+},
+{
+"pieces": [
+[
+13
+],
+[
+720
+]
+],
+"count": 2664,
+"score": 2664,
+"kind": "frame",
+"pmi": 1.2096739092795374,
+"text": ". \u2026  $"
+},
+{
+"pieces": [
+[
+1864,
+284
+]
+],
+"count": 2647,
+"score": 2647,
+"kind": "phrase",
+"text": " according to"
+},
+{
+"pieces": [
+[
+1267,
+837
+]
+],
+"count": 2627,
+"score": 2627,
+"kind": "phrase",
+"text": " ) ,"
+},
+{
+"pieces": [
+[
+262,
+976
+]
+],
+"count": 2624,
+"score": 2624,
+"kind": "phrase",
+"text": " the same"
+},
+{
+"pieces": [
+[
+706,
+262
+]
+],
+"count": 2614,
+"score": 2614,
+"kind": "phrase",
+"text": " after the"
+},
+{
+"pieces": [
+[
+1,
+314
+]
+],
+"count": 2584,
+"score": 2584,
+"kind": "phrase",
+"text": "\" I"
+},
+{
+"pieces": [
+[
+1770,
+13
+]
+],
+"count": 2570,
+"score": 2570,
+"kind": "phrase",
+"text": " Mr."
+},
+{
+"pieces": [
+[
+262,
+1499,
+705,
+82
+]
+],
+"count": 852,
+"score": 2556,
+"kind": "phrase",
+"text": " the country 's"
+},
+{
+"pieces": [
+[
+355,
+880,
+355
+]
+],
+"count": 1275,
+"score": 2550,
+"kind": "phrase",
+"text": " as well as"
+},
+{
+"pieces": [
+[
+837,
+393
+]
+],
+"count": 2547,
+"score": 2547,
+"kind": "phrase",
+"text": " , or"
+},
+{
+"pieces": [
+[
+720
+],
+[
+11
+]
+],
+"count": 2532,
+"score": 2532,
+"kind": "frame",
+"pmi": 2.798887335831266,
+"text": " $ \u2026 ,"
+},
+{
+"pieces": [
+[
+262,
+1578
+]
+],
+"count": 2525,
+"score": 2525,
+"kind": "phrase",
+"text": " the United"
+},
+{
+"pieces": [
+[
+1267,
+764
+]
+],
+"count": 2506,
+"score": 2506,
+"kind": "phrase",
+"text": " ) ."
+},
+{
+"pieces": [
+[
+1578,
+1829
+]
+],
+"count": 2505,
+"score": 2505,
+"kind": "phrase",
+"text": " United States"
+},
+{
+"pieces": [
+[
+837,
+284
+]
+],
+"count": 2498,
+"score": 2498,
+"kind": "phrase",
+"text": " , to"
+},
+{
+"pieces": [
+[
+583,
+1247
+]
+],
+"count": 2487,
+"score": 2487,
+"kind": "phrase",
+"text": " per cent"
+},
+{
+"pieces": [
+[
+837,
+314
+]
+],
+"count": 2483,
+"score": 2483,
+"kind": "phrase",
+"text": " , I"
+},
+{
+"pieces": [
+[
+262,
+1499
+]
+],
+"count": 2481,
+"score": 2481,
+"kind": "phrase",
+"text": " the country"
+},
+{
+"pieces": [
+[
+1026
+],
+[
+82
+]
+],
+"count": 2468,
+"score": 2468,
+"kind": "frame",
+"pmi": 1.1109341217275626,
+"text": "It \u2026 s"
+},
+{
+"pieces": [
+[
+614,
+764
+]
+],
+"count": 2460,
+"score": 2460,
+"kind": "phrase",
+"text": " year ."
+},
+{
+"pieces": [
+[
+705,
+260
+]
+],
+"count": 2448,
+"score": 2448,
+"kind": "phrase",
+"text": " 're"
+},
+{
+"pieces": [
+[
+938,
+614
+]
+],
+"count": 2444,
+"score": 2444,
+"kind": "phrase",
+"text": " last year"
+},
+{
+"pieces": [
+[
+837,
+366,
+262
+]
+],
+"count": 1218,
+"score": 2436,
+"kind": "phrase",
+"text": " , \" the"
+},
+{
+"pieces": [
+[
+720
+],
+[
+720
+]
+],
+"count": 2436,
+"score": 2436,
+"kind": "frame",
+"pmi": 2.6845530682497487,
+"text": " $ \u2026  $"
+},
+{
+"pieces": [
+[
+262,
+471
+]
+],
+"count": 2434,
+"score": 2434,
+"kind": "phrase",
+"text": " the U"
+},
+{
+"pieces": [
+[
+3486,
+1267
+]
+],
+"count": 2425,
+"score": 2425,
+"kind": "phrase",
+"text": " AP )"
+},
+{
+"pieces": [
+[
+284,
+423
+]
+],
+"count": 2421,
+"score": 2421,
+"kind": "phrase",
+"text": " to have"
+},
+{
+"pieces": [
+[
+314,
+705,
+76
+]
+],
+"count": 1201,
+"score": 2402,
+"kind": "phrase",
+"text": " I 'm"
+},
+{
+"pieces": [
+[
+284,
+787
+]
+],
+"count": 2399,
+"score": 2399,
+"kind": "phrase",
+"text": " to make"
+},
+{
+"pieces": [
+[
+531,
+339
+]
+],
+"count": 2397,
+"score": 2397,
+"kind": "phrase",
+"text": " said he"
+},
+{
+"pieces": [
+[
+1
+],
+[
+356
+]
+],
+"count": 2387,
+"score": 2387,
+"kind": "frame",
+"pmi": 2.362865526646447,
+"text": "\" \u2026  we"
+},
+{
+"pieces": [
+[
+837,
+543,
+318
+]
+],
+"count": 1190,
+"score": 2380,
+"kind": "phrase",
+"text": " , which is"
+},
+{
+"pieces": [
+[
+1
+],
+[
+340
+]
+],
+"count": 2367,
+"score": 2367,
+"kind": "frame",
+"pmi": 1.0338060317151858,
+"text": "\" \u2026  it"
+},
+{
+"pieces": [
+[
+1267,
+1377
+]
+],
+"count": 2355,
+"score": 2355,
+"kind": "phrase",
+"text": " ) --"
+},
+{
+"pieces": [
+[
+13,
+76,
+13
+]
+],
+"count": 1176,
+"score": 2352,
+"kind": "phrase",
+"text": ".m."
+},
+{
+"pieces": [
+[
+1
+],
+[
+423
+]
+],
+"count": 2350,
+"score": 2350,
+"kind": "frame",
+"pmi": 1.1661765652293645,
+"text": "\" \u2026  have"
+},
+{
+"pieces": [
+[
+1595,
+705,
+83
+]
+],
+"count": 1173,
+"score": 2346,
+"kind": "phrase",
+"text": " doesn 't"
+},
+{
+"pieces": [
+[
+614,
+837
+]
+],
+"count": 2341,
+"score": 2341,
+"kind": "phrase",
+"text": " year ,"
+},
+{
+"pieces": [
+[
+636,
+286
+]
+],
+"count": 2327,
+"score": 2327,
+"kind": "phrase",
+"text": " part of"
+},
+{
+"pieces": [
+[
+531,
+326
+]
+],
+"count": 2325,
+"score": 2325,
+"kind": "phrase",
+"text": " said that"
+},
+{
+"pieces": [
+[
+837,
+1864
+]
+],
+"count": 2325,
+"score": 2325,
+"kind": "phrase",
+"text": " , according"
+},
+{
+"pieces": [
+[
+416,
+257
+]
+],
+"count": 2317,
+"score": 2317,
+"kind": "phrase",
+"text": " by a"
+},
+{
+"pieces": [
+[
+1058,
+366
+]
+],
+"count": 2301,
+"score": 2301,
+"kind": "phrase",
+"text": " : \""
+},
+{
+"pieces": [
+[
+1220
+],
+[
+13
+]
+],
+"count": 2292,
+"score": 2292,
+"kind": "frame",
+"pmi": 2.1647806530122464,
+"text": " / \u2026 ."
+},
+{
+"pieces": [
+[
+1
+],
+[
+389
+]
+],
+"count": 2286,
+"score": 2286,
+"kind": "frame",
+"pmi": 1.2050232524104925,
+"text": "\" \u2026  are"
+},
+{
+"pieces": [
+[
+257,
+649
+]
+],
+"count": 2283,
+"score": 2283,
+"kind": "phrase",
+"text": " a new"
+},
+{
+"pieces": [
+[
+356
+],
+[
+366
+]
+],
+"count": 2277,
+"score": 2277,
+"kind": "frame",
+"pmi": 1.1051309408046186,
+"text": " we \u2026  \""
+},
+{
+"pieces": [
+[
+995,
+705,
+82
+]
+],
+"count": 1133,
+"score": 2266,
+"kind": "phrase",
+"text": " world 's"
+},
+{
+"pieces": [
+[
+587
+],
+[
+416
+]
+],
+"count": 2266,
+"score": 2266,
+"kind": "frame",
+"pmi": 1.153411607884735,
+"text": " been \u2026  by"
+},
+{
+"pieces": [
+[
+607
+],
+[
+607
+]
+],
+"count": 2263,
+"score": 2263,
+"kind": "frame",
+"pmi": 2.590892180289062,
+"text": " her \u2026  her"
+},
+{
+"pieces": [
+[
+884,
+355
+]
+],
+"count": 2258,
+"score": 2258,
+"kind": "phrase",
+"text": " such as"
+},
+{
+"pieces": [
+[
+2202
+],
+[
+837
+]
+],
+"count": 2257,
+"score": 2257,
+"kind": "frame",
+"pmi": 1.0574342856556715,
+"text": "On \u2026  ,"
+},
+{
+"pieces": [
+[
+352,
+13
+]
+],
+"count": 2251,
+"score": 2251,
+"kind": "phrase",
+"text": " 1."
+},
+{
+"pieces": [
+[
+428,
+614
+]
+],
+"count": 2251,
+"score": 2251,
+"kind": "phrase",
+"text": " this year"
+},
+{
+"pieces": [
+[
+1,
+775
+]
+],
+"count": 2249,
+"score": 2249,
+"kind": "phrase",
+"text": "\" We"
+},
+{
+"pieces": [
+[
+837,
+366,
+673,
+531
+]
+],
+"count": 741,
+"score": 2223,
+"kind": "phrase",
+"text": " , \" she said"
+},
+{
+"pieces": [
+[
+318,
+407
+]
+],
+"count": 2215,
+"score": 2215,
+"kind": "phrase",
+"text": " is not"
+},
+{
+"pieces": [
+[
+345
+],
+[
+345
+]
+],
+"count": 2202,
+"score": 2202,
+"kind": "frame",
+"pmi": 2.770800524044149,
+"text": " you \u2026  you"
+},
+{
+"pieces": [
+[
+837,
+475,
+262
+]
+],
+"count": 1098,
+"score": 2196,
+"kind": "phrase",
+"text": " , but the"
+},
+{
+"pieces": [
+[
+750,
+407
+]
+],
+"count": 2174,
+"score": 2174,
+"kind": "phrase",
+"text": " did not"
+},
+{
+"pieces": [
+[
+13
+],
+[
+2997
+]
+],
+"count": 2166,
+"score": 2166,
+"kind": "frame",
+"pmi": 2.20811129337059,
+"text": ". \u2026  billion"
+},
+{
+"pieces": [
+[
+1
+],
+[
+314
+]
+],
+"count": 2164,
+"score": 2164,
+"kind": "frame",
+"pmi": 1.7227688751649741,
+"text": "\" \u2026  I"
+},
+{
+"pieces": [
+[
+357
+],
+[
+1377
+]
+],
+"count": 2160,
+"score": 2160,
+"kind": "frame",
+"pmi": 1.733350866516488,
+"text": " ( \u2026  --"
+},
+{
+"pieces": [
+[
+423
+],
+[
+511
+]
+],
+"count": 2154,
+"score": 2154,
+"kind": "frame",
+"pmi": 1.1228290190634782,
+"text": " have \u2026  their"
+},
+{
+"pieces": [
+[
+326,
+340
+]
+],
+"count": 2150,
+"score": 2150,
+"kind": "phrase",
+"text": " that it"
+},
+{
+"pieces": [
+[
+460,
+705,
+83
+]
+],
+"count": 1073,
+"score": 2146,
+"kind": "phrase",
+"text": " can 't"
+},
+{
+"pieces": [
+[
+837,
+366,
+673
+]
+],
+"count": 1070,
+"score": 2140,
+"kind": "phrase",
+"text": " , \" she"
+},
+{
+"pieces": [
+[
+373,
+262
+]
+],
+"count": 2129,
+"score": 2129,
+"kind": "phrase",
+"text": " was the"
+},
+{
+"pieces": [
+[
+383
+],
+[
+366
+]
+],
+"count": 2127,
+"score": 2127,
+"kind": "frame",
+"pmi": 1.2012598117821822,
+"text": " The \u2026  \""
+},
+{
+"pieces": [
+[
+314,
+705
+]
+],
+"count": 2106,
+"score": 2106,
+"kind": "phrase",
+"text": " I '"
+},
+{
+"pieces": [
+[
+262,
+995,
+705
+]
+],
+"count": 1053,
+"score": 2106,
+"kind": "phrase",
+"text": " the world '"
+},
+{
+"pieces": [
+[
+279,
+13,
+76,
+13
+]
+],
+"count": 702,
+"score": 2106,
+"kind": "phrase",
+"text": " p.m."
+},
+{
+"pieces": [
+[
+673
+],
+[
+607
+]
+],
+"count": 2102,
+"score": 2102,
+"kind": "frame",
+"pmi": 2.748997935400219,
+"text": " she \u2026  her"
+},
+{
+"pieces": [
+[
+837,
+468
+]
+],
+"count": 2101,
+"score": 2101,
+"kind": "phrase",
+"text": " , has"
+},
+{
+"pieces": [
+[
+837,
+484
+]
+],
+"count": 2099,
+"score": 2099,
+"kind": "phrase",
+"text": " , they"
+},
+{
+"pieces": [
+[
+1,
+383
+]
+],
+"count": 2088,
+"score": 2088,
+"kind": "phrase",
+"text": "\" The"
+},
+{
+"pieces": [
+[
+262,
+749
+]
+],
+"count": 2077,
+"score": 2077,
+"kind": "phrase",
+"text": " the most"
+},
+{
+"pieces": [
+[
+837,
+1864,
+284,
+262
+]
+],
+"count": 691,
+"score": 2073,
+"kind": "phrase",
+"text": " , according to the"
+},
+{
+"pieces": [
+[
+314
+],
+[
+340
+]
+],
+"count": 2070,
+"score": 2070,
+"kind": "frame",
+"pmi": 1.1332811844950927,
+"text": " I \u2026  it"
+},
+{
+"pieces": [
+[
+517
+],
+[
+621
+]
+],
+"count": 2064,
+"score": 2064,
+"kind": "frame",
+"pmi": 2.0950064778087465,
+"text": " more \u2026  than"
+},
+{
+"pieces": [
+[
+262,
+1230
+]
+],
+"count": 2044,
+"score": 2044,
+"kind": "phrase",
+"text": " the government"
+},
+{
+"pieces": [
+[
+1499,
+705,
+82
+]
+],
+"count": 1020,
+"score": 2040,
+"kind": "phrase",
+"text": " country 's"
+},
+{
+"pieces": [
+[
+837,
+810
+]
+],
+"count": 2028,
+"score": 2028,
+"kind": "phrase",
+"text": " , where"
+},
+{
+"pieces": [
+[
+329
+],
+[
+812
+]
+],
+"count": 2017,
+"score": 2017,
+"kind": "frame",
+"pmi": 1.0773335291092105,
+"text": " for \u2026  years"
+},
+{
+"pieces": [
+[
+284,
+651
+]
+],
+"count": 2011,
+"score": 2011,
+"kind": "phrase",
+"text": " to get"
+},
+{
+"pieces": [
+[
+422,
+257
+]
+],
+"count": 2003,
+"score": 2003,
+"kind": "phrase",
+"text": " from a"
+},
+{
+"pieces": [
+[
+837,
+339,
+531
+]
+],
+"count": 1001,
+"score": 2002,
+"kind": "phrase",
+"text": " , he said"
+},
+{
+"pieces": [
+[
+1271,
+286
+]
+],
+"count": 1986,
+"score": 1986,
+"kind": "phrase",
+"text": " number of"
+},
+{
+"pieces": [
+[
+8428,
+1267,
+532
+]
+],
+"count": 993,
+"score": 1986,
+"kind": "phrase",
+"text": " Reuters ) -"
+},
+{
+"pieces": [
+[
+357,
+8428,
+1267
+]
+],
+"count": 992,
+"score": 1984,
+"kind": "phrase",
+"text": " ( Reuters )"
+},
+{
+"pieces": [
+[
+484
+],
+[
+511
+]
+],
+"count": 1982,
+"score": 1982,
+"kind": "frame",
+"pmi": 1.5377471311654014,
+"text": " they \u2026  their"
+},
+{
+"pieces": [
+[
+423,
+284
+]
+],
+"count": 1978,
+"score": 1978,
+"kind": "phrase",
+"text": " have to"
+},
+{
+"pieces": [
+[
+407
+],
+[
+475
+]
+],
+"count": 1976,
+"score": 1976,
+"kind": "frame",
+"pmi": 1.3868102616492048,
+"text": " not \u2026  but"
+},
+{
+"pieces": [
+[
+837,
+340,
+705,
+82
+]
+],
+"count": 657,
+"score": 1971,
+"kind": "phrase",
+"text": " , it 's"
+},
+{
+"pieces": [
+[
+389
+],
+[
+511
+]
+],
+"count": 1970,
+"score": 1970,
+"kind": "frame",
+"pmi": 1.099994433043755,
+"text": " are \u2026  their"
+},
+{
+"pieces": [
+[
+326,
+705,
+82
+]
+],
+"count": 983,
+"score": 1966,
+"kind": "phrase",
+"text": " that 's"
+},
+{
+"pieces": [
+[
+286,
+663
+]
+],
+"count": 1951,
+"score": 1951,
+"kind": "phrase",
+"text": " of its"
+},
+{
+"pieces": [
+[
+1026
+],
+[
+326
+]
+],
+"count": 1940,
+"score": 1940,
+"kind": "frame",
+"pmi": 1.0079097206626677,
+"text": "It \u2026  that"
+},
+{
+"pieces": [
+[
+287,
+262,
+1578,
+1829
+]
+],
+"count": 646,
+"score": 1938,
+"kind": "phrase",
+"text": " in the United States"
+},
+{
+"pieces": [
+[
+379,
+1551
+]
+],
+"count": 1936,
+"score": 1936,
+"kind": "phrase",
+"text": " at least"
+},
+{
+"pieces": [
+[
+329,
+262,
+717,
+640
+]
+],
+"count": 644,
+"score": 1932,
+"kind": "phrase",
+"text": " for the first time"
+},
+{
+"pieces": [
+[
+510,
+284
+]
+],
+"count": 1929,
+"score": 1929,
+"kind": "phrase",
+"text": " up to"
+},
+{
+"pieces": [
+[
+3486
+],
+[
+532
+]
+],
+"count": 1924,
+"score": 1924,
+"kind": "frame",
+"pmi": 4.085520080168746,
+"text": " AP \u2026  -"
+},
+{
+"pieces": [
+[
+366,
+673,
+531,
+764
+]
+],
+"count": 641,
+"score": 1923,
+"kind": "phrase",
+"text": " \" she said ."
+},
+{
+"pieces": [
+[
+1267
+],
+[
+357
+]
+],
+"count": 1921,
+"score": 1921,
+"kind": "frame",
+"pmi": 1.5285662417527608,
+"text": " ) \u2026  ("
+},
+{
+"pieces": [
+[
+366,
+262
+]
+],
+"count": 1918,
+"score": 1918,
+"kind": "phrase",
+"text": " \" the"
+},
+{
+"pieces": [
+[
+464
+],
+[
+635
+]
+],
+"count": 1918,
+"score": 1918,
+"kind": "frame",
+"pmi": 1.0729596029895636,
+"text": "The \u2026  also"
+},
+{
+"pieces": [
+[
+1,
+632,
+705,
+82
+]
+],
+"count": 639,
+"score": 1917,
+"kind": "phrase",
+"text": "\" It 's"
+},
+{
+"pieces": [
+[
+11
+],
+[
+11
+]
+],
+"count": 1913,
+"score": 1913,
+"kind": "frame",
+"pmi": 2.5942326351546905,
+"text": ", \u2026 ,"
+}
+]
+}

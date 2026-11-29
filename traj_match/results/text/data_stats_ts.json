@@ -1,0 +1,20 @@
+{
+ "pool_raw": 6945309,
+ "test_raw": 495643,
+ "pool_kept": 6818152,
+ "test_kept": 486744,
+ "train": 6768152,
+ "iter": 50000,
+ "test": 486744,
+ "mean_len": 10.94162823175366,
+ "p50": 10,
+ "p95": 19,
+ "frac_dropped_long": null,
+ "examples": [
+  "It was very loud.",
+  "He felt so proud, knowing that he had succeeded.",
+  "She did not know what to do.",
+  "The big red fish saw the net and swam away fast.",
+  "You have a good opinion."
+ ]
+}

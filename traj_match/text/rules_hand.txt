@@ -1,0 +1,72 @@
+# Hand-written insertion rules (RuleInsert-hand): the FragGrow analogue. One rule per line, "…" marks a hole
+# (1..max_hole tokens filled by later actions). Written once, before any text result, for BOTH datasets; never tuned.
+# Categories: conditionals, correlatives, comparatives, paired punctuation, reported speech, and fixed multiword
+# expressions. Frames are what a tokenizer cannot express; phrases are what BPE nearly can.
+#
+# --- conditionals and their consequents
+if … ,
+if … then
+when … ,
+because … ,
+although … ,
+while … ,
+after … ,
+before … ,
+unless … ,
+as soon as … ,
+# --- correlatives
+either … or
+neither … nor
+both … and
+not only … but also
+whether … or
+# --- comparatives / degree
+as … as
+more … than
+so … that
+such … that
+too … to
+# --- paired punctuation and reported speech
+" … "
+( … )
+" … ," said
+" … ," he said
+" … ," she said
+" … !" said
+" … ?" asked
+# --- fixed multiword expressions (phrases)
+once upon a time
+there was a
+there was once
+one day ,
+a lot of
+in front of
+at the end of
+in the middle of
+all of a sudden
+for the first time
+each other
+as well as
+in order to
+at the same time
+from then on
+the next day
+every day
+very happy
+had an idea
+wanted to play
+lived happily ever after
+# --- news-register expressions (for LM1B)
+according to
+per cent
+in addition to
+as a result of
+on the other hand
+the United States
+more than
+less than
+at least
+for example
+such as
+said in a statement
+said on
