@@ -1,5 +1,7 @@
 _target_: project2.data.dna.promoter_datamodule.PromoterDesignDataModule
+dataset_cls: project2.data.dna.promoter_dataset.PromoterDataset
 batch_size: 128
-pin_memory: True
 num_workers: 12
+pin_memory: True
+mmap: True
 drop_last: True

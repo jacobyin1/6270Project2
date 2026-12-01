@@ -14,7 +14,7 @@ seed: 0
 
 eval:
   run_dir: null
-  ckpt: null
+  ckpt: epoch049-spmse0.0321.ckpt
 
 hydra:
   run:

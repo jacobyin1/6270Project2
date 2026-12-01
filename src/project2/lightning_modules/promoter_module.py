@@ -19,11 +19,14 @@ class PromoterModule(pl.LightningModule):
         self.method = method
         self.val_sampler = val_sampler
         self.test_sampler = test_sampler
-        self.save_hyperparameters(ignore=['model', 'method', 'val_sampler', 'test_sampler'])
+        self.save_hyperparameters(ignore=['model', 'val_sampler', 'test_sampler'])
 
         self.mean_loss = MeanMetric()
+        self.mean_nelbo = MeanMetric()
         self.mean_gn = MeanMetric()
         self.max_gn = MaxMetric()
+
+        self.val_nelbo = MeanMetric()
 
         # validation
         self.seifeatures = pd.read_csv('data/promoter_design/target.sei.names', sep='|', header=None)
@@ -49,15 +52,14 @@ class PromoterModule(pl.LightningModule):
         self.last_log_time = time.perf_counter()
 
     def training_step(self, batch, batch_idx):
-        seq_one_hot = batch[:, :, :4]
-        signal = batch[:, :, 4:5]
-        xt, t, info = self.method.sample_path(seq_one_hot)
+        xt, t, info = self.method.sample_path(batch)
 
-        logits = self.model(xt, signal=signal, t=t)
-        loss = self.method.loss(logits, seq_one_hot, t, info)
+        logits = self.model(xt, signal=batch['signal'], t=t)
+        loss = self.method.loss(logits, batch, t, **info)
 
         self.mean_loss.update(loss.detach())
-        return loss / 1024
+        self.mean_nelbo.update(self.method.nelbo(logits, batch, t, **info).mean())
+        return loss
 
     def on_before_optimizer_step(self, optimizer):
         gn = grad_norm(self.model, norm_type=2)["grad_2.0_norm_total"]
@@ -69,30 +71,41 @@ class PromoterModule(pl.LightningModule):
             loss_mean = self.mean_loss.compute()
             gn_mean   = self.mean_gn.compute()
             gn_max    = self.max_gn.compute()
+            ppl = torch.exp(self.mean_nelbo.compute() / 1024)
             now       = time.perf_counter()
             per_step  = (now - self.last_log_time) / n
 
             self.log("train/loss",     loss_mean)
+            self.log("train/ppl", ppl)
             self.log("train/gn_mean",  gn_mean)
             self.log("train/gn_max",   gn_max)
             self.log("train/per_step", per_step)
-            self.print(f"step {self.global_step + 1:>6} | loss {loss_mean:.4f} | ppl {torch.exp(loss_mean / 1024):.4f} | "
+            self.print(f"step {self.global_step + 1:>6} | loss {loss_mean:.4f} | ppl {ppl:.4f} | "
                        f"gn {gn_mean:.2f}/{gn_max:.2f} | {per_step:.3f}s")
 
             self.mean_loss.reset()
+            self.mean_nelbo.reset()
             self.mean_gn.reset()
             self.max_gn.reset()
             self.last_log_time = now
 
     # validation
     def validation_step(self, batch, batch_idx):
-        seq_one_hot = batch[:, :, :4]
-        signal = batch[:, :, 4:5]
-        seq = torch.argmax(seq_one_hot, dim=-1)
+        seq_one_hot, signal = batch['x'], batch['signal']
+        B, L, A = seq_one_hot.shape
+        seq = seq_one_hot.argmax(-1)
 
-        x0 = F.one_hot(torch.full_like(seq, 4), 5).float()
-        seq_pred = self.val_sampler(self.model, x0, signal)
-        seq_pred_one_hot = torch.nn.functional.one_hot(seq_pred, num_classes=self.model.alphabet_size).float()
+        # likelihood bound
+        xt, t, info = self.method.sample_path(batch)
+        logits = self.model(xt, signal=signal, t=t)
+        nelbo = self.method.nelbo(logits, batch, t, **info)
+        self.val_nelbo.update(nelbo.mean())
+
+        x0 = F.one_hot(torch.full_like(seq, A), A+1).float()
+        with torch.random.fork_rng(devices=[seq.device]):
+            torch.manual_seed(1000 + batch_idx)
+            seq_pred = self.val_sampler(self.model, x0, signal)
+        seq_pred_one_hot = F.one_hot(seq_pred, num_classes=A).float()
 
         if batch_idx not in self.sei_cache:
             sei_profile = self.get_sei_profile(seq_one_hot)
@@ -101,8 +114,8 @@ class PromoterModule(pl.LightningModule):
             sei_profile = self.sei_cache[batch_idx]
 
         sei_profile_pred = self.get_sei_profile(seq_pred_one_hot)
-        self.log('val/sp-mse', ((sei_profile - sei_profile_pred) ** 2).mean(), batch_size=seq.size(0), on_step=True, on_epoch=True)
-        self.log('val/recovery', seq_pred.eq(seq).float().mean(), batch_size=seq.size(0), on_step=True, on_epoch=True)
+        self.log('val/sp-mse', ((sei_profile - sei_profile_pred) ** 2).mean(), batch_size=B, on_step=True, on_epoch=True)
+        self.log('val/recovery', seq_pred.eq(seq).float().mean(), batch_size=B, on_step=True, on_epoch=True)
 
     def get_sei_profile(self, seq_one_hot):
         B = seq_one_hot.shape[0]
@@ -137,13 +150,14 @@ class PromoterModule(pl.LightningModule):
         self.val_start_time = time.perf_counter()
 
     def on_validation_epoch_end(self) -> None:
+        self.log('val/ppl', torch.exp(self.val_nelbo.compute() / 1024))
         self.log('val/time', time.perf_counter() - self.val_start_time)
+        self.val_nelbo.reset()
         self._teardown_sei()
 
     # test
     def test_step(self, batch, batch_idx):
-        seq_one_hot = batch[:, :, :4]
-        signal = batch[:, :, 4:5]
+        seq_one_hot, signal = batch['x'], batch['signal']
         seq = torch.argmax(seq_one_hot, dim=-1)
 
         x0 = F.one_hot(torch.full_like(seq, 4), 5).float()
@@ -172,4 +186,8 @@ class PromoterModule(pl.LightningModule):
         return torch.optim.AdamW(self.model.parameters(), 
                                  lr=self.hparams.lr, 
                                  weight_decay=self.hparams.weight_decay)
+
+    def export_ds_info(self):
+        return self.method.export_ds_info()
+    
     

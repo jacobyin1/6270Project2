@@ -1,9 +1,11 @@
 # https://github.com/HannesStark/dirichlet-flow-matching/blob/main/utils/promoter_dataset.py
 
 import os
+import random
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 import pandas as pd
 import tabix
 import pyBigWig
@@ -142,7 +144,8 @@ class PromoterDataset(torch.utils.data.Dataset):
         if strand == '-':
             signal = signal[::-1, ::-1]
 
-        return np.concatenate([seq, signal.T], axis=-1).astype(np.float32)
+        x = np.concatenate([seq, signal.T], axis=-1).astype(np.float32)
+        return {'x': x[:, :4], 'signal': x[:, 4:5]}
 
     def reset(self):
         np.random.seed(0)

@@ -12,7 +12,7 @@ torch.set_float32_matmul_precision("high")
 
 
 @hydra.main(version_base=None, config_path='../../configs', config_name='config')
-def train(cfg: DictConfig):
+def eval(cfg: DictConfig):
     if cfg.get("seed"):
         pl.seed_everything(cfg.seed, workers=True)
     datamodule = hydra.utils.instantiate(cfg.data)
@@ -36,5 +36,5 @@ def train(cfg: DictConfig):
 
 
 if __name__ == '__main__':
-    train()
+    eval()
 

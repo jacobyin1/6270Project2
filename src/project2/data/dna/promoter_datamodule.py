@@ -1,7 +1,8 @@
 # https://github.com/olsdavis/fisher-flow/blob/master/src/data/promoter_datamodule.py
 
 from typing import Any
-from torch.utils.data import DataLoader, Dataset
+from hydra.utils import get_class
+from torch.utils.data import DataLoader, Dataset, default_collate
 from lightning import LightningDataModule
 
 from project2.data.dna.promoter_dataset import PromoterDataset
@@ -19,6 +20,7 @@ class PromoterDesignDataModule(LightningDataModule):
 
     def __init__(
         self,
+        dataset_cls: str,
         data_dir: str = "data/promoter_design",
         batch_size: int = 64,
         num_workers: int = 0,
@@ -36,15 +38,12 @@ class PromoterDesignDataModule(LightningDataModule):
         :param pin_memory: Whether to pin memory. Defaults to `False`.
         """
         super().__init__()
+        self.dataset_cls = get_class(dataset_cls)
+        self.collate_fn = getattr(self.dataset_cls, 'collate_fn', default_collate)
 
         # this line allows to access init params with 'self.hparams' attribute
         # also ensures init params will be stored in ckpt
         self.save_hyperparameters(logger=False)
-
-        self.data_train: Dataset | None = None
-        self.data_val: Dataset | None = None
-        self.data_test: Dataset | None = None
-
         self.batch_size_per_device = batch_size
 
     def prepare_data(self):
@@ -54,11 +53,6 @@ class PromoterDesignDataModule(LightningDataModule):
         """
         Load data. Set variables: `self.data_train`, `self.data_val`, `self.data_test`.
         """
-        common = dict(data_dir=self.hparams.data_dir, mmap=self.hparams.mmap,
-                      n_tsses=100000)
-        self.data_train = PromoterDataset(rand_offset=10, split="train", **common)
-        self.data_val = PromoterDataset(rand_offset=0, split="valid", **common)
-        self.data_test = PromoterDataset(rand_offset=0, split="test", **common)
         # Divide batch size by the number of devices.
         if self.trainer is not None:
             if self.hparams.batch_size % self.trainer.world_size != 0:
@@ -72,14 +66,23 @@ class PromoterDesignDataModule(LightningDataModule):
 
         :return: The train dataloader.
         """
-        assert self.data_train
+        ds_info = self.trainer.lightning_module.export_ds_info()
+        data_train = self.dataset_cls(
+            data_dir=self.hparams.data_dir,
+            mmap=self.hparams.mmap,
+            n_tsses=100000,
+            rand_offset=10, 
+            split="train", 
+            **ds_info
+        )
         return DataLoader(
-            dataset=self.data_train,
+            dataset=data_train,
             batch_size=self.batch_size_per_device,
             shuffle=True,
             num_workers=self.hparams.num_workers,
             pin_memory=self.hparams.pin_memory,
             drop_last=self.hparams.drop_last,
+            collate_fn = self.collate_fn,
         )
 
     def val_dataloader(self) -> DataLoader[Any]:
@@ -87,13 +90,22 @@ class PromoterDesignDataModule(LightningDataModule):
 
         :return: The validation dataloader.
         """
-        assert self.data_val
+        ds_info = self.trainer.lightning_module.export_ds_info()
+        data_val = self.dataset_cls(
+            data_dir=self.hparams.data_dir,
+            mmap=self.hparams.mmap,
+            n_tsses=100000,
+            rand_offset=0, 
+            split="valid", 
+            **ds_info
+        )
         return DataLoader(
-            dataset=self.data_val,
+            dataset=data_val,
             batch_size=self.batch_size_per_device,
             num_workers=self.hparams.num_workers,
             pin_memory=self.hparams.pin_memory,
             shuffle=False,
+            collate_fn = self.collate_fn,
         )
 
     def test_dataloader(self) -> DataLoader[Any]:
@@ -101,13 +113,22 @@ class PromoterDesignDataModule(LightningDataModule):
 
         :return: The test dataloader.
         """
-        assert self.data_test
+        ds_info = self.trainer.lightning_module.export_ds_info()
+        data_test = self.dataset_cls(
+            data_dir=self.hparams.data_dir,
+            mmap=self.hparams.mmap,
+            n_tsses=100000,
+            rand_offset=0, 
+            split="test", 
+            **ds_info
+        )
         return DataLoader(
-            dataset=self.data_test,
+            dataset=data_test,
             batch_size=self.batch_size_per_device,
             num_workers=self.hparams.num_workers,
             pin_memory=self.hparams.pin_memory,
             shuffle=False,
+            collate_fn = self.collate_fn,
         )
 
     def teardown(self, stage: str | None = None):

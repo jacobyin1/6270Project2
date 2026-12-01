@@ -1,9 +1,6 @@
 # @package _global_
-defaults:
-  - data: promoter
-  - model: promoter_cnn
-  - method: discrete_m
-  - sampler: ancestral
-  - datamodule: promoter
-  - trainer: basic
-  - callbacks: default
+seed: 0
+
+eval:
+  run_dir: null
+  ckpt: epoch049-spmse0.0321.ckpt

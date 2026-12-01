@@ -1,0 +1,20 @@
+# @package _global_
+defaults:
+  - override /method: dfm_lib
+
+data:
+  dataset_cls: project2.data.dna.promoter_ds_lib.PromoterDatasetLib
+  num_workers: 28
+  
+model:
+  out_size: 32
+
+l_module:
+  compile: True
+  
+
+seed: 0
+
+eval:
+  run_dir: null
+  ckpt: epoch049-spmse0.0321.ckpt
