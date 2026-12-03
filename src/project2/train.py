@@ -23,7 +23,7 @@ def train(cfg: DictConfig):
                  if isinstance(cb_conf, DictConfig)]
     logger = CSVLogger(save_dir=HydraConfig.get().runtime.output_dir, name='', version='')
     trainer: Trainer = hydra.utils.instantiate(cfg.trainer, logger=logger, callbacks=callbacks)
-    trainer.fit(model=l_module, datamodule=datamodule)
+    trainer.fit(model=l_module, datamodule=datamodule, ckpt_path=cfg.get('ckpt_path'), weights_only=False)
 
 
 if __name__ == '__main__':

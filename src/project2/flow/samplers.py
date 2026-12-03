@@ -42,9 +42,41 @@ class LibraryAncestral:
       3. proposals that overlap another proposal are dropped (they retry next step)
       4. the remaining pieces are written
     At the end, any position still blank is filled with a single token.
+
+    The library comes from a bound method (`bind(method)`, done by PromoterModule): before
+    each call the sampler checks method.compile() and reloads if the library has changed,
+    so growth and checkpoint loading reach it without rebuilding the sampler.
+    `from_clib` builds a fixed-library sampler instead.
     """
 
-    def __init__(self, clib, num_slots, steps, eps=1e-4, temperature=1.0):
+    def __init__(self, steps, eps=1e-4, temperature=1.0):
+        self.steps, self.eps, self.temperature = steps, eps, temperature
+        self.method = None
+        self._clib = None
+        self.stats = {}
+
+    def bind(self, method):
+        self.method, self._clib = method, None
+        return self
+
+    @classmethod
+    def from_clib(cls, clib, num_slots, steps, eps=1e-4, temperature=1.0):
+        sampler = cls(steps, eps, temperature)
+        sampler._load(clib, num_slots)
+        return sampler
+
+    def _sync(self):
+        """Reload if the bound method's library changed. compile() is cached per library
+        version and reset by load_state_dict, so a new object means a new library."""
+        if self.method is None:
+            if self._clib is None:
+                raise RuntimeError("LibraryAncestral has no library: call bind(method) or use from_clib")
+            return
+        clib = self.method.compile()
+        if clib is not self._clib:
+            self._load(clib, self.method.num_slots)
+
+    def _load(self, clib, num_slots):
         # tokens[s, o] = token that slot s writes at offset o, or -1 if it does not cover o
         tokens = torch.full((num_slots, clib.W), -1, dtype=torch.long)
         for i in range(clib.n):
@@ -55,8 +87,7 @@ class LibraryAncestral:
         self.in_use = self.covers.any(-1)            # (P,)  slot holds a library piece
         self.is_single = self.covers.sum(-1) == 1    # (P,)  single-token pieces
         self.W = clib.W
-        self.steps, self.eps, self.temperature = steps, eps, temperature
-        self.stats = {}
+        self._clib = clib
 
     # ------------------------------------------------------------------ main loop
     @torch.no_grad()
@@ -64,6 +95,7 @@ class LibraryAncestral:
         B, L, K = x0.shape
         mask_id = K - 1
         device = x0.device
+        self._sync()
         self._to(device)
         self.stats = dict(proposed=0, dropped=0, leftover=0)
 

@@ -1,5 +1,5 @@
 _target_: lightning.Trainer 
-max_steps: 200000
+max_steps: 50000
 accelerator: auto
 benchmark: True
 devices: 1

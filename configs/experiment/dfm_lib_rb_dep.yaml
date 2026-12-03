@@ -1,0 +1,16 @@
+# @package _global_
+defaults:
+  - dfm_promo_lib
+  - override /method: dfm_lib_rb
+
+ckpt_path: null
+trainer:
+  max_steps: 40000
+
+method:
+  temperature: 0.5
+
+callbacks: 
+  dependence_growth: 
+    aggregate: 'mean'
+    min_count: 150

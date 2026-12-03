@@ -19,7 +19,12 @@ configs/experiment/dfm_promo.yaml           training entry point
 
 ```bash
 uv sync --extra dna
-uv run python src/project2/train.py +experiment=dfm_promo
+uv run python src/project2/train.py experiment=dfm_promo
+```
+
+To run CompoGrow, use experiment=dfm_lib_rb. For dependence only, use experiment=dfm_lib_rb_dep. To evaluate, run 
+```bash
+uv run python src/project2/eval.py experiment=<MY_EXPERIMENT> test_sampler.steps=<STEPS>
 ```
 
 ## Molecular graph generation — `traj_match/`

@@ -1,0 +1,31 @@
+dependence_growth:
+  _target_: project2.callbacks.dependence_growth.DependenceGrowth
+  every_n_epochs: 5
+  n_add: 4
+  max_phases: null
+
+  heldout:
+    _target_: project2.data.dna.promoter_dataset.PromoterDataset
+    split: train
+    rand_offset: 0
+    mmap: ${data.mmap}
+  n_seqs: 1000
+  anchors_per_seq: 8
+  batch_size: 64
+
+  # candidate selection
+  max_width: 8
+  min_count: 20
+  gap_penalty: 0.7
+  aggregate: sum          # sum: total dependence over occurrences | mean: dependence per occurrence
+
+  # EM re-estimation of piece weights
+  em_data:
+    _target_: project2.data.dna.promoter_dataset.PromoterDataset
+    split: train
+    rand_offset: 0
+    mmap: ${data.mmap}
+  em_iters: 3
+  em_seqs: 5000
+
+  seed: ${seed}

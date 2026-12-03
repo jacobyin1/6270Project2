@@ -1,0 +1,15 @@
+# @package _global_
+defaults:
+  - dfm_promo_lib
+  - override /method: dfm_lib_rb
+
+ckpt_path: outputs/dfm_promo_lib/train/2026-12-01/15-58-36/checkpoints/last.ckpt
+trainer:
+  max_steps: 50000
+
+method:
+  temperature: 0.5
+
+eval: 
+  run_dir: null
+  ckpt: epoch060-spmse0.0377.ckpt

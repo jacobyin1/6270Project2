@@ -266,6 +266,26 @@ def _seg_entropy(out_ptr, e_dst, w, lb):
     return logZ - ew
 
 
+@njit(cache=True)
+def _piece_marginals(out_ptr, e_dst, e_piece, w, lb, n_pieces):
+    """Expected number of times each piece is used, under the prior p(z | s_F)."""
+    n_s = out_ptr.shape[0] - 1
+    la = np.full(n_s, -np.inf)
+    la[0] = 0.0
+    logZ = lb[0]
+    counts = np.zeros(n_pieces)
+    for s in range(n_s):
+        if la[s] == -np.inf:
+            continue
+        for e in range(out_ptr[s], out_ptr[s + 1]):
+            d = e_dst[e]
+            la[d] = _lae(la[d], la[s] + w[e])
+            p = e_piece[e]
+            if p >= 0:
+                counts[p] += np.exp(la[s] + w[e] + lb[d] - logZ)
+    return counts
+
+
 # --------------------------------------------------------------------------------------
 # Python-facing wrappers
 # --------------------------------------------------------------------------------------
@@ -292,3 +312,7 @@ class Lattice:
     def segmentation_entropy(self):
         """H(z | s_F) in nats. Depends only on (x, library), so it is cacheable per phase."""
         return _seg_entropy(self.out_ptr, self.e_dst, self.e_w, self.lb)
+
+    def piece_counts(self, lib: CompiledLibrary):
+        """Expected use count of each piece (indexed like lib.pieces) under p(z | s_F)."""
+        return _piece_marginals(self.out_ptr, self.e_dst, self.e_piece, self.e_w, self.lb, lib.n)

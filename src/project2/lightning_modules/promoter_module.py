@@ -1,3 +1,4 @@
+import math
 import time
 
 import lightning as pl
@@ -19,6 +20,9 @@ class PromoterModule(pl.LightningModule):
         self.method = method
         self.val_sampler = val_sampler
         self.test_sampler = test_sampler
+        for sampler in (val_sampler, test_sampler):      # library samplers read the method's library
+            if hasattr(sampler, 'bind'):
+                sampler.bind(method)
         self.save_hyperparameters(ignore=['model', 'val_sampler', 'test_sampler'])
 
         self.mean_loss = MeanMetric()
@@ -39,6 +43,8 @@ class PromoterModule(pl.LightningModule):
         self._oracle = {}
 
         self.test_se = CatMetric()
+        self.test_nelbo = MeanMetric()
+        self._test_len = None
 
     @property
     def sei(self):
@@ -158,11 +164,22 @@ class PromoterModule(pl.LightningModule):
     # test
     def test_step(self, batch, batch_idx):
         seq_one_hot, signal = batch['x'], batch['signal']
+        B, L, A = seq_one_hot.shape
         seq = torch.argmax(seq_one_hot, dim=-1)
 
-        x0 = F.one_hot(torch.full_like(seq, 4), 5).float()
+        # likelihood bound, one Monte Carlo draw of t per sequence. Its own seeded RNG stream,
+        # so adding it does not change the sampler's draws below.
+        with torch.random.fork_rng(devices=[seq.device]):
+            torch.manual_seed(2000 + batch_idx)
+            xt, t, info = self.method.sample_path(batch)
+            logits = self.model(xt, signal=signal, t=t)
+            nelbo = self.method.nelbo(logits, batch, t, **info)          # (B,) nats per sequence
+        self.test_nelbo.update(nelbo.float())                              # per-sequence mean
+        self._test_len = L
+
+        x0 = F.one_hot(torch.full_like(seq, A), A+1).float()
         seq_pred = self.test_sampler(self.model, x0, signal)
-        seq_pred_one_hot = torch.nn.functional.one_hot(seq_pred, num_classes=self.model.alphabet_size).float()
+        seq_pred_one_hot = torch.nn.functional.one_hot(seq_pred, num_classes=A).float()
         
         sei_profile = self.get_sei_profile(seq_one_hot)
         sei_profile_pred = self.get_sei_profile(seq_pred_one_hot)
@@ -181,11 +198,25 @@ class PromoterModule(pl.LightningModule):
         self.log("test/sp-mse_n",   float(v.numel()))
         self.test_se.reset()
 
+        nelbo = self.test_nelbo.compute()                                  # nats per sequence
+        self.log("test/nelbo", nelbo)
+        self.log("test/ppl", torch.exp(nelbo / self._test_len))           # per base, as val/ppl
+        self.log("test/bpb", nelbo / (self._test_len * math.log(2)))      # bits per base
+        self.test_nelbo.reset()
+
 
     def configure_optimizers(self):
         return torch.optim.AdamW(self.model.parameters(), 
                                  lr=self.hparams.lr, 
                                  weight_decay=self.hparams.weight_decay)
+
+    def on_save_checkpoint(self, checkpoint):
+        if hasattr(self.method, 'state_dict'):
+            checkpoint['method_state'] = self.method.state_dict()
+
+    def on_load_checkpoint(self, checkpoint):
+        if 'method_state' in checkpoint:
+            self.method.load_state_dict(checkpoint['method_state'])
 
     def export_ds_info(self):
         return self.method.export_ds_info()

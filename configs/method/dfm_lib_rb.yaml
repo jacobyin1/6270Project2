@@ -1,0 +1,4 @@
+_target_: project2.flow.method.dfm_lib.DiscreteFlowLibRB
+eps: 0.001
+temperature: 1.0
+vocab_size: 4

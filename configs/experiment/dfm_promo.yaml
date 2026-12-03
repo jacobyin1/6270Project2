@@ -1,6 +1,9 @@
 # @package _global_
 seed: 0
 
+test_sampler:
+  steps: 1
+
 eval:
   run_dir: null
   ckpt: epoch049-spmse0.0321.ckpt

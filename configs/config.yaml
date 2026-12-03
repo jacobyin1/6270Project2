@@ -10,7 +10,11 @@ defaults:
   - _self_
   - experiment: null
 
+val_sampler:
+  steps: 16
+
 seed: 0
+ckpt_path: null
 
 eval:
   run_dir: null

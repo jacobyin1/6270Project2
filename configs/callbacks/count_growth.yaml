@@ -1,0 +1,9 @@
+# Count-only control for dependence growth: same probes, candidates, schedule and EM,
+# merges ranked by occurrence count. The node keeps the name `dependence_growth` so the
+# experiment's `callbacks.dependence_growth.*` settings apply to it unchanged.
+defaults:
+  - dependence_growth
+  - _self_
+
+dependence_growth:
+  _target_: project2.callbacks.dependence_growth.CountGrowth

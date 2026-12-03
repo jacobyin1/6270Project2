@@ -1,20 +1,49 @@
 # @package _global_
 defaults:
   - override /method: dfm_lib
+  - override /callbacks: [dependence_growth, model_checkpoint]
+  - override /sampler@val_sampler: library_ancestral
+  - override /sampler@test_sampler: library_ancestral
 
 data:
   dataset_cls: project2.data.dna.promoter_ds_lib.PromoterDatasetLib
   num_workers: 28
   
+method:
+  num_slots: 63
+
 model:
-  out_size: 32
+  out_size: 64
 
 l_module:
   compile: True
   
+ckpt_path: outputs/dfm_promo_lib/train/2026-12-01/15-58-36/checkpoints/last.ckpt
+trainer:
+  max_steps: 40000
+  reload_dataloaders_every_n_epochs: 1
+
+callbacks: 
+  dependence_growth: 
+    start_epoch: 10
+    every_n_epochs: 5
+    n_add: 8
+    max_phases: 8
+
+    n_seqs: 4000
+    anchors_per_seq: 16
+    batch_size: 256
+
+    # candidate selection
+    max_width: 10
+    min_count: 50
+    gap_penalty: 0.7
+    
 
 seed: 0
+test_sampler:
+  steps: 16
 
 eval:
-  run_dir: null
-  ckpt: epoch049-spmse0.0321.ckpt
+  run_dir: 2026-12-01/15-58-36
+  ckpt: epoch054-spmse0.0345.ckpt

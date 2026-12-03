@@ -6,6 +6,7 @@ class CompiledLibrary:
         """library: dict {piece tuple: weight}. slots: optional dict {piece: slot id} so that
         slot ids stay stable across growth/pruning. Defaults to dict order."""
         pieces = list(library.keys())
+        self.pieces = pieces
         n = len(pieces)
         self.W = max(len(p) for p in pieces)
         self.vals = np.full((n, self.W), -1, np.int64)
